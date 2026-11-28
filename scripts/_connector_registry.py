@@ -217,9 +217,9 @@ CONNECTOR_REGISTRY = {
                                "In Cowork: Customize > Connectors, add cloro and set Authentication "
                                "to 'Sign in when needed'. "
                                "Use only scrape_chatgpt, scrape_google_ai_mode, scrape_bing_aimode, "
-                               "scrape_gemini, scrape_google, scrape_bing and list_countries; DMP does not use "
+                               "scrape_gemini, scrape_meta_ai, scrape_google, scrape_bing and list_countries; DMP does not use "
                                "the other tools the server lists. Each scrape call costs 5 to 7 credits."),
-                "description": "cloro: ChatGPT, Google AI Mode, Bing AI Mode and Gemini answers with cited sources; Google and Bing results with the AI Overview",
+                "description": "cloro: ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI answers with cited sources; Google and Bing results with the AI Overview",
                 "env_vars": [],
                 "skills_unlocked": ["aeo-audit", "geo-monitor", "serp-tracker"],
             },
