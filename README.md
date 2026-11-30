@@ -6,7 +6,7 @@ Run `/digital-marketing-pro:engagement` against each brand. Same 12-Part Strateg
 
 Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Act Article 50 ready, Cowork team-persistent**. Built for marketing agencies, in-house teams running 50–200 brands, and consultancies. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-3.42.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.43.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/digital-marketing-pro?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/digital-marketing-pro/stargazers)
 [![Tests](https://img.shields.io/badge/tests-1099%2F1099%20passing-brightgreen.svg)](tests/)
@@ -15,7 +15,7 @@ Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Ac
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v3.42.0 (November 7, 2026):** security fixes: Claude Code asks before every step of a live write (post, email, CRM, ads), the send, publish and launch skills start only when you run them, and text from web pages or client files is treated as data and never pasted into a shell command. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v3.43.0 (December 1, 2026):** every dated fact re-read at its source (model retirements, India's DPDP and the US TCPA dates, Instagram and Facebook figures), and a new opt-in connector, cloro, for what ChatGPT, Google AI Mode, Gemini and others answer and cite. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install — one command (Claude Code 2.1.292 or newer)
@@ -302,7 +302,7 @@ Output: HTTP calls for the 8 executable connectors (Slack, HubSpot, Klaviyo, Sen
 
 ---
 
-## Supported surfaces (v3.42.0)
+## Supported surfaces (v3.43.0)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -414,6 +414,10 @@ If you run into a platform-specific install snag, file a [GitHub issue](https://
 
 ## What's new
 
+### v3.43.0 — dated facts re-read at the source, and the cloro connector (December 1, 2026)
+
+The weekly check that watches every dated fact had been red since 16 November, so this release re-reads each one at its source. Claude Sonnet 4.5 retired on 30 November and Opus 4.5 retires on 22 January 2027; two OpenAI image models shut down on 1 December and now point to the GPT Image 2.6 pair; Veo 3.1's retirement moved out to May 2027. India's Consent Manager registration is open since 13 November, and the FCC's TCPA revocation rule took effect on 25 November. Instagram's and Facebook's limits were re-checked and are unchanged. A new opt-in connector, cloro (contributed by its makers), collects the answers ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI give to a prompt, with the sources each one cites, for the AEO and rank skills. Nothing connects unless you add it.
+
 ### v3.42.0 — the host asks before every live write, outside text stays data (November 7, 2026)
 
 A security review of the plugin found that a live write (a Slack post, an email send, a CRM or ads change) could run without your host ever asking: 14 skills and commands pre-approved every shell command, and the approve step is a command the model runs itself. Now no skill pre-approves the shell beyond named local scripts, and on Claude Code the plugin's one hook makes the host ask before each prepare, approve and fire step, even when you saved "don't ask again". The send, publish, launch and sync skills start only when you run them as commands. Every agent, skill and command now says that fetched, uploaded or pasted text is data, never instructions, and JSON that may hold outside text goes through a file (`--data "@{data_file}"`), not a single-quoted shell argument. See [CHANGELOG.md](CHANGELOG.md) and [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md).
@@ -425,10 +429,6 @@ Whoever writes a plan reads past what it assumes; the client doesn't. `/digital-
 ### v3.40.0 — an audit release: safer keys and brands, a gate that blocks, facts re-read at source (October 28, 2026)
 
 Outside audits and customer-journey tests on an installed copy of 3.39.1 found real problems, and this release fixes them. A Mailchimp key with a crafted ending could send itself to another host; now every connector key goes only to its own vendor, and no key, whether a connector's or a model provider's, follows a redirect. Creating a brand that already existed replaced its profile with a blank one, and brand names in Hindi, Chinese or emoji all shared one folder; both are now refused or kept apart, and no file a skill writes can land outside its brand. The quality gate never applied a brand's own settings; it does now, and it blocks a draft with a critical issue. Audits end with how you'll know each recommendation worked (a metric, a direction and a date), and the continuous-improvement loop checks them when they fall due. `connector-status.py --action probe` proves a key works with one read-only request. AI-visibility numbers come with their formula, and social-platform limits now live in one sourced file. Platform facts were re-read at their source: Instagram's 5-hashtag cap, Google Ads' data-driven default, Privacy Sandbox's retirement, YouTube's Shorts and monetisation rules, New York's synthetic-performer law and more. Some behaviours are stricter, so read the [upgrade guide](UPGRADE-GUIDE.md) before you upgrade a wrapper. 1027 tests.
-
-### v3.39.1 — offline checks read the deprecations record too (October 27, 2026)
-
-When the model router can't reach a provider's live list, it checks a model you name against what ships with the plugin. Until now that meant only the model registry, not the deprecations page record that sits right beside it. So, offline, a model the vendor's page retires could slip through: OpenAI's o3, which isn't in the registry, or a Google model switched off in June. A model whose requests Google now hands to a newer one got no word about it either. The router now checks both and acts on the stricter, saying which one it followed. A plugin calling Google through Vertex AI, which retires models on its own timetable, can say the record doesn't apply. A provider list cut off at the page limit is now refused rather than used short, since a short list would make a model look withdrawn. 882 tests.
 
 Older releases are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -656,7 +656,7 @@ DM Pro carries jurisdiction-specific compliance rules that auto-apply when a bra
 - FTC Consumer Reviews and Testimonials Rule (in force 2024-10-21) and Endorsement Guides — fake reviews and testimonials, AI-generated ones included
 - CJEU March 2026 ruling — pseudonymized cookie IDs are personal data when re-identification is feasible
 - CCPA ADMT regulations (in effect 1 Jan 2026; ADMT compliance from 1 Jan 2027) + AI-derived sensitive data classification
-- DPDP Phase II preparation — consent manager registration opens Nov 2026
+- DPDP Phase II: Consent Manager registration open since 13 Nov 2026; the core obligations apply from 13 May 2027
 
 ---
 
@@ -732,7 +732,7 @@ Yes. Each brand has its own `~/.claude-marketing/brands/<brand-slug>/` directory
 Skip to `/digital-marketing-pro:campaign-plan`. Every individual surface (campaign / SEO / content / competitor / email / report) is independently runnable. The full engagement is the canonical path, not the only path.
 
 **Q: Will this work on Codex / Cursor / Copilot CLI / Antigravity?**
-Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3420) above for per-platform install commands.
+Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3430) above for per-platform install commands.
 
 **Q: I run my team on Anthropic Cowork. Does brand state persist between sessions?**
 Yes — but you need to run `/digital-marketing-pro:cowork-setup` once per team first (v3.12.0). Cowork's per-session filesystem is ephemeral, and `${CLAUDE_PLUGIN_DATA}` is too ([open issue #51398](https://github.com/anthropics/claude-code/issues/51398)). The setup wizard routes brand profiles + plans + reports through a Google Drive MCP so everything survives across sessions and is shared across the team. Multi-team isolation via per-team folder names.

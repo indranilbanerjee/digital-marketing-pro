@@ -1,9 +1,9 @@
 {
   "$comment": "Canonical model registry for the Neelverse Marketing Suite (DMP / ContentForge / SocialForge). Update this file then run scripts/sync_model_registry.sh to distribute: each sibling copy is this file minus the DMP-only families listed in scripts/registry_mirror.py. The resolver consults this registry to map human-readable aliases to concrete model IDs and to warn when a deprecated model is being used. See refresh_models.py to poll provider APIs for drift.",
   "schema_version": "1.0",
-  "last_updated": "2026-10-27",
-  "last_updated_by": "manual refresh from vendor pages read 2026-10-27 (each entry's docs_url and notes name its source; see docs/MODEL-CURATOR.md); speech kinds (text-to-speech, speech-to-text) added in DMP 3.37.2 as pins with an expiry; gpt-5.1 marked deprecated and gpt-6-sol added from OpenAI's deprecations and model pages read 2026-10-27 (DMP 3.40.0)",
-  "next_review_due": "2026-11-16",
+  "last_updated": "2026-12-01",
+  "last_updated_by": "vendor pages read 2026-12-01 (Anthropic model deprecations, OpenAI deprecations and models, Vertex AI model versions): Sonnet 4.5 retired, Opus 4.5 deprecated (retires 2027-01-22), Haiku 4.5 re-checked, Veo 3.1 retirement moved to 2027-05-04 or later, gpt-image-1.5 and gpt-image-1-mini retired, gpt-image-2 deprecated, the gpt-image-2.6 pair added (DMP 3.43.0)",
+  "next_review_due": "2027-01-15",
   "stewardship_policy": "Re-validate at least quarterly OR whenever a script call returns a 404 / deprecation warning. Frontier model landscape shifts every ~6 weeks; treat any entry older than 3 months as suspect. Verify the next time `refresh_models.py` reports drift, or before any new feature ship.",
   "param_compatibility_notes": {
     "anthropic_sampling_parameters": "From API version 2026-10-21 (the current SDK and CLI majors) temperature, top_p and top_k are removed from Messages and Message Batches requests for EVERY model: a request that sends any of them returns HTTP 400, even at the default value. On the older version 2023-06-01, Claude 4.7 and later (Opus 4.7, 4.8, 5, 5.5, Sonnet 5, 5.5, Fable 5, 5.1, Haiku 5.5) and Claude Mythos Preview already return 400 for a non-default value. Omit all three on every Anthropic call. Sources: https://platform.claude.com/docs/en/about-claude/model-deprecations (API parameter deprecations) and https://platform.claude.com/docs/en/api/migration-2026-10-21. Read 2026-10-27.",
@@ -103,11 +103,13 @@
         "text",
         "vision"
       ],
-      "status": "supported",
+      "status": "deprecated",
       "released": "2025-11",
-      "tentative_retirement": "2026-11-24",
       "context_window": 200000,
-      "notes": "Legacy. Retirement not sooner than 2026-11-24: move to claude-opus-5-5 before then."
+      "notes": "Deprecated 2026-11-23; retires 2027-01-22 (the retirement covers the dateless alias claude-opus-4-5). Move to claude-opus-5-5 before then. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations, read 2026-12-01.",
+      "deprecation_date": "2026-11-23",
+      "shutdown_date": "2027-01-22",
+      "replacement_id": "claude-opus-5-5"
     },
     {
       "id": "claude-opus-4-1-20250805",
@@ -152,7 +154,7 @@
         "text",
         "vision"
       ],
-      "status": "deprecated",
+      "status": "retired",
       "released": "2025-09",
       "context_window": 200000,
       "best_for": [
@@ -160,7 +162,7 @@
         "writing",
         "analysis"
       ],
-      "notes": "Deprecated 2026-09-30, retires 2026-11-30; replacement claude-sonnet-5-5. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "notes": "Retired 2026-11-30 (deprecated 2026-09-30; the retirement covers the dateless alias claude-sonnet-4-5). Replacement claude-sonnet-5-5. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations, read 2026-12-01.",
       "replacement_id": "claude-sonnet-5-5",
       "deprecation_date": "2026-09-30",
       "shutdown_date": "2026-11-30"
@@ -184,9 +186,9 @@
         "low-latency UX",
         "cheap batch work"
       ],
-      "notes": "Legacy but Active. Its 'not sooner than 2026-10-15' window is open and no deprecation notice had been issued on 2026-10-27 (retirement_checked); at least 60 days' notice is promised before retirement. Prefer claude-haiku-5-5.",
+      "notes": "Legacy but Active. Its 'not sooner than 2026-10-15' window is open and no deprecation notice had been issued on 2026-12-01 (retirement_checked); at least 60 days' notice is promised before retirement. Prefer claude-haiku-5-5.",
       "replacement_id": "claude-haiku-5-5",
-      "retirement_checked": "2026-10-27"
+      "retirement_checked": "2026-12-01"
     },
     {
       "id": "gpt-5.5",
@@ -277,13 +279,17 @@
         "image-gen",
         "image-edit"
       ],
-      "status": "supported",
+      "status": "deprecated",
       "released": "2026-06",
       "best_for": [
         "text-to-image",
         "image edits"
       ],
-      "notes": "Superseded but not deprecated as of 2026-10-04. Source: https://developers.openai.com/api/docs/deprecations"
+      "notes": "Deprecated 2026-11-10 (with snapshot gpt-image-2-2026-04-21); shuts down 2027-02-10. Replacement: gpt-image-2.6-sunburst or gpt-image-2.6-flare. Source: OpenAI deprecations page, read 2026-12-01.",
+      "deprecation_date": "2026-11-10",
+      "shutdown_date": "2027-02-10",
+      "replacement_id": "gpt-image-2.6-sunburst",
+      "docs_url": "https://developers.openai.com/api/docs/deprecations"
     },
     {
       "id": "gpt-5",
@@ -612,9 +618,11 @@
         "text-to-video",
         "image-to-video up to 8s"
       ],
-      "notes": "Verified GA on Vertex AI (model versions and Veo 3.1 pages, read 2026-10-27): retirement 'November 17, 2026 or later'. Vertex AI ONLY: not served by the Gemini API. 4, 6 or 8 second clips; 9:16 and 16:9; 720p/1080p; 24 fps; up to 4 videos per prompt; text, image, first/last frame and reference-image input; extension.",
+      "notes": "GA on Vertex AI. Retirement 'May 4, 2027 or later' (Vertex model versions page, read 2026-12-01; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash (released 2026-11-05) as the replacement. Vertex AI ONLY: not served by the Gemini API. 4, 6 or 8 second clips; 9:16 and 16:9; 720p/1080p; 24 fps; up to 4 videos per prompt; text, image, first/last frame and reference-image input; extension.",
       "released": "2025-11-17",
-      "tentative_retirement": "2026-11-17"
+      "tentative_retirement": "2027-05-04",
+      "retirement_checked": "2026-12-01",
+      "docs_url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions"
     },
     {
       "id": "kwaivgi/kling-v3.0-pro/image-to-video",
@@ -1213,6 +1221,42 @@
       "docs_url": "https://developers.openai.com/api/docs/models"
     },
     {
+      "id": "gpt-image-2.6-sunburst",
+      "vendor": "openai",
+      "family": "gpt",
+      "display_name": "GPT Image 2.6 Sunburst",
+      "tier": "frontier-image",
+      "modality": [
+        "image-gen",
+        "image-edit"
+      ],
+      "status": "current",
+      "best_for": [
+        "text-to-image",
+        "image edits"
+      ],
+      "docs_url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+      "notes": "OpenAI's model page: image generation and editing for detailed visual work. Named the replacement for gpt-image-1.5, gpt-image-1-mini and gpt-image-2 on the deprecations page (both read 2026-12-01)."
+    },
+    {
+      "id": "gpt-image-2.6-flare",
+      "vendor": "openai",
+      "family": "gpt",
+      "display_name": "GPT Image 2.6 Flare",
+      "tier": "balanced-image",
+      "modality": [
+        "image-gen",
+        "image-edit"
+      ],
+      "status": "current",
+      "best_for": [
+        "text-to-image",
+        "image edits"
+      ],
+      "docs_url": "https://developers.openai.com/api/docs/deprecations",
+      "notes": "Named with gpt-image-2.6-sunburst as the replacement for gpt-image-1.5, gpt-image-1-mini and gpt-image-2 on OpenAI's deprecations page (read 2026-12-01). Its own model page was not read."
+    },
+    {
       "id": "gemini-3.8-flash",
       "vendor": "google",
       "family": "gemini",
@@ -1362,12 +1406,12 @@
         "image-gen",
         "image-edit"
       ],
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-02",
       "shutdown_date": "2026-12-01",
-      "replacement_id": "gpt-image-2.5-sunburst",
+      "replacement_id": "gpt-image-2.6-sunburst",
       "docs_url": "https://developers.openai.com/api/docs/deprecations",
-      "notes": "Shutdown 2026-12-01 (announced 2026-06-02; snapshot gpt-image-1.5-2025-12-16). Replacement: gpt-image-2.5-sunburst or gpt-image-2.5-flare."
+      "notes": "Shut down 2026-12-01 (and snapshot gpt-image-1.5-2025-12-16); announced 2026-06-02. Replacement: gpt-image-2.6-sunburst or gpt-image-2.6-flare (OpenAI deprecations page, read 2026-12-01; it named the 2.5 pair before)."
     },
     {
       "id": "gpt-image-1-mini",
@@ -1379,12 +1423,12 @@
         "image-gen",
         "image-edit"
       ],
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-02",
       "shutdown_date": "2026-12-01",
-      "replacement_id": "gpt-image-2.5-flare",
+      "replacement_id": "gpt-image-2.6-flare",
       "docs_url": "https://developers.openai.com/api/docs/deprecations",
-      "notes": "Shutdown 2026-12-01 (announced 2026-06-02). Replacement: gpt-image-2.5-sunburst or gpt-image-2.5-flare."
+      "notes": "Shut down 2026-12-01; announced 2026-06-02. Replacement: gpt-image-2.6-sunburst or gpt-image-2.6-flare (OpenAI deprecations page, read 2026-12-01; it named the 2.5 pair before)."
     },
     {
       "id": "gemini-4-argon",
@@ -1535,7 +1579,7 @@
       ],
       "status": "supported",
       "released": "2025-11-17",
-      "tentative_retirement": "2026-11-17",
+      "tentative_retirement": "2027-05-04",
       "best_for": [
         "text-to-video",
         "image-to-video",
@@ -1543,7 +1587,8 @@
         "video extension"
       ],
       "docs_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate",
-      "notes": "Vertex AI only; GA; retirement 'November 17, 2026 or later' (Vertex model versions, read 2026-10-27). 4, 6 or 8 seconds; 9:16 and 16:9; 720p and 1080p; 24 fps."
+      "notes": "Vertex AI only; GA; retirement 'May 4, 2027 or later' (Vertex model versions, read 2026-12-01; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash as the replacement. 4, 6 or 8 seconds; 9:16 and 16:9; 720p and 1080p; 24 fps.",
+      "retirement_checked": "2026-12-01"
     },
     {
       "id": "veo-3.1-lite-generate-001",
@@ -1796,7 +1841,7 @@
     "latest-text-openai": "gpt-6-astra",
     "latest-balanced-openai": "gpt-6.1-sol",
     "latest-fast-openai": "gpt-6-luna",
-    "latest-image-openai": "gpt-image-2.5-sunburst",
+    "latest-image-openai": "gpt-image-2.6-sunburst",
     "latest-text-google": "gemini-4-argon",
     "latest-balanced-google": "gemini-3.8-flash",
     "latest-fast-google": "gemini-3.5-flash-lite",

@@ -95,7 +95,7 @@ Installing plugin: digital-marketing-pro vX.Y.Z
   - 164 skills + 5 commands registered (/digital-marketing-pro:*)
   - 24 specialist agents available
   - 36 HTTP connectors + pinned vendor packages and setup notes for the rest
-  - Hooks ship empty (opt-in SessionStart/PreToolUse/SessionEnd reference config in hooks/hooks-reference.example.json)
+  - One hook ships: the live-write gate, which runs only before an approval or execute step (opt-in SessionStart/PreToolUse/SessionEnd reference config in hooks/hooks-reference.example.json)
   - 12-Part Engagement Methodology available (run /digital-marketing-pro:engagement to start)
 
 Plugin "digital-marketing-pro" installed successfully.
@@ -111,7 +111,7 @@ If you see an error instead, verify that your Claude Code installation is up to 
 
 When you start a new session in Claude Code or Cowork after installing the plugin, you pull your brand context into the session. Here is what that looks like.
 
-> **Note (v3.1+):** Hooks ship **empty** by default, so nothing runs automatically on session start — this keeps the plugin from interfering with non-marketing work in other projects. The brand banner below appears when you run `/digital-marketing-pro:status` (or the first time any skill loads brand context). To have it injected automatically at the start of *every* session, copy the `SessionStart` entry from `hooks/hooks-reference.example.json` into `hooks/hooks.json`.
+> **Note (v3.1+):** No hook runs on session start (the one hook that ships, the 3.42.0 live-write gate, runs only before an approval or execute step) — this keeps the plugin from interfering with non-marketing work in other projects. The brand banner below appears when you run `/digital-marketing-pro:status` (or the first time any skill loads brand context). To have it injected automatically at the start of *every* session, copy the `SessionStart` entry from `hooks/hooks-reference.example.json` into `hooks/hooks.json`.
 
 ### The startup sequence (when the SessionStart hook is enabled, or you run `/digital-marketing-pro:status`)
 

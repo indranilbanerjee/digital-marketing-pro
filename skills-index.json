@@ -42,7 +42,7 @@
         "video-script"
       ],
       "doc_files": 1,
-      "bytes": 6983
+      "bytes": 6985
     },
     {
       "name": "add-integration",
@@ -644,7 +644,7 @@
         "c2pa-metadata"
       ],
       "doc_files": 1,
-      "bytes": 4734
+      "bytes": 4736
     },
     {
       "name": "content-calendar",
@@ -793,7 +793,7 @@
         "validate-profile"
       ],
       "doc_files": 57,
-      "bytes": 917362
+      "bytes": 917979
     },
     {
       "name": "continuous-improvement-loop",
@@ -2353,7 +2353,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 13594
+      "bytes": 13595
     },
     {
       "name": "seo-audit",

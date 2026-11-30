@@ -6,6 +6,44 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [3.43.0] - 2026-12-01
+
+### Dated facts re-read at the source, the cloro connector, and the weekly dated check green again
+
+Upgrading: nothing migrates. The AI-visibility checker refuses a Claude model you name once it has retired, naming the replacement: that now includes Sonnet 4.5, and Opus 4.5 warns until it retires on 2027-01-22. `resolve_model.py` moves a retired id forward to its replacement, as before. The `latest-image-openai` alias now resolves to `gpt-image-2.6-sunburst`; no DMP script calls it (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).
+
+**New connector: cloro** (pull request #19, contributed by cloro)
+
+- An opt-in hosted MCP server in the SEO category (`https://mcp.cloro.dev/mcp`): the answers ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI give to a prompt, with the sources each one cites, and Google and Bing results with the AI Overview, per country. It feeds `aeo-audit`, `geo-monitor` and `rank-monitor`. Nothing auto-connects; you bring your own cloro account, and each call is billed in cloro credits (the catalog entry lists them, checked 2026-11-05).
+- Merged with two changes: the links to cloro's docs and dashboard carry no tracking tags, like every other connector link, and the registry names `rank-monitor` instead of the deprecated `serp-tracker` stub.
+
+**The model registry, re-read at the vendors' pages on 2026-12-01** (the weekly dated check had failed since 2026-11-16, issue #20)
+
+- Claude Sonnet 4.5 retired on 2026-11-30 as announced; marked `retired`.
+- Claude Opus 4.5 is now deprecated (notice 2026-11-23) and retires on 2027-01-22; replacement `claude-opus-5-5`.
+- Claude Haiku 4.5: still active with no deprecation notice; re-checked.
+- Veo 3.1 and Veo 3.1 Fast on Vertex AI: retirement moved from "November 17, 2026 or later" to "May 4, 2027 or later". The page names `gemini-omni-1.2-flash` (released 2026-11-05) as the replacement; the `latest-video-google` alias stays on Veo 3.1, which is still GA.
+- `gpt-image-1.5` and `gpt-image-1-mini` shut down on 2026-12-01; marked `retired`. OpenAI's page now names `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` as the replacement (it named the 2.5 pair before). Both are new registry entries.
+- `gpt-image-2` is deprecated (notice 2026-11-10) and shuts down on 2027-02-10; replacement `gpt-image-2.6-sunburst`.
+- `next_review_due` is 2027-01-15, a week before Opus 4.5 retires.
+- The registry is synced to ContentForge, SocialForge and CutForge.
+
+**Compliance dates** (`skills/context-engine/compliance-rules.md`)
+
+- India, section 1.11: DPDP Rule 4 is in force since 13 Nov 2026, and MeitY opened online Consent Manager registration on 14 Nov 2026 (its press release, as reported; the release page refuses automated reads). The core obligations still apply from 13 May 2027.
+- United States, section 1.2: the FCC's TCPA revocation rule (91 FR 67214) took effect on 25 Nov 2026 as scheduled; no stay was found. The comment period on shortening the 10-business-day window closed the same day.
+- European Union, section 1.1b: the Digital Omnibus on AI is named by number (Regulation (EU) 2026/1744, OJ 24 Jul 2026). The 2 Dec 2026 row (Article 50(2) marking for systems already on the market, and the ban on AI that generates non-consensual sexual deepfakes or child sexual abuse material) stays `upcoming` until that date, because the test refuses `in force` before it; the section text reads true on both sides of the date.
+
+**Instagram and Facebook figures re-checked** (`scripts/platform_specs.json`)
+
+- Values unchanged: 5 hashtags, 20-minute reels with the 3-minute recommendation line, and Facebook's 63,206 / 477 characters, all still REPORTED because Meta's and Instagram's own pages could not be read from here. Each note says what was re-checked; `review_by` moves to 2027-03-31.
+
+**Fixes**
+
+- `tests/test_model_router.py`: the CLI case put the deprecated model's shutdown on a fixed date and failed on 2026-11-30, the day it passed. The date is now 60 days from today.
+- `scripts/sync_model_registry.sh` uses the first Python that actually runs. On Windows, `python3` is often the Microsoft Store stub, which exits 49, so the sync (and `test_shell_wrapper_passes_its_arguments`) failed there.
+- Docs that still said hooks ship empty now name the one hook 3.42.0 added, the live-write gate (`docs/getting-started.md`, `docs/claude-interfaces.md`, `TESTING-GUIDE.md`). `custom-mcp-guide.md` no longer says a `.mcp.json` ships: none does. `docs/MODEL-CURATOR.md` uses Opus 4.5 as its deprecated-model example, and its alias table matches the registry. The `ad-creative` and `content-brief` guidance named `gpt-image-2` and `gpt-image-1`; they now name GPT Image 2.6.
+
 ## [3.42.0] - 2026-11-07
 
 ### Security fixes from the 2026-11-05 review: the host asks before every live write, outside text stays data, and the send skills start only when you run them

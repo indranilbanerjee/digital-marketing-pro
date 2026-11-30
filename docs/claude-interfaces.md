@@ -8,7 +8,7 @@ This plugin works in both **Claude Code** and **Claude Cowork** with full featur
 
 ## Overview
 
-Digital Marketing Pro comprises **164 skills**, **24 specialist agents**, **5 top-level slash commands**, **101 Python scripts**, **36 HTTP MCP connectors**, and **178 reference knowledge files**. Hooks ship empty by default (as of v3.1+) for clean multi-plugin coexistence; the prior 3-phase hook configuration is preserved at `hooks/hooks-reference.example.json` for users who want to re-enable specific lifecycle events.
+Digital Marketing Pro comprises **164 skills**, **24 specialist agents**, **5 top-level slash commands**, **101 Python scripts**, **36 HTTP MCP connectors**, and **178 reference knowledge files**. Since 3.42.0 the plugin ships one hook, `hooks/gate_live_writes.py`: it runs only for shell commands naming `approval-manager.py` or `connector_executor.py` and makes the host ask before each live-write step, so nothing runs at session start or on other tool calls; the prior 3-phase hook configuration is preserved at `hooks/hooks-reference.example.json` for users who want to re-enable specific lifecycle events.
 
 The plugin uses the standard Claude plugin format: `.claude-plugin/plugin.json` manifest, `skills/` directories with SKILL.md frontmatter, `agents/` for specialist agents, `hooks/hooks.json` for lifecycle automation, `scripts/` for Python execution, and `.mcp.json` for live data integrations. This format is supported by both Claude Code and Claude Cowork.
 

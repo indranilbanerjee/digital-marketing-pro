@@ -29,7 +29,15 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-PY=$(command -v python3 || command -v python || true)
+# The first interpreter that actually runs: on Windows, "python3" is often the Microsoft Store
+# stub, which exists on PATH but only prints an install hint and exits 49.
+PY=""
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+        PY=$(command -v "$candidate")
+        break
+    fi
+done
 if [ -z "$PY" ]; then
     echo "ERROR: python not found on PATH (needed for the registry mirror)" >&2
     exit 1

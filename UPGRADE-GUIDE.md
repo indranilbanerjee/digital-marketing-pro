@@ -1,5 +1,13 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.42.0 → 3.43.0
+
+**Nothing migrates.** What you may notice:
+
+- **A retired model named by hand is refused.** The AI-visibility checker stops when you pass `--anthropic-model claude-sonnet-4-5-20250929` (retired 2026-11-30) and names `claude-sonnet-5-5`. `claude-opus-4-5-20251101` still runs, with a warning, until it retires on 2027-01-22. A run that names no model is unaffected.
+- **`resolve_model.py` moves a retired id forward**, as before: `gpt-image-1.5` now resolves to `gpt-image-2.6-sunburst` and `gpt-image-1-mini` to `gpt-image-2.6-flare`, the replacements OpenAI names since 2026-12-01. The `latest-image-openai` alias resolves to `gpt-image-2.6-sunburst`.
+- **cloro is a new opt-in connector.** Nothing connects unless you copy its entry from `.mcp.json.connectors-reference`; see `docs/integrations-guide.md`.
+
 ## Upgrading 3.41.0 → 3.42.0
 
 **Nothing migrates. Four behaviours change, all for safety.**

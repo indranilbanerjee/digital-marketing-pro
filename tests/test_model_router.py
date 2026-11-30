@@ -32,7 +32,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from contextlib import redirect_stderr
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -774,12 +774,17 @@ class TestOfflineLifecycle(RouterCase):
         proc = subprocess.run(base, capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["model"], live_registry["aliases"]["latest-balanced-anthropic"])
+        # The CLI reads the real clock, so the deprecated model's shutdown sits 60 days from today:
+        # a fixed date turned this case into "retired" the day it passed (2026-11-30).
+        shutdown = (date.today() + timedelta(days=60)).isoformat()
+        cli_registry = json.loads(json.dumps(REGISTRY))
+        cli_registry["models"][0]["shutdown_date"] = shutdown
         reg = self.tmp / "registry.json"
-        reg.write_text(json.dumps(REGISTRY), encoding="utf-8")
+        reg.write_text(json.dumps(cli_registry), encoding="utf-8")
         proc = subprocess.run(base + ["--registry", str(reg), "--requested", "claude-sonnet-4-5"],
                               capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("2026-11-30", " ".join(json.loads(proc.stdout)["warnings"]))
+        self.assertIn(shutdown, " ".join(json.loads(proc.stdout)["warnings"]))
         proc = subprocess.run(base + ["--registry", str(reg), "--requested", "claude-3-5-haiku-20241022"],
                               capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
@@ -1112,6 +1117,14 @@ class TestCheckerUsesTheRouter(unittest.TestCase):
         self.assertEqual((kept["model"], kept["basis"]), ("gpt-5.1", "requested"))
 
     def test_offline_the_checker_still_warns_about_a_deprecated_request(self):
+        # Whichever Claude model the shipped registry lists as deprecated: a fixed id (Sonnet 4.5 until
+        # 3.43.0) stops being deprecated the day it retires, and the case then tested a refusal instead.
+        registry = json.loads((SCRIPTS / "model_registry.json").read_text(encoding="utf-8"))
+        deprecated = [m for m in registry["models"] if m.get("vendor") == "anthropic"
+                      and m.get("status") == "deprecated" and m.get("shutdown_date")]
+        if not deprecated:
+            self.skipTest("the shipped registry lists no deprecated Claude model")
+        target = deprecated[0]
         checker = self.load_checker()
         with tempfile.TemporaryDirectory() as home:
             old = {k: os.environ.get(k) for k in ("CLAUDE_MARKETING_HOME", "MODEL_ROUTER_OFFLINE")}
@@ -1119,12 +1132,12 @@ class TestCheckerUsesTheRouter(unittest.TestCase):
             os.environ["MODEL_ROUTER_OFFLINE"] = "1"
             try:
                 with redirect_stderr(io.StringIO()):
-                    r = checker.route_anthropic("claude-sonnet-4-5-20250929", KEY, "2023-06-01", fetch=Fetch(), now=NOW)
+                    r = checker.route_anthropic(target["id"], KEY, "2023-06-01", fetch=Fetch(), now=NOW)
             finally:
                 for k, v in old.items():
                     os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
         self.assertEqual(r["basis"], "offline")
-        self.assertTrue(any("2026-11-30" in w for w in r["warnings"]), r["warnings"])
+        self.assertTrue(any(target["shutdown_date"] in w for w in r["warnings"]), r["warnings"])
 
     def test_no_leg_resolves_a_model_name_outside_the_router(self):
         source = (SCRIPTS / "ai-visibility-checker.py").read_text(encoding="utf-8")
@@ -1148,7 +1161,15 @@ class TestPrivacyDocsTruth(unittest.TestCase):
         recommendation, while the router's family pick is GPT-6.1 Sol."""
         doc = (REPO / "docs" / "MODEL-CURATOR.md").read_text(encoding="utf-8")
         hints = json.loads((SCRIPTS / "model_hints.json").read_text(encoding="utf-8"))
-        cases = (("anthropic", JOB, CRED, KEY, Fetch(), "claude-sonnet-4-5-20250929"),
+        # Opus 4.5 as the vendor's list showed it on 2026-12-01 (deprecated on 2026-11-23, retiring on
+        # 2027-01-22), added to the recorded list: Sonnet 4.5, the example until 3.43.0, has retired.
+        listed = models()
+        opus = copy.deepcopy(next(m for m in listed if m["id"] == "claude-sonnet-4-5-20250929"))
+        opus.update(id="claude-opus-4-5-20251101", display_name="Claude Opus 4.5", line="opus",
+                    created_at="2025-11-24T00:00:00Z", deprecated_at="2026-11-23T00:00:00Z",
+                    retires_at="2027-01-22T00:00:00Z")
+        listed.append(opus)
+        cases = (("anthropic", JOB, CRED, KEY, Fetch(listed), "claude-opus-4-5-20251101"),
                  ("openai", OAI_JOB, OAI_CRED, OAI_KEY, OAIFetch(), "gpt-4o-2024-08-06"))
         for provider, job, cred, key, fetch, requested in cases:
             with redirect_stderr(io.StringIO()):

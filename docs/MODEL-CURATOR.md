@@ -3,7 +3,7 @@
 `scripts/model_registry.json` is the single source of truth for every AI model id that the plugin's scripts hand to a provider SDK. The resolver `scripts/resolve_model.py` reads the registry and answers three questions for the rest of the plugin:
 
 1. "What's the current best model for X?" → `resolve("latest-fast-anthropic")` returns the concrete id.
-2. "Is this model id still good?" → `check("claude-sonnet-4-5-20250929")` returns `("deprecated", "claude-sonnet-5-5")`.
+2. "Is this model id still good?" → `check("claude-opus-4-5-20251101")` returns `("deprecated", "claude-opus-5-5")`.
 3. "What's available?" → `list_models(vendor="google", modality="image-gen")` returns the matching catalog.
 
 This means a single edit to `model_registry.json` propagates to every script the next time it runs — no grep-and-replace across the plugin when a model is deprecated.
@@ -69,21 +69,21 @@ python scripts/resolve_model.py --list --vendor anthropic --status current
 
 ```bash
 # Ask for deprecated models by name: kept, with a warning naming the replacement
-python scripts/ai-visibility-checker.py --brand acme --mode api --anthropic-model claude-sonnet-4-5-20250929
-# WARNING (anthropic): claude-sonnet-4-5-20250929 is deprecated and retires 2026-11-30; the router would choose claude-sonnet-5-5. Keeping claude-sonnet-4-5-20250929 because it was asked for by name.
+python scripts/ai-visibility-checker.py --brand acme --mode api --anthropic-model claude-opus-4-5-20251101
+# WARNING (anthropic): claude-opus-4-5-20251101 is deprecated and retires 2027-01-22; the router would choose claude-opus-5-5. Keeping claude-opus-4-5-20251101 because it was asked for by name.
 python scripts/ai-visibility-checker.py --brand acme --mode api --openai-model gpt-4o-2024-08-06
 # WARNING (openai): gpt-4o-2024-08-06 is deprecated and retires 2027-01-14; openai's deprecations page names gpt-6-luna as its replacement. Keeping gpt-4o-2024-08-06 because it was asked for by name.
 ```
 
 A replacement taken from a deprecations record is the vendor's recommendation and is named as such. It can differ from the router's own pick: for `gpt-4o-2024-08-06` OpenAI recommends GPT-6 Luna, while the job's family pick is GPT-6.1 Sol. Before 3.39.0 both cases read "the router would choose".
 
-When Sonnet 4.5 retires on 2026-11-30, a job with no model named keeps working without a registry edit, and a run that names Sonnet 4.5 stops with the replacement in the message.
+Sonnet 4.5 retired on 2026-11-30: a job with no model named kept working without a registry edit, and a run that names Sonnet 4.5 now stops with the replacement in the message. Opus 4.5 follows on 2027-01-22.
 
 ---
 
 ## Aliases (the public API for "give me the latest X")
 
-| Alias | Resolves to (registry, 2026-10-27) |
+| Alias | Resolves to (registry, 2026-12-01) |
 |---|---|
 | `latest-text-anthropic` | `claude-opus-5-5` (Claude Opus 5.5) |
 | `latest-balanced-anthropic` | `claude-sonnet-5-5` (Claude Sonnet 5.5) |
@@ -91,7 +91,7 @@ When Sonnet 4.5 retires on 2026-11-30, a job with no model named keeps working w
 | `latest-text-openai` | `gpt-6-astra` (GPT-6 Astra) |
 | `latest-balanced-openai` | `gpt-6.1-sol` (GPT-6.1 Sol) |
 | `latest-fast-openai` | `gpt-6-luna` (GPT-6 Luna) |
-| `latest-image-openai` | `gpt-image-2.5-sunburst` (GPT Image 2.5 Sunburst) |
+| `latest-image-openai` | `gpt-image-2.6-sunburst` (GPT Image 2.6 Sunburst) |
 | `latest-text-google` | `gemini-4-argon` (Gemini 4 Argon) |
 | `latest-balanced-google` | `gemini-3.8-flash` (Gemini 3.8 Flash) |
 | `latest-fast-google` | `gemini-3.5-flash-lite` (Gemini 3.5 Flash-Lite) |
@@ -227,9 +227,11 @@ If the hint book's deprecations record lists the model, copy its shutdown date, 
 
 ```json
 {
-  "id": "claude-sonnet-4-5-20250929",
+  "id": "claude-opus-4-5-20251101",
   "vendor": "anthropic",
   "status": "deprecated",
-  "replacement_id": "claude-sonnet-4-6"
+  "deprecation_date": "2026-11-23",
+  "shutdown_date": "2027-01-22",
+  "replacement_id": "claude-opus-5-5"
 }
 ```

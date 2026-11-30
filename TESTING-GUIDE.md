@@ -90,7 +90,7 @@ mv ~/.claude-marketing ~/.claude-marketing.before-test
 **Test:** Start a new session after installation
 
 **Expected Results:**
-- [ ] Plugin loads with NO auto-firing hook (hooks ship empty); optionally run `python scripts/setup.py --check-deps --summary` yourself
+- [ ] Plugin loads with NO auto-firing hook (only the live-write gate ships, and it runs only for `approval-manager.py` / `connector_executor.py` commands); optionally run `python scripts/setup.py --check-deps --summary` yourself
 - [ ] No Python errors or tracebacks
 - [ ] 5 top-level commands visible in the Customize panel (all prefixed `/digital-marketing-pro:`)
 - [ ] 164 skills visible in Skills section
@@ -586,7 +586,7 @@ Run this after any changes to verify nothing is broken.
 
 ### Core Functionality
 
-- [ ] No auto-firing hook on session start (hooks ship empty); `python scripts/setup.py --check-deps` runs cleanly when invoked
+- [ ] No auto-firing hook on session start (the only hook is the live-write gate); `python scripts/setup.py --check-deps` runs cleanly when invoked
 - [ ] Brand setup creates profile at `~/.claude-marketing/brands/{brand}/`
 - [ ] Context engine loads brand correctly
 - [ ] Brand switch works between profiles
@@ -787,7 +787,7 @@ After installing v3.0, verify v2.7 still works:
 | 2 | `/digital-marketing-pro:campaign-plan` (no engagement context) | Works as before; produces campaign brief |
 | 3 | `/digital-marketing-pro:content-engine` (no engagement context) | Works as before |
 | 4 | `/digital-marketing-pro:competitor-analysis` (no engagement context) | Works as before |
-| 5 | Hooks ship empty | No auto-fire on session start (correct) |
+| 5 | Only the live-write gate hook ships | No auto-fire on session start (correct) |
 | 6 | Skill-enforced compliance | /check + brand-guardian flag issues on demand |
 | 7 | Skill-saved insights | sync-memory / save-knowledge persist insights |
 
