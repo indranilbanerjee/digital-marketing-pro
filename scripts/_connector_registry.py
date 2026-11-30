@@ -221,7 +221,7 @@ CONNECTOR_REGISTRY = {
                                "the other tools the server lists. Each scrape call costs 5 to 7 credits."),
                 "description": "cloro: ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI answers with cited sources; Google and Bing results with the AI Overview",
                 "env_vars": [],
-                "skills_unlocked": ["aeo-audit", "geo-monitor", "serp-tracker"],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor"],
             },
             "semrush": {
                 "transport": "npx",
