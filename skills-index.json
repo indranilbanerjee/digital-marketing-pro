@@ -306,7 +306,7 @@
     {
       "name": "budget-tracker",
       "tier": "E",
-      "description": "Project ad budget pacing by script from live accounts or given numbers: month-end overspend. \\\"are we overspending this month\\\"",
+      "description": "Track ad budget pacing by script per platform: who runs hot, month-end forecast, what to shift. \\\"are we overspending this month\\\"",
       "scripts": [
         "ad-budget-pacer.py",
         "budget-optimizer.py",
@@ -318,7 +318,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 8025
+      "bytes": 8028
     },
     {
       "name": "c2pa-metadata",
@@ -538,7 +538,7 @@
       "gates": [],
       "cross_refs": [],
       "doc_files": 1,
-      "bytes": 14090
+      "bytes": 14104
     },
     {
       "name": "cohort-analysis",
@@ -714,7 +714,7 @@
     {
       "name": "content-repurpose",
       "tier": "E",
-      "description": "Repurpose one content piece into 10+ channel formats with drafts and a calendar. \\\"repurpose this blog post\\\"",
+      "description": "Repurpose one piece (webinar, blog, podcast) into posts, threads and emails, with a calendar. \\\"repurpose this blog post\\\"",
       "scripts": [
         "campaign-tracker.py"
       ],
@@ -724,7 +724,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 7691
+      "bytes": 7704
     },
     {
       "name": "context-engine",
@@ -793,7 +793,7 @@
         "validate-profile"
       ],
       "doc_files": 57,
-      "bytes": 918206
+      "bytes": 921055
     },
     {
       "name": "continuous-improvement-loop",
@@ -810,7 +810,7 @@
         "competitor-monitor"
       ],
       "doc_files": 1,
-      "bytes": 15027
+      "bytes": 15041
     },
     {
       "name": "counter-narrative",
@@ -1065,7 +1065,7 @@
         "seo-audit"
       ],
       "doc_files": 1,
-      "bytes": 26642
+      "bytes": 26656
     },
     {
       "name": "entity-audit",
@@ -1128,7 +1128,7 @@
     {
       "name": "eval-suite",
       "tier": "E",
-      "description": "Evaluate a batch of content in one run: ranked quality report, systemic issues. \\\"score our whole content library\\\"",
+      "description": "Evaluate several pieces at once by script (emails, posts, a library), ranked weakest first. \\\"score our whole content library\\\"",
       "scripts": [
         "eval-runner.py",
         "quality-tracker.py"
@@ -1142,7 +1142,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 9341
+      "bytes": 9353
     },
     {
       "name": "exec-summary",
@@ -1208,7 +1208,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 16157
+      "bytes": 16171
     },
     {
       "name": "funnel-architect",
@@ -1297,7 +1297,7 @@
         "yearly-planner"
       ],
       "doc_files": 1,
-      "bytes": 11069
+      "bytes": 11083
     },
     {
       "name": "gsc-ai-performance",
@@ -1355,7 +1355,7 @@
     {
       "name": "hreflang-check",
       "tier": "G",
-      "description": "Validate hreflang, alternate-language link tags and x-default from pasted HTML or sitemaps, with fixes. \\\"check our hreflang tags\\\"",
+      "description": "Check hreflang (alternate-language) links: codes, return links, x-default, with fixes. \\\"check our hreflang tags\\\"",
       "scripts": [],
       "missing_scripts": [],
       "gates": [],
@@ -1363,7 +1363,7 @@
         "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 12975
+      "bytes": 12958
     },
     {
       "name": "image-seo-audit",
@@ -1904,7 +1904,7 @@
     {
       "name": "paid-advertising",
       "tier": "E",
-      "description": "Plan or audit paid ads with current platform rules and benchmarks: Google PMax/AI Max, Meta, retail. \\\"should we use Performance Max\\\"",
+      "description": "Structure or fix paid ads on Google, Meta, retail: campaigns, audiences, bidding, falling ROAS. \\\"should we use Performance Max\\\"",
       "scripts": [
         "benchmark_book.py",
         "campaign-tracker.py",
@@ -1918,7 +1918,7 @@
         "launch-ad-campaign"
       ],
       "doc_files": 14,
-      "bytes": 219089
+      "bytes": 219084
     },
     {
       "name": "pdf-report",
@@ -2654,7 +2654,7 @@
     {
       "name": "translate-content",
       "tier": "E",
-      "description": "Translate marketing content using the brand glossary and do-not-translate terms, with quality scoring. \\\"translate this into Japanese\\\"",
+      "description": "Translate any marketing copy, even one line, keeping brand glossary and do-not-translate names. \\\"translate this into Japanese\\\"",
       "scripts": [
         "brand-voice-scorer.py",
         "language-router.py"
@@ -2666,7 +2666,7 @@
         "language-config"
       ],
       "doc_files": 1,
-      "bytes": 11450
+      "bytes": 11443
     },
     {
       "name": "validate-output",
@@ -2805,7 +2805,7 @@
       "gates": [],
       "cross_refs": [],
       "doc_files": 1,
-      "bytes": 8286
+      "bytes": 8300
     }
   ]
 }

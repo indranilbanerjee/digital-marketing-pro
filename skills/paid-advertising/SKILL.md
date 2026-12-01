@@ -1,6 +1,6 @@
 ---
 name: paid-advertising
-description: "Plan or audit paid ads with current platform rules and benchmarks: Google PMax/AI Max, Meta, retail. \"should we use Performance Max\""
+description: "Structure or fix paid ads on Google, Meta, retail: campaigns, audiences, bidding, falling ROAS. \"should we use Performance Max\""
 effort: high
 ---
 
