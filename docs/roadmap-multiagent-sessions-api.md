@@ -1,75 +1,70 @@
-# Roadmap — Multiagent Sessions API + Memory API integration
+# Roadmap: Anthropic's Managed Agents (sessions, memory, outcomes, multi-agent)
 
-**Status:** Planning document (not yet implemented). Targets a future v3.x / v4.0 release.
-**Anthropic feature status (May 2026):** Both APIs are in **public beta** under the `managed-agents-2026-04-01` Messages API beta header.
+**Status:** Planning document, not implemented. DMP keeps engagement state in local JSON files.
+**Anthropic feature status (read 2026-12-01; review by 2027-03-01):** Managed Agents is still in **beta**. The SDK sets the beta headers itself: `managed-agents-2026-04-01` (agents, environments, sessions, events, outcomes, multi-agent, vaults, credentials, deployments) and `agent-memory-2026-07-22` (memory stores). Source: Anthropic's Claude API reference as bundled with Claude Code 2.1.330 (`shared/managed-agents-overview.md` and the pages it links). This doc first described the April-May 2026 betas; this refresh lists what has been added since.
 
-## What Anthropic shipped (April–May 2026)
+## What Managed Agents offers now
 
-### Multiagent Sessions & Outcomes API
+Anthropic runs the agent loop; each session gets a container where the agent's tools run (Anthropic's cloud, or your own with a self-hosted sandbox). You create an agent once (`POST /v1/agents`: model, system prompt, tools, MCP servers, skills), then start sessions from it.
 
-Formal multi-agent coordination primitives — replaces the ad-hoc "dispatch parallel Task calls from a single message" pattern that DMP v3.4 documents. Provides:
-
-- **Shared session context** between subagents within a managed agent run — no need to re-load state at every dispatch
-- **Outcome tracking** — each subagent reports a structured outcome that the orchestrator consumes; success/failure/partial states are first-class
-- **Agent-to-agent messaging** — for the complex Agent Teams pattern where teammates claim tasks off a shared backlog rather than being centrally dispatched
-- **Initialization parallelism** — already shipped April 24, 2026 as a free win for any dispatch pattern (the basis of DMP v3.4's `~50–80% wall-clock reduction` claim)
-
-### Memory for Managed Agents API
-
-Persistent memory across agent invocations within a managed session. Today DMP uses local JSON files (`~/.claude-marketing/brands/<brand>/insights.json`, `_engagement.json`) for the same purpose. The managed-agents Memory API would:
-
-- Move brand-profile + engagement-state + cross-engagement insights into Anthropic-managed memory
-- Provide structured read/write APIs from any subagent in the session, with automatic context-window management
-- Eliminate the "re-load LIF at each Part transition" pattern (the 1M-context note in `skills/engagement-workflow/SKILL.md` covers the same outcome via raw context, but Memory API is the long-term right answer)
+- **Sessions and events.** A session is one run of an agent; you send events to it and read its event stream, or get a webhook when its state changes.
+- **Memory stores** (beta header `agent-memory-2026-07-22`). Memory that lasts across sessions, attached to a session as a resource, with versions and redaction. This is the piece DMP's brand profiles and engagement state map to.
+- **Outcomes.** You define the outcome and a rubric; a separate grader sends the work back until it meets the rubric.
+- **Multi-agent.** An agent can call subagents, run session threads, consult an advisor model mid-turn, and run dynamic workflows (many agents in phases) as a background run.
+- **Vaults and credentials.** MCP OAuth tokens, bearer tokens and API keys are stored by Anthropic and attached to a session; an `environment_variable` credential is put in at egress, so the sandbox holds a placeholder, not the key.
+- **Scheduled deployments.** An agent runs on a cron schedule, with pause and auto-pause.
+- **Session budgets.** A hard dollar cap per session; the session pauses when it is reached.
+- **Skills from a GitHub repository.** Skills can be loaded from a repo's `.claude/skills` at session start instead of being uploaded.
 
 ## What DMP would change to adopt this
 
-### Phase A (v3.5 — opt-in beta path, no breaking changes)
+These phases are DMP's plan, not a schedule; no release number is attached.
 
-- Add `dmp-config: { use_managed_agents_beta: true }` to brand-profile schema
-- When set: engagement-state.py writes BOTH to local JSON (current behavior) AND to managed-agent memory (forward path) — dual-write keeps the local-file path working for non-beta users
-- Refactor the dispatch sites in `skills/engagement-workflow/SKILL.md` Parts 2, 4, 9, 10, 11 to use the managed-agents subagent primitive when the flag is on; fall back to current Task-tool dispatch when off
-- Subagents read shared context from managed memory rather than re-loading the LIF on every dispatch
+### Phase A: opt-in path, no breaking changes
 
-### Phase B (v4.0 — managed-agents as default, local-file fallback)
+- A brand-profile setting turns the Managed Agents path on.
+- When it is on, `engagement-state.py` writes both to the local JSON files (as today) and to a memory store, so the local path keeps working.
+- The dispatch steps in `skills/engagement-workflow/SKILL.md` (Parts 2, 4, 9, 10, 11) use Managed Agents subagents when the setting is on, and today's Task-tool dispatch when it is off.
+- Connector keys move to vault credentials for those runs, so no key sits in the sandbox.
 
-- Flip the default: managed-agents is on by default; users who want local-file-only persistence set `use_managed_agents_beta: false`
-- Refactor `engagement-state.py` to be a thin wrapper over the Memory API by default
-- Document the migration path for users who built tooling around the local JSON files (most agency users)
-- Move from "documented parallel dispatch" (current state, hand-tuned) to "managed Agent Teams" (Anthropic-managed task distribution + outcome tracking)
+### Phase B: Managed Agents by default, local files as the fallback
 
-### Phase C (v4.1+ — long-running engagements as managed sessions)
+- The setting defaults to on; local-file-only stays available.
+- `engagement-state.py` becomes a thin wrapper over memory stores.
+- Users who built tooling on the local JSON files get a migration path.
 
-- A multi-week brand engagement (12 parts across 4 weeks of client iteration) becomes a single managed session with persistent state
-- No more "re-explain the brand at every conversation start"; the managed session is the source of truth
-- The Two-Views Model (v1 unbiased + v2 client-validated) lives natively in managed memory rather than in versioned files
+### Phase C: long-running engagements as managed sessions
 
-## What we are NOT going to do until Anthropic moves these out of beta
+- A multi-week engagement (12 Parts over weeks of client iteration) runs as one managed agent with its memory store as the source of truth.
+- Recurring work (monthly reports, monitoring) runs as scheduled deployments with a session budget.
+- Deliverables pass an outcome rubric before a human sees them. The live-write gate still needs the user's typed yes: a scheduled run cannot give approval (`docs/ALWAYS-ON-RECIPES.md`).
 
-- We will not deprecate the local-file persistence path. Beta APIs change. Users on third-party Claude API access (AWS Bedrock, Vertex AI) may not get managed-agents on the same timeline as direct API users. The local-file path is the durable fallback.
-- We will not REQUIRE the beta header. The plugin must work for users who don't have managed-agents enabled on their API key.
-- We will not assume Memory API pricing matches current Claude API token pricing. Pricing for memory storage and retrieval has not been published as of May 2026.
+## What we will not do while it is in beta
+
+- Deprecate the local-file path. Beta APIs change, and users who reach Claude through other clouds may not get Managed Agents on the same timeline.
+- Require a beta header. DMP must work without Managed Agents.
+- Assume prices. This refresh did not check Managed Agents pricing; check it before recommending the path for agencies running 50 to 200 brands.
 
 ## Open questions
 
-- **Pricing.** Anthropic has not published pricing for managed-agent memory storage or for the Multiagent Sessions API beyond standard Claude API token costs. We need pricing clarity before recommending this as the default for agency users running 50–200 brand engagements.
-- **Cowork compatibility.** Cowork is the Anthropic Desktop computer-use product — does it support `managed-agents-2026-04-01`? Unverified as of May 2026.
-- **Cross-API-provider compatibility.** Users on Claude API via AWS Bedrock or Google Vertex AI may not get managed-agents on the same timeline. The local-file fallback path stays load-bearing for these users.
-- **Migration story.** A user who already has 50+ brand engagements in `~/.claude-marketing/brands/<brand>/` needs a one-shot migration to managed memory. Should the v3.5 release include a `/digital-marketing-pro:migrate-to-managed-memory` command, or defer to v4.0?
+- **Pricing** of sessions, memory stores and deployments beyond model tokens (not checked 2026-12-01).
+- **Clouds.** Which clouds offer Managed Agents (Anthropic's own API; Claude on Google Cloud operated by Anthropic; Bedrock; Vertex AI; Foundry) was not checked in this refresh.
+- **Migration.** A user with 50 or more brands under `~/.claude-marketing/brands/` needs a one-shot migration to memory stores; it would ship with Phase A or B.
+- **Build or rent.** Whether a hosted DMP is built on Managed Agents or on its own loop is the owner's decision, not this doc's.
 
 ## Tracking
 
-- Anthropic beta header: `managed-agents-2026-04-01`
-- Anthropic docs (when published): platform.claude.com → Messages API → Managed Agents section
-- Relevant DMP files when implementation begins: `skills/engagement-workflow/SKILL.md` (dispatch sites), `scripts/engagement-state.py` (persistence), `config/brand-registry-template.json` (to be created — config flag)
+- Beta headers: `managed-agents-2026-04-01`, `agent-memory-2026-07-22`.
+- Docs: platform.claude.com, Managed Agents section.
+- DMP files when work begins: `skills/engagement-workflow/SKILL.md` (dispatch), `scripts/engagement-state.py` (persistence), the brand-profile schema (the setting).
 
 ## When to revisit this doc
 
-- When Anthropic moves Multiagent Sessions or Memory API to GA
-- When Anthropic publishes pricing
-- When a real DMP user requests the managed-agents path
-- When Cowork support is confirmed
+- When Managed Agents or memory stores leave beta.
+- When pricing is checked.
+- When a DMP user asks for the managed path.
+- By 2027-03-01 in any case (the review date above, which `tests/test_review_dates.py` enforces).
 
 ---
 
-**This is a planning document.** No code in DMP implements anything in this doc — the managed-agents path remains unadopted and engagement state still persists to local JSON files. It exists so the team knows the direction and can evaluate whether to start Phase A in a future release.
+**This is a planning document.** No DMP code uses Managed Agents; engagement state persists to local JSON files.
