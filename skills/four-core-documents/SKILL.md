@@ -3,8 +3,9 @@ name: four-core-documents
 description: "Produce the Part 3 Four Core Documents: business, segmentation, positioning, DMFlow. \"produce the four core documents\""
 user-invocable: true
 allowed-tools: Read Write Edit Glob Grep
-engagement-part: "3"
-view-preference: v2-primary
+metadata:
+  engagement-part: "3"
+  view-preference: v2-primary
 effort: max
 ---
 
