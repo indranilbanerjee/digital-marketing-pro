@@ -8,7 +8,16 @@ Modes
   api     ask the engines live, through whichever route the user has set up (below).
   score   score answers Claude gathered from a connected AI-visibility platform (an MCP
           connector): --answers FILE, a JSON list of {engine, query, answer_text, citations[],
-          source}. Scored with exactly the same code as live runs.
+          source}. answer_text is required on every item (it may be empty). Scored with exactly
+          the same code as live runs.
+
+An empty answer means "no AI answer was shown" only for the search features (Google AI Mode,
+Google AI Overviews, Bing Copilot); from a chat engine it is an error row.
+
+Name matching: a brand or competitor name given with a capital first letter ("Buffer") counts
+only where the matched word also starts with a capital ("Buffer is", "BUFFER", not "add a buffer
+of time"); a name given in lowercase ("monday.com") matches in any case. --match-case loose
+matches every name in any case.
 
 Routes (api mode)
 -----------------
@@ -38,10 +47,21 @@ Safety and spend
 Every HTTP call here uses urllib with redirects refused, a timeout, and keys only in headers
 (DataForSEO's login and password as a Basic header built with base64). A request whose URL
 would contain a credential is refused before it is sent. Error text is scrubbed of every
-credential value and never prints a vendor's message body. --max-calls (default 30) caps the
-answer calls: the plan (queries x engines, per route) is counted before anything is sent, and a
-plan over the cap stops with the count by route. No price is written here: the report lists
-the calls made per route and each vendor's pricing page.
+credential value. A vendor's own error text (DataForSEO's status_message, SearchApi's error,
+Perplexity's run status) is printed only after that scrub and cut to 120 characters
+(VENDOR_TEXT_MAX); other vendor message bodies are not printed, only status words and codes.
+--max-calls (default 30) caps the answer calls: the plan (queries x engines, per route, one
+call per answer, two for SearchApi's AI Overviews) is counted before anything is sent, and a
+plan over the cap stops with the count by route. The vendor Claude leg with --web-search can
+make more than one request per answer: up to 5 (a first try with the newer search tool that
+the model may refuse, then up to 3 resumes of a paused search turn), each with up to 3 billed
+web searches, and the SDK retries a failed request (2 times by default; not changed here).
+No price is written here: the report lists the calls made per route and each vendor's pricing
+page.
+
+Exit codes: 2 for a bad call (bad arguments, a bad --answers file, template placeholders left in
+an api-mode query, a plan over --max-calls, a model asked for by name that is retired); 1 for a
+runtime failure (no route set up, or any answer that failed, the rest still reported); 0 otherwise.
 """
 
 import argparse
@@ -53,7 +73,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common  # noqa: E402
 import model_router  # noqa: E402
@@ -78,6 +98,10 @@ ENGINES = ("chatgpt", "claude", "gemini", "perplexity", "grok", "google-ai-mode"
 ENGINE_LABELS = {"chatgpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini", "perplexity": "Perplexity",
                  "grok": "Grok", "google-ai-mode": "Google AI Mode", "google-ai-overview": "Google AI Overviews",
                  "bing-copilot": "Bing Copilot"}
+# Search features: an empty answer means the page showed no AI answer. From any other engine (a
+# chat engine) an empty answer is a failure.
+SEARCH_FEATURE_ENGINES = ("google-ai-mode", "google-ai-overview", "bing-copilot")
+ANSWER_FIELDS = ("engine", "query", "answer_text", "citations", "source")
 ROUTES = ("dataforseo", "searchapi", "openrouter", "perplexity", "vendor")  # the auto order
 ROUTE_ENGINES = {
     "dataforseo": ("chatgpt", "claude", "gemini", "perplexity", "google-ai-mode", "google-ai-overview"),
@@ -122,18 +146,25 @@ PERPLEXITY_AGENT_URL = "https://api.perplexity.ai/v1/agent"
 PERPLEXITY_MODELS_URL = "https://api.perplexity.ai/v1/models"
 # Calls one answer can take: SearchApi's AI Overview may need a second call with the page_token.
 CALLS_PER_ANSWER = {("searchapi", "google-ai-overview"): 2}
+VENDOR_TEXT_MAX = 120  # a vendor's own error text is printed scrubbed and cut to this many characters
+# A template placeholder left in a query ("[your industry]"): never sent, never paid for.
+PLACEHOLDER = re.compile(r"\[[^\[\]]*[A-Za-z][^\[\]]*\]")
 
 
 class RouteError(Exception):
     """One request failed. The message is already scrubbed of every credential value."""
 
 
-class SpendCapError(Exception):
-    """The plan is over --max-calls: nothing was sent."""
+class UsageError(Exception):
+    """A bad call (exit 2): nothing was sent. payload is the JSON to print."""
 
     def __init__(self, payload: dict):
         super().__init__(payload["error"])
         self.payload = payload
+
+
+class SpendCapError(UsageError):
+    """The plan is over --max-calls: nothing was sent."""
 
 
 # --- model routing (vendor and OpenRouter legs) ------------------------------------------------
@@ -238,6 +269,11 @@ def _scrub(text: str, secrets) -> str:
     for secret in sorted((s for s in secrets if s), key=len, reverse=True):
         text = model_router._scrub(text, secret)
     return text
+
+
+def _vendor_text(value, secrets) -> str:
+    """A vendor's own error text: scrubbed first (a cut could leave part of a key), then cut."""
+    return _scrub(str(value), secrets)[:VENDOR_TEXT_MAX]
 
 
 def _error_fields(exc: urllib.error.HTTPError) -> str:
@@ -375,15 +411,17 @@ def _answer(text, citations=(), *, live_search, model=None, shown=True) -> dict:
             "shown": bool(shown)}
 
 
-def _dataforseo_result(data) -> dict:
+def _dataforseo_result(data, secrets=()) -> dict:
     if not isinstance(data, dict):
         raise RouteError("DataForSEO's answer was not an object")
     if data.get("status_code") != 20000:
-        raise RouteError(f"DataForSEO status {data.get('status_code')}: {str(data.get('status_message'))[:120]}")
+        raise RouteError(f"DataForSEO status {_vendor_text(data.get('status_code'), secrets)}: "
+                         f"{_vendor_text(data.get('status_message'), secrets)}")
     tasks = data.get("tasks") or []
     task = tasks[0] if tasks and isinstance(tasks[0], dict) else {}
     if task.get("status_code") != 20000:
-        raise RouteError(f"DataForSEO task status {task.get('status_code')}: {str(task.get('status_message'))[:120]}")
+        raise RouteError(f"DataForSEO task status {_vendor_text(task.get('status_code'), secrets)}: "
+                         f"{_vendor_text(task.get('status_message'), secrets)}")
     results = task.get("result") or []
     if not results or not isinstance(results[0], dict):
         raise RouteError("DataForSEO returned no result")
@@ -410,7 +448,7 @@ def ask_dataforseo(http, creds, engine, model, query, *, web_search=True, locati
         if web_search and engine != "perplexity":  # Perplexity's Sonar models search by default
             task["web_search"] = True
         url = f"{DATAFORSEO_BASE}/ai_optimization/{DATAFORSEO_LLM[engine]}/llm_responses/live"
-        result = _dataforseo_result(http("POST", url, headers, [task], secrets=secrets))
+        result = _dataforseo_result(http("POST", url, headers, [task], secrets=secrets), secrets)
         texts, cited = [], []
         for item in result.get("items") or ():
             if isinstance(item, dict) and item.get("type") == "message":
@@ -432,7 +470,7 @@ def ask_dataforseo(http, creds, engine, model, query, *, web_search=True, locati
         task["load_async_ai_overview"] = True
     else:
         url = f"{DATAFORSEO_BASE}/serp/google/ai_mode/live/advanced"
-    result = _dataforseo_result(http("POST", url, headers, [task], secrets=secrets))
+    result = _dataforseo_result(http("POST", url, headers, [task], secrets=secrets), secrets)
     overviews = [i for i in result.get("items") or () if isinstance(i, dict) and i.get("type") == "ai_overview"]
     if not overviews:
         return _answer("", live_search=True, shown=False)
@@ -452,7 +490,7 @@ def _searchapi_get(http, creds, params) -> dict:
     if not isinstance(data, dict):
         raise RouteError("SearchApi's answer was not an object")
     if data.get("error"):
-        raise RouteError(_scrub(f"SearchApi: {str(data['error'])[:160]}", _secrets(creds)))
+        raise RouteError(f"SearchApi: {_vendor_text(data['error'], _secrets(creds))}")
     return data
 
 
@@ -527,7 +565,7 @@ def ask_perplexity(http, creds, model, query) -> dict:
     if not isinstance(data, dict):
         raise RouteError("Perplexity's answer was not an object")
     if data.get("status") != "completed":
-        raise RouteError(f"Perplexity's run ended with status {data.get('status')}")
+        raise RouteError(f"Perplexity's run ended with status {_vendor_text(data.get('status'), _secrets(creds))}")
     texts, cited, found, searched = [], [], [], False
     for item in data.get("output") or ():
         if not isinstance(item, dict):
@@ -650,12 +688,22 @@ def ask_vendor(engine, client, model, query, web_search) -> dict:
 
 # --- scoring: one function for live runs and connector answers ---------------------------------
 
-def _name_at(text: str, name: str) -> int:
-    """Where a name first appears as a whole word (case-insensitive), or -1."""
+MATCH_CASE = ("auto", "loose")
+
+
+def _name_at(text: str, name: str, match_case: str = "auto") -> int:
+    """Where a name first appears as a whole word, or -1. A name given with a capital first letter
+    ("Buffer") counts only where the matched word starts with a capital too ("Buffer", "BUFFER",
+    never "a buffer of time"); a name given in lowercase ("monday.com") matches in any case.
+    match_case "loose" matches every name in any case."""
+    name = (name or "").strip()
     if not name:
         return -1
-    m = re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", text, re.IGNORECASE)
-    return m.start() if m else -1
+    capital = match_case != "loose" and name[0].isupper()
+    for m in re.finditer(r"(?<!\w)" + re.escape(name) + r"(?!\w)", text, re.IGNORECASE):
+        if not capital or m.group(0)[0].isupper():
+            return m.start()
+    return -1
 
 
 def normalize_domain(value):
@@ -678,16 +726,16 @@ def _cited_host(url: str):
     return host[4:] if host.startswith("www.") else host
 
 
-def score_answer(brand, text, citations=(), competitors=(), brand_domain=None) -> dict:
+def score_answer(brand, text, citations=(), competitors=(), brand_domain=None, match_case="auto") -> dict:
     """The same verdict for every answer, whichever route or connector it came from:
-      brand_mentioned        the brand's name appears as a whole word;
+      brand_mentioned        the brand's name appears as a whole word (capital rule: _name_at);
       first_mentioned        named before every listed competitor that appears (None if not named);
       competitors_mentioned  the listed competitors that appear;
       brand_cited            a cited URL is on the brand's domain or a subdomain (None without
                              --brand-domain)."""
     text = text or ""
-    at = _name_at(text, brand)
-    found = [(c, _name_at(text, c)) for c in competitors or ()]
+    at = _name_at(text, brand, match_case)
+    found = [(c, _name_at(text, c, match_case)) for c in competitors or ()]
     found = [(c, i) for c, i in found if i >= 0]
     domain = normalize_domain(brand_domain) if brand_domain else None
     cited = list(dict.fromkeys(u for u in citations or () if isinstance(u, str) and u.strip()))
@@ -709,7 +757,7 @@ def _rate(part: int, whole: int):
     return f"{round(part / whole * 100, 1)}%" if whole else None
 
 
-def summarize(brand, rows, *, mode, brand_domain=None) -> dict:
+def summarize(brand, rows, *, mode, brand_domain=None, match_case="auto") -> dict:
     """Mention, first-mention and citation rates over answered runs (failed requests and searches
     that showed no AI answer are counted, never rated), overall and per engine."""
     answered = [r for r in rows if not r.get("error") and r.get("ai_answer_shown", True)]
@@ -745,6 +793,10 @@ def summarize(brand, rows, *, mode, brand_domain=None) -> dict:
         "first_mention_rate_formula": ("runs where the brand is named before every listed competitor / runs "
                                        "that name the brand (compared with --competitors only)"),
         "metric_definitions": "skills/context-engine/ai-visibility-metrics.md",
+        "name_matching": ("loose: every name in any case" if match_case == "loose" else
+                          "a name given with a capital first letter counts only where the word starts with a "
+                          "capital; a name given in lowercase matches in any case (--match-case loose turns "
+                          "this off)"),
         "mentions": len(mentioned),
         "by_engine": by_engine,
         "results": rows,
@@ -764,12 +816,21 @@ def summarize(brand, rows, *, mode, brand_domain=None) -> dict:
     return summary
 
 
-def _row(query, engine, route, answer, brand, competitors, brand_domain, label=None) -> dict:
-    verdict = score_answer(brand, answer["text"], answer["citations"], competitors, brand_domain)
+EMPTY_ANSWER = "the engine returned an empty answer"
+
+
+def _row(query, engine, route, answer, brand, competitors, brand_domain, label=None, match_case="auto") -> dict:
+    """One scored row. An empty answer is "no AI answer shown" only from a search feature
+    (SEARCH_FEATURE_ENGINES); from a chat engine it is an error row, never a miss."""
     model = answer.get("model")
+    platform = label or (f"{ENGINE_LABELS.get(engine, engine)} via {ROUTE_LABELS.get(route, route)}"
+                         + (f" ({model})" if model else ""))
+    if not (answer["text"] or "").strip() and engine not in SEARCH_FEATURE_ENGINES:
+        return {"query": query, "engine": engine, "route": route, "model": model, "platform": platform,
+                "error": EMPTY_ANSWER}
+    verdict = score_answer(brand, answer["text"], answer["citations"], competitors, brand_domain, match_case)
     return {"query": query, "engine": engine, "route": route, "model": model,
-            "platform": label or f"{ENGINE_LABELS.get(engine, engine)} via {ROUTE_LABELS.get(route, route)}"
-                                  + (f" ({model})" if model else ""),
+            "platform": platform,
             "answers_from": "live search" if answer["live_search"] else "model memory",
             "web_search": answer["live_search"], "ai_answer_shown": answer["shown"],
             **verdict, "response_excerpt": _excerpt(answer["text"])}
@@ -818,18 +879,34 @@ def nothing_configured(route) -> dict:
             "options": options, "fallback": "Use --mode manual to generate a manual testing checklist instead."}
 
 
-def _check_cap(plan, n_queries, max_calls):
+# The vendor Claude leg with --web-search: a first try with the newer search tool (refused by some
+# models), then the basic tool and up to MAX_CONTINUATIONS resumes of a paused turn.
+CLAUDE_SEARCH_REQUESTS_MAX = 2 + MAX_CONTINUATIONS
+CLAUDE_SEARCH_NOTE = (f"With --web-search, each Claude answer through Anthropic's own API counts as one answer call "
+                      f"but can take up to {CLAUDE_SEARCH_REQUESTS_MAX} requests, each with up to {MAX_SEARCHES} "
+                      "billed web searches, and the SDK retries a failed request (2 times by default).")
+
+
+def find_placeholders(queries) -> list:
+    """The queries that still hold a template placeholder in square brackets ("[your industry]")."""
+    return [q for q in (_query_text(x) for x in queries or ()) if isinstance(q, str) and PLACEHOLDER.search(q)]
+
+
+def _check_cap(plan, n_queries, max_calls, web_search=False):
     by_route = {}
     for engine, route in plan.items():
         by_route[route] = by_route.get(route, 0) + n_queries * CALLS_PER_ANSWER.get((route, engine), 1)
     total = sum(by_route.values())
     if max_calls is not None and total > max_calls:
+        searching_claude = web_search and plan.get("claude") == "vendor"
         raise SpendCapError({
-            "error": (f"This run would make up to {total} paid calls ("
+            "error": (f"This run would make up to {total} answer calls ("
                       + ", ".join(f"{ROUTE_LABELS[r]} {n}" for r, n in by_route.items())
                       + f"), more than --max-calls {max_calls}. Nothing was sent. Raise --max-calls, or use "
-                        "fewer queries or engines."),
+                        "fewer queries or engines."
+                      + (f" {CLAUDE_SEARCH_NOTE}" if searching_claude else "")),
             "planned_calls_by_route": by_route, "max_calls": max_calls, "stage": "spend cap",
+            "counted": "one answer call per query and engine (two for SearchApi's Google AI Overviews)",
             "pricing_pages": {r: PRICING_PAGES[r] for r in by_route}})
     return by_route
 
@@ -853,13 +930,24 @@ def _query_text(q):
 
 def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, web_search=False,
                brand_domain=None, max_calls=DEFAULT_MAX_CALLS, openai_model_override=None,
-               anthropic_model_override=None, env=None, http=None, location="United States", language="en"):
+               anthropic_model_override=None, env=None, http=None, location="United States", language="en",
+               match_case="auto"):
     """Ask every reachable engine every query, each through its route, and score the answers.
-    Raises SpendCapError (nothing sent) or model_router.RouterError (a vendor model refused)."""
+    Raises UsageError (a query still holds a template placeholder), SpendCapError (over
+    --max-calls) or model_router.RouterError (a model asked for by name is retired): in each
+    case nothing was sent. When model routing fails for one engine (a refused key, an empty list),
+    that engine's queries become error rows and the other engines still run."""
     env = os.environ if env is None else env
     http = http or http_json
     competitors = competitors or []
     texts = [_query_text(q) for q in queries]
+    left = find_placeholders(texts)
+    if left:
+        raise UsageError({
+            "error": ("These queries still hold a template placeholder in square brackets, so nothing was sent: "
+                      + "; ".join(left) + ". Pass --queries with real buyer questions (comma-separated), or "
+                      "fill the template with --industry, --product-type, --use-case and --pain-point."),
+            "queries_with_placeholders": left, "stage": "queries"})
     plan, skipped, asked = plan_routes(route, engines, env, web_search)
     if not plan:
         candidates = ROUTES if route == "auto" else (route,)
@@ -872,12 +960,15 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
         if asked:
             out["not_measured"] = skipped
         return out
-    _check_cap(plan, len(texts), max_calls)
+    _check_cap(plan, len(texts), max_calls, web_search)
 
-    # Models first: a refusal here means nothing has been spent.
-    legs, routing, missing_sdks, hints_rules = {}, {}, [], {}
+    # Models first: a refusal here means nothing has been spent on that engine.
+    legs, routing, missing_sdks = {}, {}, []
+    offline = str(os.environ.get(model_router.OFFLINE_ENV, "")).strip().lower() in ("1", "true", "yes")
     for engine, r in list(plan.items()):
         creds, _ = credentials(r, engine, env)
+        named = (openai_model_override if engine == "chatgpt" else anthropic_model_override) if r == "vendor" else None
+        listed_at = model_router._iso(datetime.now(timezone.utc))
         try:
             if r == "vendor":
                 client, chosen = _vendor_leg(engine, creds["key"], openai_model_override, anthropic_model_override)
@@ -895,7 +986,10 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
                     raise RouteError(f"DataForSEO lists no model in the family {rule['family']}; re-read "
                                      f"{rule['source']} and update the hint book")
                 legs[engine] = {"model": found["id"], "web": found.get("web_search") is True}
-                routing[f"dataforseo:{engine}"] = {"model": found["id"], "counts": counts, "source": rule["source"]}
+                # Read from the live list on every run, never cached: basis is always live.
+                routing[f"dataforseo:{engine}"] = {"model": found["id"], "model_requested": None, "basis": "live",
+                                                   "discovered_at": listed_at, "counts": counts,
+                                                   "source": rule["source"]}
             elif r == "perplexity":
                 rule = route_model_rule("perplexity.perplexity")
                 found, counts = pick_listed(perplexity_models(http), rule)
@@ -903,20 +997,28 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
                     raise RouteError(f"Perplexity lists no model in the family {rule['family']}; re-read "
                                      f"{rule['source']} and update the hint book")
                 legs[engine] = {"model": found["id"]}
-                routing[f"perplexity:{engine}"] = {"model": found["id"], "counts": counts, "source": rule["source"]}
+                routing[f"perplexity:{engine}"] = {"model": found["id"], "model_requested": None, "basis": "live",
+                                                   "discovered_at": listed_at, "counts": counts,
+                                                   "source": rule["source"]}
             else:
                 legs[engine] = {"model": None}
         except ImportError:
             missing_sdks.append("openai" if engine == "chatgpt" else "anthropic")
             del plan[engine]
         except model_router.RouterError as exc:
-            if r == "vendor":
-                raise
-            skipped.append({"engine": engine, "note": f"{ENGINE_LABELS[engine]} via {ROUTE_LABELS[r]}: {exc.reason}"})
-            del plan[engine]
+            if named and str(exc.reason).startswith(named):
+                raise  # a model asked for by name was refused: a bad argument (exit 2), nothing sent
+            if r == "openrouter" and offline:
+                # No registry fallback for OpenRouter jobs: offline, the engine is skipped (documented).
+                skipped.append({"engine": engine,
+                                "note": f"{ENGINE_LABELS[engine]} via {ROUTE_LABELS[r]}: {exc.reason}"})
+                del plan[engine]
+                continue
+            legs[engine] = {"model": None, "failed": _scrub(f"model routing failed, so nothing was sent to "
+                                                            f"{ENGINE_LABELS[engine]}: {exc.reason}", _secrets(creds))}
         except RouteError as exc:
-            skipped.append({"engine": engine, "note": f"{ENGINE_LABELS[engine]} via {ROUTE_LABELS[r]}: {exc}"})
-            del plan[engine]
+            legs[engine] = {"model": None, "failed": _scrub(f"model routing failed, so nothing was sent to "
+                                                            f"{ENGINE_LABELS[engine]}: {exc}", _secrets(creds))}
 
     sdk_note = None
     if missing_sdks:
@@ -935,6 +1037,10 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
             leg, creds = legs[engine], credentials(r, engine, env)[0]
             call = counter.for_route(r)
             label = None
+            if leg.get("failed"):  # model routing failed for this engine: nothing is sent for it
+                rows.append({"query": q, "engine": engine, "route": r, "model": None,
+                             "platform": f"{ENGINE_LABELS[engine]} via {ROUTE_LABELS[r]}", "error": leg["failed"]})
+                continue
             try:
                 if r == "vendor":
                     counter.made[r] = counter.made.get(r, 0) + 1
@@ -949,13 +1055,17 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
                     answer = ask_openrouter(call, creds, leg["model"], q)
                 else:
                     answer = ask_perplexity(call, creds, leg["model"], q)
-                rows.append(_row(q, engine, r, answer, brand, competitors, brand_domain, label))
+                rows.append(_row(q, engine, r, answer, brand, competitors, brand_domain, label, match_case))
             except Exception as exc:  # one failed request is one error row, never a crash
                 text = _scrub(str(exc), _secrets(creds))
                 rows.append({"query": q, "engine": engine, "route": r, "model": leg.get("model"),
                              "platform": label or f"{ENGINE_LABELS[engine]} via {ROUTE_LABELS[r]}", "error": text})
 
-    out = summarize(brand, rows, mode="api", brand_domain=brand_domain)
+    out = summarize(brand, rows, mode="api", brand_domain=brand_domain, match_case=match_case)
+    failed = sum(1 for row in rows if row.get("error"))
+    if failed and "error" not in out:
+        out["failed_rows_note"] = (f"{failed} of {len(rows)} rows failed (see each row's error); every rate counts "
+                                   "only the answered rows. The script exits 1 so a caller sees the failure.")
     kinds = {r["answers_from"] for r in rows if not r.get("error") and r.get("ai_answer_shown", True)}
     out["route_requested"] = route
     out["answers_from"] = (kinds.pop() if len(kinds) == 1 else
@@ -978,14 +1088,14 @@ def run_routes(brand, queries, competitors=None, *, route="auto", engines=None, 
 
 
 def run_api_mode(brand, queries, competitors=None, openai_model_override=None, anthropic_model_override=None,
-                 web_search=False):
+                 web_search=False, match_case="auto"):
     """The vendor route alone (ChatGPT and Claude through their own APIs), as before routes were added. With
     web_search, only the Claude leg runs, with Claude's web search on; the ChatGPT leg has no search
     here and would mix two kinds of answer."""
     out = run_routes(brand, queries, competitors, route="vendor",
                      engines=["claude"] if web_search else ["chatgpt", "claude"], web_search=web_search,
                      max_calls=None, openai_model_override=openai_model_override,
-                     anthropic_model_override=anthropic_model_override)
+                     anthropic_model_override=anthropic_model_override, match_case=match_case)
     if "results" not in out:
         return out
     out["answers_from"] = "Claude with web search" if web_search else "model memory, no web search"
@@ -1001,9 +1111,16 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
 
 # --- score mode: answers a connector gathered ---------------------------------------------------
 
+EXPECTED_ITEM = ("each item needs " + ", ".join(ANSWER_FIELDS) + ": engine and query as text, answer_text as text "
+                 "(empty when the engine showed no answer), citations as a list of URLs, source as the "
+                 "connector's name")
+
+
 def load_answers(path):
     """The --answers file: a JSON list of {engine, query, answer_text, citations[], source}. Raises
-    ValueError naming the first problem."""
+    ValueError naming the first problem. answer_text is required on every item (a misnamed field
+    must never read as "no AI answer"); only an item that reports a failed request with a
+    non-empty error string may leave it out."""
     if path in ("-", "") or path is None:
         raise ValueError("--answers needs a file path (standard input is not read)")
     try:
@@ -1020,8 +1137,11 @@ def load_answers(path):
         for field in ("engine", "query"):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 raise ValueError(f"--answers item {i}: {field} must be non-empty text")
-        if not isinstance(item.get("answer_text", ""), str):
-            raise ValueError(f"--answers item {i}: answer_text must be text")
+        failed = isinstance(item.get("error"), str) and item["error"].strip()
+        if not failed and not isinstance(item.get("answer_text"), str):
+            what = "is missing" if "answer_text" not in item else "must be text"
+            raise ValueError(f"--answers item {i}: answer_text {what}; {EXPECTED_ITEM}. "
+                             f"Fields found: {', '.join(sorted(map(str, item))) or 'none'}")
         cites = item.get("citations", [])
         if not isinstance(cites, list) or not all(isinstance(c, (str, dict)) for c in cites):
             raise ValueError(f"--answers item {i}: citations must be a list of URLs")
@@ -1030,23 +1150,27 @@ def load_answers(path):
     return data
 
 
-def score_answers(brand, answers, competitors=None, brand_domain=None) -> dict:
+def score_answers(brand, answers, competitors=None, brand_domain=None, match_case="auto") -> dict:
     """Score answers gathered from a connector with the same code live runs use. An empty
-    answer_text is a search that showed no AI answer; an item with an error is a failed request."""
+    answer_text is a search that showed no AI answer for a search feature (SEARCH_FEATURE_ENGINES)
+    and an error row for a chat engine; an item with an error is a failed request."""
     rows = []
-    for item in answers:
+    for i, item in enumerate(answers):
         engine, query, source = item["engine"].strip().lower(), item["query"].strip(), (item.get("source") or "").strip()
         route = f"connector:{source}" if source else "connector"
         if isinstance(item.get("error"), str) and item["error"].strip():
             rows.append({"query": query, "engine": engine, "route": route, "error": item["error"].strip()[:300]})
             continue
-        text = item.get("answer_text") or ""
+        text = item.get("answer_text")
+        if not isinstance(text, str):  # load_answers refuses this first; never read as "no answer"
+            raise ValueError(f"answers item {i}: answer_text is missing or not text; {EXPECTED_ITEM}")
         cites = [c if isinstance(c, str) else c.get("url") for c in item.get("citations") or ()]
         answer = _answer(text, [c for c in cites if isinstance(c, str)], model=item.get("model"),
                          live_search=item.get("live_search", True) is not False, shown=bool(text.strip()))
         rows.append(_row(query, engine, route, answer, brand, competitors or [], brand_domain,
-                         label=f"{ENGINE_LABELS.get(engine, engine)} via {source or 'a connector'}"))
-    out = summarize(brand, rows, mode="score", brand_domain=brand_domain)
+                         label=f"{ENGINE_LABELS.get(engine, engine)} via {source or 'a connector'}",
+                         match_case=match_case))
+    out = summarize(brand, rows, mode="score", brand_domain=brand_domain, match_case=match_case)
     out["answers_from"] = "a connected AI-visibility platform: " + (
         ", ".join(sorted({(a.get("source") or "unnamed").strip() for a in answers})))
     return out
@@ -1178,7 +1302,9 @@ def _engines_arg(value: str) -> list:
     return list(dict.fromkeys(names))
 
 
-def _domain_arg(value: str) -> str:
+def _domain_arg(value: str):
+    if not value.strip():
+        return None  # an unknown website arrives as "": the same as not giving the flag
     domain = normalize_domain(value)
     if not domain:
         raise argparse.ArgumentTypeError(f"{value!r} is not a domain name (for example example.com)")
@@ -1217,10 +1343,16 @@ def main():
     parser.add_argument("--answers", default=None,
                         help="score mode: a JSON file listing {engine, query, answer_text, citations[], source}")
     parser.add_argument("--brand-domain", type=_domain_arg, default=None,
-                        help="the brand's own domain (example.com): counts answers that cite it")
+                        help="the brand's own domain (example.com): counts answers that cite it. An empty value "
+                             "is the same as leaving it out")
+    parser.add_argument("--match-case", choices=MATCH_CASE, default="auto",
+                        help="auto (default): a brand or competitor name given with a capital first letter counts "
+                             "only where the word starts with a capital (Buffer, not 'a buffer of time'); a "
+                             "lowercase name matches in any case. loose: every name in any case")
     parser.add_argument("--max-calls", type=_positive_int, default=DEFAULT_MAX_CALLS,
-                        help=f"api mode: the most paid calls to send (default {DEFAULT_MAX_CALLS}); a larger plan "
-                             "stops before anything is sent")
+                        help=f"api mode: the most answer calls to send (default {DEFAULT_MAX_CALLS}); a larger plan "
+                             "stops before anything is sent. With --web-search, one Claude answer through "
+                             f"Anthropic's API can take up to {CLAUDE_SEARCH_REQUESTS_MAX} requests")
     parser.add_argument("--location", default="United States",
                         help="DataForSEO's Google AI Mode and AI Overviews: location name (default United States)")
     parser.add_argument("--language", default="en",
@@ -1240,7 +1372,8 @@ def main():
                              "retired: refused, naming the replacement.")
     parser.add_argument("--web-search", action="store_true",
                         help="vendor route: ask Claude with its web search on (up to "
-                             f"{MAX_SEARCHES} searches per question, each billed); ChatGPT is then not asked "
+                             f"{MAX_SEARCHES} searches per request, each billed, and up to "
+                             f"{CLAUDE_SEARCH_REQUESTS_MAX} requests per question); ChatGPT is then not asked "
                              "through OpenAI's own API. The other routes always search where the API allows.")
     parser.add_argument("--list-models", action="store_true",
                         help="Print the curated model registry and exit")
@@ -1278,7 +1411,7 @@ def main():
             answers = load_answers(args.answers)
         except ValueError as exc:
             _stop({"error": str(exc)}, 2)
-        _common.finish(score_answers(args.brand, answers, competitors, args.brand_domain))
+        _common.finish(score_answers(args.brand, answers, competitors, args.brand_domain, args.match_case))
 
     custom_queries = [q.strip() for q in args.queries.split(",") if q.strip()] if args.queries else None
     queries = generate_queries(
@@ -1299,12 +1432,14 @@ def main():
                                 web_search=args.web_search, brand_domain=args.brand_domain,
                                 max_calls=args.max_calls, openai_model_override=args.openai_model,
                                 anthropic_model_override=args.anthropic_model, location=args.location,
-                                language=args.language)
-        except SpendCapError as exc:
+                                language=args.language, match_case=args.match_case)
+        except UsageError as exc:  # placeholders left in a query, or a plan over --max-calls
             _stop(exc.payload, 2)
         except model_router.RouterError as exc:
-            # Refused before any probe was sent: nothing was spent.
+            # A model asked for by name was refused before any probe was sent: nothing was spent.
             _stop({"error": exc.reason, "stage": "model routing"}, 2)
+        if result.get("results") and result.get("errors") and "error" not in result:
+            _stop(result, 1)  # some answers failed: a runtime failure, the rest still reported
 
     _common.finish(result)
 

@@ -28,14 +28,15 @@ The only DMP script that calls a model provider itself is `scripts/ai-visibility
 Every row says which route and model answered, and whether the answer came from a live web search or from model memory. The resolver (`resolve_model.py`) remains the registry's API: `resolve`, `check` and `list_models`, used offline and by the sibling plugins.
 
 ```bash
-# Default: each engine goes to the first route with keys set; models come from that route's live list
-python scripts/ai-visibility-checker.py --brand acme --mode api
+# Default: each engine goes to the first route with keys set; models come from that route's live list.
+# api mode needs real questions: the built-in template's "[your industry]" placeholders are refused (exit 2).
+python scripts/ai-visibility-checker.py --brand acme --mode api --queries "best crm for agencies,acme vs globex"
 
 # One route only, for some engines
-python scripts/ai-visibility-checker.py --brand acme --mode api --route openrouter --engines chatgpt,claude,grok
+python scripts/ai-visibility-checker.py --brand acme --mode api --queries "best crm for agencies" --route openrouter --engines chatgpt,claude,grok
 
-# Vendor route: Claude with its web search on (Claude leg only; up to 3 billed searches per question)
-python scripts/ai-visibility-checker.py --brand acme --mode api --route vendor --web-search
+# Vendor route: Claude with its web search on (Claude leg only; up to 3 billed searches per request, up to 5 requests per question)
+python scripts/ai-visibility-checker.py --brand acme --mode api --queries "best crm for agencies" --route vendor --web-search
 
 # The registry: what's curated, and what an alias or a deprecated id resolves to offline
 python scripts/ai-visibility-checker.py --list-models
@@ -70,7 +71,7 @@ python scripts/resolve_model.py --list --vendor anthropic --status current
     - A listed model missing from the record has no known release date, so the 14-day rule can't clear it. A newer one held back this way is named in a warning until the record is re-read.
 - One list call per provider per 7 days per key name serves every job; the cache (`model-router-cache.json`) is keyed by the environment variable's name and holds chosen ids, lifecycle dates and counts, never the key, the list or a fine-tune's name. `MODEL_ROUTER_OFFLINE=1` makes no call.
 - A model asked for by name (`--anthropic-model`, `--openai-model`) is kept if current, kept with a warning if deprecated, and refused with exit 2 if retired, naming the replacement. Nothing is swapped silently.
-- A rejected key or an empty list stops the run before any probe is sent (exit 2). A timeout, provider trouble, an Anthropic list without lifecycle fields, or a list still going after 20 pages falls back to the registry alias and tags the output `offline`. A partial list is never used: it would make a listed model look unlisted.
+- A rejected key or an empty list means no probe is sent with that key. In the AI-visibility checker, that engine's queries become error rows naming the reason, the other engines still run, and the run exits 1. A timeout, provider trouble, an Anthropic list without lifecycle fields, or a list still going after 20 pages falls back to the registry alias and tags the output `offline`. A partial list is never used: it would make a listed model look unlisted.
 - Offline, a model asked for by name is checked against two local sources instead of the live list: the shipped registry and the hint book's deprecations record for that provider.
   - Each is read as the live path reads it. Deprecated warns with its retirement date and replacement. Past its shutdown (OpenAI), or `shut_down` on Google's page, it is refused (exit 2). A Google `redirects_to` warns that the answer comes from the other model.
   - Where the two disagree, the stricter one wins, and the message names its source: "according to the shipped registry", or "according to the hint book's google deprecations record (read 2026-10-27)".
@@ -79,13 +80,13 @@ python scripts/resolve_model.py --list --vendor anthropic --status current
   - An undated id such as `claude-sonnet-4-5` matches its one dated snapshot in the registry.
   - The router's CLI resolves the job's `default_alias` in the registry when `--default-model` is omitted.
 - When the record describes a different service than the call goes to, the caller passes `record_applies=False` (CLI: `--ignore-deprecations-record`). [SocialForge](https://github.com/indranilbanerjee/socialforge)'s Vertex AI runs do this, because Vertex retires Gemini models on its own schedule. The record is then ignored for that call, live and offline, and no cache is read or written. Such a caller also passes `backend="vertex"` (CLI: `--backend vertex`), so a registry entry's replacement is the one for Vertex. Without it, the google adapter names the Gemini API's, since that is where its list call goes.
-- The run's output carries `model_routing.anthropic` and `model_routing.openai` for the vendor route, and `model_routing["openrouter:<engine>"]`, `["dataforseo:<engine>"]` and `["perplexity:<engine>"]` for the others: the model asked for, the model sent, where the answer came from (`live`, `cache`, `requested` or `offline`) and when.
+- The run's output carries `model_routing.anthropic` and `model_routing.openai` for the vendor route, and `model_routing["openrouter:<engine>"]`, `["dataforseo:<engine>"]` and `["perplexity:<engine>"]` for the others: the model asked for (`model_requested`), the model sent (`model`), where the answer came from (`basis`: `live`, `cache`, `requested` or `offline`) and when (`discovered_at`). DataForSEO's and Perplexity's lists are read on every run and never cached, so their entries are always `live`, with the family counts and the page the family rule was read from.
 
 ```bash
 # Ask for deprecated models by name: kept, with a warning naming the replacement
-python scripts/ai-visibility-checker.py --brand acme --mode api --anthropic-model claude-opus-4-5-20251101
+python scripts/ai-visibility-checker.py --brand acme --mode api --queries "best crm for agencies" --anthropic-model claude-opus-4-5-20251101
 # WARNING (anthropic): claude-opus-4-5-20251101 is deprecated and retires 2027-01-22; the router would choose claude-opus-5-5. Keeping claude-opus-4-5-20251101 because it was asked for by name.
-python scripts/ai-visibility-checker.py --brand acme --mode api --openai-model gpt-4o-2024-08-06
+python scripts/ai-visibility-checker.py --brand acme --mode api --queries "best crm for agencies" --openai-model gpt-4o-2024-08-06
 # WARNING (openai): gpt-4o-2024-08-06 is deprecated and retires 2027-01-14; openai's deprecations page names gpt-6-luna as its replacement. Keeping gpt-4o-2024-08-06 because it was asked for by name.
 ```
 

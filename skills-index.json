@@ -98,7 +98,7 @@
         "gsc-ai-performance"
       ],
       "doc_files": 5,
-      "bytes": 49115
+      "bytes": 49794
     },
     {
       "name": "agency-dashboard",
@@ -362,7 +362,7 @@
         "validate-profile"
       ],
       "doc_files": 1,
-      "bytes": 19039
+      "bytes": 20261
     },
     {
       "name": "campaign-orchestrator",
@@ -796,7 +796,7 @@
         "validate-profile"
       ],
       "doc_files": 57,
-      "bytes": 921055
+      "bytes": 921276
     },
     {
       "name": "continuous-improvement-loop",
@@ -1262,7 +1262,7 @@
         "gsc-ai-performance"
       ],
       "doc_files": 1,
-      "bytes": 14853
+      "bytes": 15530
     },
     {
       "name": "goal-filter",

@@ -12,7 +12,14 @@ a Perplexity key, or the vendor keys. What each case pins:
     as a Basic header), no credential in any URL or body, redirects refused, errors scrubbed;
   * one scorer for live runs and connector answers: mention, first mention, competitors,
     citations on the brand's domain;
-  * each row says which route and model answered and whether the answer came from a live search.
+  * each row says which route and model answered and whether the answer came from a live search;
+  * answer_text is required in an answers file; an empty chat answer is an error row, an empty
+    search feature (AI Overviews, AI Mode, Copilot) a no-answer row;
+  * a capitalised name counts only where the word is capitalised ("Buffer", not "a buffer");
+  * template placeholders are never sent; an empty --brand-domain is no domain;
+  * one engine's routing failure is error rows for it, the others still run, exit 1;
+  * an error inside an HTTP 200 is an error row on every route, scrubbed; the default opener
+    itself refuses a redirect.
 Fake HTTP only: no test touches the network.
 """
 from __future__ import annotations
@@ -454,7 +461,8 @@ class TestAnswersFile(unittest.TestCase):
 
     def test_shapes_are_checked(self):
         for bad, words in (([], "non-empty"), ([{"engine": "chatgpt"}], "query"),
-                           ([{"engine": "x", "query": "q", "citations": "https://a"}], "citations"),
+                           ([{"engine": "x", "query": "q", "answer_text": "a", "citations": "https://a"}],
+                            "citations must be a list"),
                            ({"engine": "x"}, "list")):
             with self.subTest(bad=bad), self.assertRaises(ValueError) as ctx:
                 avc.load_answers(self.write(bad))
@@ -531,6 +539,341 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("OPENROUTER_API_KEY", out)
         self.assertIn("--mode manual", out)
+
+    def write_answers(self, items):
+        path = Path(self.tmp.name, "answers.json")
+        path.write_text(json.dumps(items), encoding="utf-8")
+        return str(path)
+
+    def test_a_misnamed_answer_field_exits_2_naming_the_item_and_the_fields(self):
+        path = self.write_answers([
+            {"engine": "chatgpt", "query": "q1", "answer_text": "Acme.", "citations": [], "source": "x"},
+            {"engine": "chatgpt", "query": "q2", "answer": "Acme leads.", "citations": [], "source": "x"}])
+        code, out = self.cli("--brand", "Acme", "--mode", "score", "--answers", path)
+        self.assertEqual(code, 2, out)
+        error = json.loads(out)["error"]
+        self.assertIn("item 1", error)
+        self.assertIn("answer_text is missing", error)
+        for field in ("engine", "query", "answer_text", "citations", "source"):
+            self.assertIn(field, error)
+
+    def test_an_empty_brand_domain_is_the_same_as_none(self):
+        code, out = self.cli("--brand", "Acme", "--mode", "api", "--queries", "a", "--brand-domain", "")
+        self.assertEqual(code, 1, out)  # nothing configured: a runtime failure, not argparse's exit 2
+        self.assertIn("OPENROUTER_API_KEY", json.loads(out)["error"])
+        path = self.write_answers([{"engine": "chatgpt", "query": "q", "answer_text": "Acme.", "citations": [],
+                                    "source": "x"}])
+        code, out = self.cli("--brand", "Acme", "--mode", "score", "--answers", path, "--brand-domain", "  ")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("citation_rate", json.loads(out))
+
+    def test_template_placeholders_are_refused_before_anything_is_sent(self):
+        env = dict(self.env, OPENROUTER_API_KEY="or-not-a-real-key", MODEL_ROUTER_OFFLINE="1")
+        code, out = self.cli("--brand", "Acme", "--mode", "api", env=env)  # no --queries: the template
+        self.assertEqual(code, 2, out)
+        data = json.loads(out)
+        self.assertIn("[your industry]", data["error"])
+        self.assertIn("--queries", data["error"])
+        self.assertEqual(data["stage"], "queries")
+        self.assertNotIn("planned_calls_by_route", data)
+        self.assertNotIn("or-not-a-real-key", out)
+
+    def test_match_case_loose_on_the_command_line(self):
+        path = self.write_answers([{"engine": "chatgpt", "query": "q", "answer_text": "Add a buffer of time.",
+                                    "citations": [], "source": "x"}])
+        code, out = self.cli("--brand", "Buffer", "--mode", "score", "--answers", path)
+        self.assertEqual((code, json.loads(out)["mentions"]), (0, 0), out)
+        code, out = self.cli("--brand", "Buffer", "--mode", "score", "--answers", path, "--match-case", "loose")
+        self.assertEqual((code, json.loads(out)["mentions"]), (0, 1), out)
+        self.assertEqual(self.cli("--brand", "Buffer", "--mode", "score", "--answers", path,
+                                  "--match-case", "exact")[0], 2)
+
+
+class TestEmptyAnswers(unittest.TestCase):
+    """An empty answer is "no AI answer shown" only for a search feature; from a chat engine it is a
+    failure, never a no-answer row and never a miss."""
+
+    def test_answer_text_is_required_and_must_be_text(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for item, words in (({"engine": "chatgpt", "query": "q", "answer": "Acme"}, "answer_text is missing"),
+                            ({"engine": "chatgpt", "query": "q", "answer_text": None}, "answer_text must be text"),
+                            ({"engine": "chatgpt", "query": "q", "answer_text": 5}, "answer_text must be text")):
+            path = Path(tmp.name, "a.json")
+            path.write_text(json.dumps([item]), encoding="utf-8")
+            with self.subTest(item=item), self.assertRaises(ValueError) as ctx:
+                avc.load_answers(str(path))
+            self.assertIn("item 0", str(ctx.exception))
+            self.assertIn(words, str(ctx.exception))
+        with self.assertRaisesRegex(ValueError, "answer_text"):
+            avc.score_answers("Acme", [{"engine": "chatgpt", "query": "q"}])
+        # A failed request reported by the connector needs no answer_text.
+        path = Path(tmp.name, "a.json")
+        path.write_text(json.dumps([{"engine": "chatgpt", "query": "q", "error": "timed out"}]), encoding="utf-8")
+        self.assertEqual(len(avc.load_answers(str(path))), 1)
+
+    def test_an_empty_chat_engine_answer_is_an_error_row(self):
+        for engine in ("chatgpt", "claude", "gemini", "perplexity", "grok"):
+            with self.subTest(engine=engine):
+                out = avc.score_answers("Acme", [{"engine": engine, "query": "q", "answer_text": "  "},
+                                                 {"engine": engine, "query": "q2", "answer_text": "Acme."}])
+                self.assertEqual((out["answered"], out["errors"], out["no_ai_answer"]), (1, 1, 0))
+                row = out["results"][0]
+                self.assertEqual(row["error"], avc.EMPTY_ANSWER)
+                self.assertNotIn("brand_mentioned", row)
+                self.assertEqual(out["mention_rate"], "100.0%")
+
+    def test_an_empty_search_feature_is_a_no_answer_row(self):
+        for engine in ("google-ai-overview", "google-ai-mode", "bing-copilot"):
+            with self.subTest(engine=engine):
+                out = avc.score_answers("Acme", [{"engine": engine, "query": "q", "answer_text": ""}])
+                self.assertEqual((out["answered"], out["errors"], out["no_ai_answer"]), (0, 0, 1))
+                self.assertFalse(out["results"][0]["ai_answer_shown"])
+                self.assertIsNone(out["mention_rate"])
+                self.assertNotIn("error", out)
+
+    def test_a_live_empty_chat_answer_is_an_error_row_too(self):
+        with mock.patch.object(avc, "_vendor_leg", return_value=(object(), {"model": "m"})), \
+                mock.patch.object(avc, "ask_vendor", return_value=avc._answer("", live_search=False, model="m")):
+            out, _ = run({"ANTHROPIC_API_KEY": "a"}, route="vendor", engines=["claude"])
+        self.assertEqual(out["results"][0]["error"], avc.EMPTY_ANSWER)
+        self.assertEqual((out["errors"], out["no_ai_answer"], out["mention_rate"]), (1, 0, None))
+
+
+class TestCapitalisedNames(unittest.TestCase):
+    """A name given with a capital first letter counts only where the word starts with a capital."""
+
+    def mentioned(self, brand, text, **kw):
+        return avc.score_answer(brand, text, **kw)["brand_mentioned"]
+
+    def test_common_word_brands_are_not_counted_from_the_plain_word(self):
+        for brand, text in (("Buffer", "Add a buffer of time between meetings."),
+                            ("Notion", "The notion of a single tool is appealing."),
+                            ("Square", "Measure each square metre."),
+                            ("Monday", "See you monday.")):
+            with self.subTest(brand=brand):
+                self.assertFalse(self.mentioned(brand, text))
+                self.assertTrue(self.mentioned(brand, text, match_case="loose"))
+
+    def test_the_capitalised_word_and_all_caps_count(self):
+        self.assertTrue(self.mentioned("Buffer", "Buffer is a scheduling tool."))
+        self.assertTrue(self.mentioned("Buffer", "Try BUFFER for scheduling."))
+        self.assertTrue(self.mentioned("Buffer", "add a buffer, or use Buffer itself"))
+
+    def test_a_lowercase_name_matches_in_any_case(self):
+        for text in ("monday.com is popular.", "Try Monday.com.", "MONDAY.COM leads."):
+            with self.subTest(text=text):
+                self.assertTrue(self.mentioned("monday.com", text))
+
+    def test_competitors_follow_the_same_rule(self):
+        v = avc.score_answer("Acme", "Acme, with a notion of order, then Square.", competitors=["Notion", "Square"])
+        self.assertEqual(v["competitors_mentioned"], ["Square"])
+        self.assertTrue(v["first_mentioned"])
+        v = avc.score_answer("Acme", "a notion first, then Acme.", competitors=["Notion"], match_case="loose")
+        self.assertEqual((v["competitors_mentioned"], v["first_mentioned"]), (["Notion"], False))
+
+    def test_the_rule_reaches_live_runs_and_the_summary_says_which_rule(self):
+        reply = dict(OR_CHAT, choices=[{"finish_reason": "stop", "message": {"content": "Plan a buffer of time."}}])
+
+        def live(brand, **kw):
+            with mock.patch.object(avc, "route_openrouter", fake_openrouter_route), redirect_stderr(io.StringIO()):
+                return avc.run_routes(brand, ["q"], env={"OPENROUTER_API_KEY": "or-SECRET-4"}, engines=["grok"],
+                                      http=FakeHTTP({"openrouter.ai": reply}), **kw)
+        strict = live("Buffer")
+        self.assertFalse(strict["results"][0]["brand_mentioned"])
+        self.assertIn("capital", strict["name_matching"])
+        self.assertTrue(live("Buffer", match_case="loose")["results"][0]["brand_mentioned"])
+        self.assertTrue(live("buffer")["results"][0]["brand_mentioned"])  # given in lowercase: any case
+
+
+class TestPlaceholders(unittest.TestCase):
+
+    def test_a_query_with_a_placeholder_is_refused_and_nothing_is_sent(self):
+        http = FakeHTTP()
+        queries = avc.generate_queries("Acme")
+        with self.assertRaises(avc.UsageError) as ctx:
+            run(ENV_ALL, http=http, queries=queries, max_calls=1000)
+        self.assertEqual(http.calls, [])
+        self.assertIn("[your product type]", ctx.exception.payload["error"])
+        self.assertTrue(all("[" in q for q in ctx.exception.payload["queries_with_placeholders"]))
+        filled = avc.generate_queries("Acme", industry="CRM", product_type="CRM software", use_case="sales",
+                                      pain_point="lost leads")
+        self.assertEqual(avc.find_placeholders(filled), [])
+        self.assertEqual(avc.find_placeholders(["best crm for 2027?"]), [])
+
+
+class TestRoutingFailures(unittest.TestCase):
+    """One engine's model-routing failure is error rows for that engine; the others still run."""
+
+    def test_a_revoked_anthropic_key_does_not_stop_perplexity(self):
+        def leg(engine, key, *_):
+            raise avc.model_router.RouterError("anthropic refused the model-list call (HTTP 401 auth); "
+                                               "check ANTHROPIC_API_KEY")
+        with mock.patch.object(avc, "_vendor_leg", side_effect=leg):
+            out, http = run({"PERPLEXITY_API_KEY": "pplx-SECRET-5", "ANTHROPIC_API_KEY": "sk-ant-SECRET-6"},
+                            queries=["q1", "q2"])
+        rows = {(r["engine"], r["query"]): r for r in out["results"]}
+        self.assertEqual(set(rows), {("perplexity", "q1"), ("perplexity", "q2"), ("claude", "q1"), ("claude", "q2")})
+        self.assertIn("model routing failed", rows[("claude", "q1")]["error"])
+        self.assertIn("ANTHROPIC_API_KEY", rows[("claude", "q1")]["error"])
+        self.assertNotIn("error", rows[("perplexity", "q1")])
+        self.assertEqual((out["answered"], out["errors"]), (2, 2))
+        self.assertNotIn("error", out)
+        self.assertIn("2 of 4 rows failed", out["failed_rows_note"])
+        self.assertEqual(out["calls_made_by_route"], {"perplexity": 2})  # nothing sent for Claude
+
+    def test_a_retired_model_asked_for_by_name_is_still_a_bad_argument(self):
+        def leg(engine, key, openai_override, anthropic_override):
+            raise avc.model_router.RouterError(f"{anthropic_override} is retired: requests naming it fail.")
+        with mock.patch.object(avc, "_vendor_leg", side_effect=leg), self.assertRaises(avc.model_router.RouterError):
+            run({"PERPLEXITY_API_KEY": "p", "ANTHROPIC_API_KEY": "a"}, anthropic_model_override="claude-old-1")
+
+    def test_a_dataforseo_list_failure_is_error_rows_and_the_rest_runs(self):
+        def http(method, url, headers=None, body=None, *, secrets=(), timeout=None):
+            if "chat_gpt/llm_responses/models" in url:
+                raise avc.RouteError("the key was refused by api.dataforseo.com (HTTP 401)")
+            return FakeHTTP()(method, url, headers, body, secrets=secrets, timeout=timeout)
+        out, _ = run({"DATAFORSEO_LOGIN": LOGIN, "DATAFORSEO_PASSWORD": PASSWORD}, http=http,
+                     engines=["chatgpt", "google-ai-mode"])
+        rows = {r["engine"]: r for r in out["results"]}
+        self.assertIn("HTTP 401", rows["chatgpt"]["error"])
+        self.assertTrue(rows["google-ai-mode"]["brand_mentioned"])
+
+    def test_openrouter_offline_is_still_skipped(self):
+        def refuse(engine, key, fetch=None, now=None):
+            raise avc.model_router.RouterError("no model for job: MODEL_ROUTER_OFFLINE is set, and there is no "
+                                               "shipped default")
+        with mock.patch.dict(os.environ, {"MODEL_ROUTER_OFFLINE": "1"}), \
+                mock.patch.object(avc, "route_openrouter", refuse), redirect_stderr(io.StringIO()):
+            out = avc.run_routes("Acme", ["q"], env={"OPENROUTER_API_KEY": "k"}, engines=["grok"], http=FakeHTTP())
+        self.assertIn("MODEL_ROUTER_OFFLINE", out["not_measured"][0]["note"])
+        self.assertNotIn("results", out)
+
+    def test_the_cli_exits_1_when_some_rows_failed_and_still_prints_them(self):
+        partial = avc.summarize("Acme", [{"query": "q", "engine": "claude", "route": "vendor", "error": "boom"},
+                                         {"query": "q", "engine": "perplexity", "route": "perplexity",
+                                          "brand_mentioned": True, "ai_answer_shown": True}], mode="api")
+        stdout = io.StringIO()
+        with mock.patch.object(avc, "run_routes", return_value=partial), \
+                mock.patch.object(sys, "argv", ["x", "--brand", "Acme", "--mode", "api", "--queries", "q"]), \
+                mock.patch.object(sys, "stdout", stdout), self.assertRaises(SystemExit) as ctx:
+            avc.main()
+        self.assertEqual(ctx.exception.code, 1)
+        self.assertEqual(json.loads(stdout.getvalue())["mention_rate"], "100.0%")
+
+
+class TestDocsAndMessagesSayWhatTheCodeDoes(unittest.TestCase):
+
+    def test_every_model_routing_entry_says_where_its_model_came_from(self):
+        out, _ = run({"DATAFORSEO_LOGIN": LOGIN, "DATAFORSEO_PASSWORD": PASSWORD}, engines=["chatgpt"])
+        out2, _ = run({"PERPLEXITY_API_KEY": "pplx-SECRET-5"})
+        for entry in (out["model_routing"]["dataforseo:chatgpt"], out2["model_routing"]["perplexity:perplexity"]):
+            self.assertEqual(entry["basis"], "live")
+            self.assertRegex(entry["discovered_at"], r"^\d{4}-\d\d-\d\dT")
+
+    def test_the_cap_counts_answer_calls_and_names_the_claude_search_requests(self):
+        with self.assertRaises(avc.SpendCapError) as ctx:
+            run({"ANTHROPIC_API_KEY": "a"}, route="vendor", engines=["claude"], web_search=True,
+                queries=["a", "b"], max_calls=1)
+        error = ctx.exception.payload["error"]
+        self.assertIn("2 answer calls", error)
+        self.assertNotIn("paid calls", error)
+        self.assertIn(f"up to {avc.CLAUDE_SEARCH_REQUESTS_MAX} requests", error)
+        self.assertEqual(avc.CLAUDE_SEARCH_REQUESTS_MAX, len(avc.WEB_SEARCH_TOOLS) + avc.MAX_CONTINUATIONS)
+
+    def test_the_docstring_states_the_vendor_text_limit(self):
+        self.assertIn(f"cut to {avc.VENDOR_TEXT_MAX} characters", avc.__doc__)
+        self.assertNotIn("never prints a vendor's message body", avc.__doc__)
+
+
+class TestErrorsInsideA200(unittest.TestCase):
+    """A vendor can report a failure inside an HTTP 200. Each is an error row with no mention number,
+    and the vendor's text is scrubbed before it is cut (a cut could leave part of a key)."""
+
+    def check(self, out, secret):
+        row = out["results"][0]
+        self.assertIn("error", row)
+        self.assertNotIn("brand_mentioned", row)
+        self.assertIsNone(out["mention_rate"])
+        dumped = json.dumps(out)
+        self.assertNotIn(secret, dumped)
+        self.assertNotIn(secret[:8], dumped)
+        return row["error"]
+
+    def test_dataforseo_top_level_status(self):
+        # The password straddles the 120-character cut: cut first, scrub second would leave "dfs-pass-".
+        body = {"status_code": 40100, "status_message": "x" * 110 + f" {PASSWORD} for {LOGIN} is not authorized",
+                "tasks": []}
+        out, _ = run({"DATAFORSEO_LOGIN": LOGIN, "DATAFORSEO_PASSWORD": PASSWORD},
+                     http=FakeHTTP({"llm_responses/live": body}), engines=["chatgpt"])
+        self.assertIn("40100", self.check(out, PASSWORD))
+        self.assertNotIn(LOGIN, json.dumps(out))
+
+    def test_openrouter_body_with_error(self):
+        out, _ = run({"OPENROUTER_API_KEY": "or-SECRET-4"}, engines=["grok"],
+                     http=FakeHTTP({"openrouter.ai": {"error": {"code": 402, "message": "or-SECRET-4 has no credit"}}}))
+        self.assertIn("code 402", self.check(out, "or-SECRET-4"))
+
+    def test_perplexity_status_other_than_completed(self):
+        out, _ = run({"PERPLEXITY_API_KEY": "pplx-SECRET-5"},
+                     http=FakeHTTP({"v1/agent": {"status": "failed for key pplx-SECRET-5", "output": []}}))
+        self.assertIn("status failed", self.check(out, "pplx-SECRET-5"))
+
+    def test_searchapi_body_with_error(self):
+        out, _ = run({"SEARCHAPI_API_KEY": "sapi-SECRET-3"}, engines=["bing-copilot"],
+                     http=FakeHTTP({"searchapi.io": {"error": "Invalid API key sapi-SECRET-3 for this account"}}))
+        self.assertIn("Invalid API key", self.check(out, "sapi-SECRET-3"))
+
+
+class TestDefaultOpenerRefusesRedirects(unittest.TestCase):
+    """http_json with no injected opener: the real urllib chain, with only the socket faked. A plain
+    urlopen would follow the 302 to the other host; the checker's opener must stop at it."""
+
+    def test_a_302_is_refused_by_the_default_opener(self):
+        import email.message
+        import urllib.response
+        sent = []
+
+        def https_open(handler, req):
+            sent.append(req.full_url)
+            headers = email.message.Message()
+            if urllib.parse.urlsplit(req.full_url).hostname == "api.dataforseo.com":
+                headers["Location"] = "https://evil.example/steal"
+                resp = urllib.response.addinfourl(io.BytesIO(b""), headers, req.full_url, 302)
+                resp.msg = "Found"
+            else:
+                headers["Content-Type"] = "application/json"
+                resp = urllib.response.addinfourl(io.BytesIO(b"{}"), headers, req.full_url, 200)
+                resp.msg = "OK"
+            return resp
+
+        with mock.patch.object(urllib.request.HTTPSHandler, "https_open", https_open), \
+                self.assertRaises(avc.RouteError) as ctx:
+            avc.http_json("POST", "https://api.dataforseo.com/v3/serp/google/ai_mode/live/advanced",
+                          {"Authorization": f"Basic {TOKEN}"}, [{"keyword": "crm"}], secrets=SECRETS)
+        self.assertIn("redirect", str(ctx.exception))
+        self.assertEqual(sent, ["https://api.dataforseo.com/v3/serp/google/ai_mode/live/advanced"])
+
+    def test_the_same_fake_would_be_followed_by_a_plain_urlopen(self):
+        """The plant: without the _NoRedirect handler the fake 302 is followed, so the test above can fail."""
+        import email.message
+        import urllib.response
+        sent = []
+
+        def https_open(handler, req):
+            sent.append(req.full_url)
+            headers = email.message.Message()
+            code = 302 if len(sent) == 1 else 200
+            if code == 302:
+                headers["Location"] = "https://evil.example/steal"
+            resp = urllib.response.addinfourl(io.BytesIO(b"{}"), headers, req.full_url, code)
+            resp.msg = "Found" if code == 302 else "OK"
+            return resp
+
+        with mock.patch.object(urllib.request.HTTPSHandler, "https_open", https_open), \
+                self.assertRaises(avc.RouteError):
+            avc.http_json("GET", "https://api.dataforseo.com/v3/x", {}, opener=urllib.request.build_opener().open)
+        self.assertEqual(sent, ["https://api.dataforseo.com/v3/x", "https://evil.example/steal"])
 
 
 if __name__ == "__main__":
