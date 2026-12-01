@@ -455,8 +455,9 @@ class TestDirectoryListingReady(unittest.TestCase):
     .claude-plugin/plugin.json; OpenAI's shared ChatGPT+Codex directory reads
     extensions["com.openai"].interface from the root Agent Plugins plugin.json
     (developers.openai.com/plugins/build/plugins, read 2026-10-04). Every local
-    path must exist, every URL must be https, and the OpenAI block must not
-    declare hooks (its submission rules forbid lifecycle hooks)."""
+    path must exist, every URL must be https, and the OpenAI block must point
+    Codex at a hook file with no hooks (its submission rules forbid lifecycle
+    hooks, and without that value Codex loads hooks/hooks.json by default)."""
 
     LISTING = ("icon", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl")
     IFACE = ("displayName", "shortDescription", "longDescription", "developerName",
@@ -477,10 +478,26 @@ class TestDirectoryListingReady(unittest.TestCase):
         self.assertTrue((PLUGIN_ROOT / "PRIVACY.md").exists(), "privacyPolicyUrl points at PRIVACY.md")
         self.assertTrue((PLUGIN_ROOT / "LICENSE").exists(), "termsOfServiceUrl points at LICENSE")
 
+    def test_codex_loads_no_hooks(self):
+        """Codex finds hooks/hooks.json by default, but it cannot run the gate's "ask"
+        answer, its directory refuses plugins with lifecycle hooks, and an explicit
+        `hooks` value replaces the default file (developers.openai.com/plugins/build/plugins,
+        read 2026-12-01). Both Codex manifests must point at a hook file with no hooks."""
+        root = json.loads((PLUGIN_ROOT / "plugin.json").read_text(encoding="utf-8"))
+        legacy = json.loads((PLUGIN_ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        for label, value in (("plugin.json extensions[com.openai]",
+                              root.get("extensions", {}).get("com.openai", {}).get("hooks")),
+                             (".codex-plugin/plugin.json", legacy.get("hooks"))):
+            with self.subTest(manifest=label):
+                self.assertIsInstance(value, str, f"{label} must set hooks, or Codex loads hooks/hooks.json")
+                self.assertTrue(value.startswith("./"), f"{label} hooks path must start with ./")
+                self.assertNotEqual(value, "./hooks/hooks.json", f"{label} must not load the Claude Code gate")
+                doc = json.loads((PLUGIN_ROOT / value[2:]).read_text(encoding="utf-8"))
+                self.assertEqual(doc, {"hooks": {}}, f"{label} points at a file that registers hooks")
+
     def test_openai_extension_block(self):
         root = json.loads((PLUGIN_ROOT / "plugin.json").read_text(encoding="utf-8"))
         ext = root.get("extensions", {}).get("com.openai", {})
-        self.assertNotIn("hooks", ext, "OpenAI directory forbids lifecycle hooks")
         iface = ext.get("interface", {})
         for key in self.IFACE:
             with self.subTest(field=key):

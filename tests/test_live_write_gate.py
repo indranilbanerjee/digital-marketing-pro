@@ -176,6 +176,9 @@ class TestGateHook(unittest.TestCase):
             self.assertIn("PowerShell", matcher.split("|"))
             self.assertEqual(h["type"], "command")
             self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/gate_live_writes.py", h["command"])
+            # Claude Code 2.1.295+: a gate that cannot start (no Python), crashes or
+            # times out stops the live write instead of letting it through.
+            self.assertEqual(h.get("onFailure"), "block", f"{h.get('if')} must block on failure")
         self.assertEqual(set(doc["hooks"]), {"PreToolUse"}, "the gate is the only hook this plugin ships")
 
     def test_the_registered_command_works_through_a_shell(self):

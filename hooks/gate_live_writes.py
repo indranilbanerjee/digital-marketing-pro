@@ -12,8 +12,9 @@ hooks.json runs it only when the command names one of the two scripts (`if` filt
 other shell command. It is a string check: no model call, no network, no file access. Stdlib only.
 
 Limits, stated plainly: it reads the command text. A command that reaches the scripts without naming them (a glob
-such as `connector_exec*.py`, a wrapper script) is not seen. Hosts other than Claude Code may not run plugin
-hooks at all; there the typed `yes` in each skill and the host's own prompt are what remain.
+such as `connector_exec*.py`, a wrapper script) is not seen. Codex is pointed at an empty hook file (it cannot
+answer "ask" yet), and other hosts may not run this hook or may let the action through (SECURITY.md has the
+table); there the typed `yes` in each skill and the host's own prompt are what remain.
 """
 from __future__ import annotations
 

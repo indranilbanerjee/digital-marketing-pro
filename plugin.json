@@ -45,7 +45,8 @@
         "brandColor": "#4F46E5",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png"
-      }
+      },
+      "hooks": "./hooks/codex-hooks.json"
     }
   }
 }

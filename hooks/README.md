@@ -16,7 +16,14 @@ skip that prompt, so this PreToolUse hook answers `"ask"` for those commands and
   (the `if` filters in `hooks.json`). Every other command, in every project, starts no process.
 - **What it does:** a string check on the command (no model call, no network, no file access); output is a
   `permissionDecision: "ask"` with a reason, or nothing.
+- **If it cannot run:** each entry sets `"onFailure": "block"` (Claude Code 2.1.295 or newer), so a missing
+  Python, a crash or a timeout stops the live-write step instead of letting it through. The gated scripts need
+  Python anyway, so this costs nothing.
 - **Limits:** it reads the command text, so a command that reaches the scripts without naming them (a glob, a
-  wrapper script) is not seen; bypass-permissions mode can skip prompts; hosts other than Claude Code may not run
-  plugin hooks. The typed `yes` in each skill stays in place for those cases.
+  wrapper script) is not seen; bypass-permissions mode can skip prompts. The typed `yes` in each skill stays in
+  place for those cases.
+- **Other hosts:** Codex finds `hooks/hooks.json` by default but cannot answer "ask" yet, so both Codex manifests
+  point at `codex-hooks.json`, which registers nothing. Copilot CLI, Cursor, Grok Build and the rest may not run
+  the gate, or may let the action through; the table in [SECURITY.md](../SECURITY.md#which-hosts-run-the-live-write-gate)
+  says which.
 - **Tests:** `tests/test_live_write_gate.py`.
