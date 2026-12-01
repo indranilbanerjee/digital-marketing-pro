@@ -191,8 +191,74 @@ def build_manual_checklist(brand, queries, competitors=None):
     return checklist
 
 
-def run_api_mode(brand, queries, competitors=None, openai_model_override=None, anthropic_model_override=None):
-    """Attempt to run queries via available AI APIs."""
+# Room for thinking before a ~500-word answer. On today's models thinking is on by default and
+# counts toward the cap; before 3.44.0 a 500-token cap cut answers off or left only thinking.
+ANSWER_TOKENS = 4096
+# Claude's web search tool, newest first: the dynamic-filtering version, then the basic one for
+# models that don't take it. Searches per answer are capped (each search is billed).
+WEB_SEARCH_TOOLS = ("web_search_20260209", "web_search_20250305")
+MAX_SEARCHES = 3
+MAX_CONTINUATIONS = 3  # a long search turn can pause; resume it at most this many times
+
+
+def _answer_text(blocks, stop_reason):
+    """The answer in a Claude reply: its text blocks, joined. A reply can start with thinking,
+    a search call and its results, none of which is the answer."""
+    if stop_reason == "refusal":
+        raise ValueError("Claude declined to answer (stop_reason refusal)")
+    answer = "".join(getattr(b, "text", "") or "" for b in blocks if getattr(b, "type", None) == "text")
+    if not answer.strip():
+        raise ValueError(f"the reply had no answer text (stop_reason {stop_reason})")
+    return answer
+
+
+def ask_anthropic(client, model, query, web_search=False):
+    """One buyer question to Claude. With web_search, Claude may search the web first, the way a
+    person using Claude with search on would see it; without, the answer comes from the model."""
+    messages = [{"role": "user", "content": query}]
+    for tool_type in (WEB_SEARCH_TOOLS if web_search else (None,)):
+        request = {"model": model, "max_tokens": ANSWER_TOKENS, "messages": messages}
+        if tool_type:
+            request["tools"] = [{"type": tool_type, "name": "web_search", "max_uses": MAX_SEARCHES}]
+        try:
+            response = client.messages.create(**request)
+        except Exception as exc:
+            # A 400 on the newer search tool: this model takes only the basic one.
+            if tool_type and tool_type != WEB_SEARCH_TOOLS[-1] and getattr(exc, "status_code", None) == 400:
+                continue
+            raise
+        blocks = list(response.content)
+        for _ in range(MAX_CONTINUATIONS):
+            if response.stop_reason != "pause_turn":
+                break
+            # The server resumes a paused search turn from the trailing assistant content.
+            request["messages"] = messages + [{"role": "assistant", "content": blocks}]
+            response = client.messages.create(**request)
+            blocks += list(response.content)
+        if response.stop_reason == "pause_turn":
+            raise ValueError(f"the search turn was still paused after {MAX_CONTINUATIONS} resumes (stop_reason pause_turn)")
+        return _answer_text(blocks, response.stop_reason)
+
+
+def ask_openai(client, model, query):
+    """One buyer question to ChatGPT. Reasoning models refuse max_tokens and spend part of
+    max_completion_tokens on reasoning, so the cap leaves room for it."""
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": query}],
+        max_completion_tokens=ANSWER_TOKENS,
+    )
+    choice = response.choices[0]
+    answer = choice.message.content
+    if not answer or not answer.strip():
+        raise ValueError(f"the reply had no answer text (finish_reason {choice.finish_reason})")
+    return answer
+
+
+def run_api_mode(brand, queries, competitors=None, openai_model_override=None, anthropic_model_override=None,
+                 web_search=False):
+    """Attempt to run queries via available AI APIs. With web_search, only the Claude leg runs, with
+    Claude's web search on; the ChatGPT leg has no search here and would mix two kinds of answer."""
     results = []
     api_available = False
     missing_sdks = []  # a key is set but its SDK is not installed
@@ -201,7 +267,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
 
     # Check for OpenAI
     openai_key = os.environ.get("OPENAI_API_KEY")
-    if openai_key:
+    if openai_key and not web_search:
         try:
             import openai
             client = openai.OpenAI(api_key=openai_key, http_client=no_redirect_http_client(openai))
@@ -213,12 +279,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
             for q in queries:
                 query_text = q["query"] if isinstance(q, dict) else q
                 try:
-                    response = client.chat.completions.create(
-                        model=openai_model,
-                        messages=[{"role": "user", "content": query_text}],
-                        max_tokens=500,
-                    )
-                    answer = response.choices[0].message.content
+                    answer = ask_openai(client, openai_model, query_text)
                     brand_lower = brand.lower()
                     mentioned = brand_lower in answer.lower()
                     competitors_found = []
@@ -230,6 +291,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
                     results.append({
                         "query": query_text,
                         "platform": f"OpenAI {openai_model}",
+                        "web_search": False,
                         "brand_mentioned": mentioned,
                         "competitors_mentioned": competitors_found,
                         "response_excerpt": answer[:300] + ("..." if len(answer) > 300 else ""),
@@ -259,12 +321,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
             for q in queries:
                 query_text = q["query"] if isinstance(q, dict) else q
                 try:
-                    response = client.messages.create(
-                        model=anthropic_model,
-                        max_tokens=500,
-                        messages=[{"role": "user", "content": query_text}],
-                    )
-                    answer = response.content[0].text
+                    answer = ask_anthropic(client, anthropic_model, query_text, web_search=web_search)
                     brand_lower = brand.lower()
                     mentioned = brand_lower in answer.lower()
                     competitors_found = []
@@ -276,6 +333,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
                     results.append({
                         "query": query_text,
                         "platform": f"Anthropic {anthropic_model}",
+                        "web_search": web_search,
                         "brand_mentioned": mentioned,
                         "competitors_mentioned": competitors_found,
                         "response_excerpt": answer[:300] + ("..." if len(answer) > 300 else ""),
@@ -295,8 +353,10 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
                     f"Install the tested version with: {_common.install_command(missing_sdks)}")
 
     if not api_available:
+        need = "ANTHROPIC_API_KEY (web search mode uses Claude only)" if web_search \
+            else "OPENAI_API_KEY or ANTHROPIC_API_KEY environment variables"
         return {
-            "error": sdk_note or "No AI API keys found. Set OPENAI_API_KEY or ANTHROPIC_API_KEY environment variables.",
+            "error": sdk_note or f"No AI API keys found. Set {need}.",
             "fallback": "Use --mode manual to generate a manual testing checklist instead.",
         }
 
@@ -309,6 +369,7 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
     summary = {
         "brand": brand,
         "mode": "api",
+        "answers_from": "Claude with web search" if web_search else "model memory, no web search",
         "total_queries_run": total,
         "answered": answered,
         "errors": failed,
@@ -324,6 +385,13 @@ def run_api_mode(brand, queries, competitors=None, openai_model_override=None, a
                             f"reported. First error: {first}")
     if sdk_note:
         summary["warning"] = sdk_note
+    if web_search:
+        summary["note"] = ("Web search mode asks Claude with its web search on. ChatGPT with search is "
+                           "not measured here, so its leg was skipped; check it by hand (--mode manual).")
+    else:
+        summary["note"] = ("Answers come from what each model remembers, not from a live web search. "
+                           "People using Claude or ChatGPT with search on can see different answers; "
+                           "--web-search measures Claude with search.")
     if model_routing:
         summary["model_routing"] = model_routing
     return summary
@@ -348,6 +416,10 @@ def main():
                         help="Ask for an Anthropic model by name (default: chosen from Anthropic's live "
                              "model list by scripts/model_router.py). Deprecated: kept with a warning; "
                              "retired: refused, naming the replacement.")
+    parser.add_argument("--web-search", action="store_true",
+                        help="api mode: ask Claude with its web search on (up to "
+                             f"{MAX_SEARCHES} searches per question, each billed), the way a person "
+                             "using Claude with search sees it. The ChatGPT leg is skipped in this mode.")
     parser.add_argument("--list-models", action="store_true",
                         help="Print the curated model registry and exit")
     args = parser.parse_args()
@@ -392,7 +464,8 @@ def main():
         try:
             result = run_api_mode(args.brand, queries, competitors,
                                   openai_model_override=args.openai_model,
-                                  anthropic_model_override=args.anthropic_model)
+                                  anthropic_model_override=args.anthropic_model,
+                                  web_search=args.web_search)
         except model_router.RouterError as exc:
             # Refused before any probe was sent: nothing was spent.
             _common.ensure_utf8_stdout()

@@ -24,6 +24,9 @@ The only DMP script that calls a model provider itself is `scripts/ai-visibility
 # Default: each leg's model is chosen from the provider's live list
 python scripts/ai-visibility-checker.py --brand acme --mode api
 
+# Claude with its web search on (Claude leg only; up to 3 billed searches per question)
+python scripts/ai-visibility-checker.py --brand acme --mode api --web-search
+
 # The registry: what's curated, and what an alias or a deprecated id resolves to offline
 python scripts/ai-visibility-checker.py --list-models
 python scripts/resolve_model.py --list --vendor anthropic --status current

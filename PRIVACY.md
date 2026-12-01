@@ -17,7 +17,7 @@ Nothing connects on install: no `.mcp.json` ships, and the one hook (a local che
 | What | When | Endpoint | Credential |
 |---|---|---|---|
 | `scripts/connector_executor.py` (`/digital-marketing-pro:execute-action`) | reads with `--execute`; writes only with `--execute` and a matching approved approval record (see below) | the official APIs of Slack, HubSpot, Klaviyo, SendGrid, Brevo, Customer.io, Mailchimp and Ahrefs | the environment variable named for that service in `commands/execute-action.md` |
-| `scripts/ai-visibility-checker.py` (API mode) | when you run AI-visibility probes and a key is set | OpenAI and Anthropic APIs; first each provider's model list (see below) | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` |
+| `scripts/ai-visibility-checker.py` (API mode) | when you run AI-visibility probes and a key is set | OpenAI and Anthropic APIs; first each provider's model list (see below). With `--web-search`, Anthropic also runs up to 3 web searches per question on its side | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` |
 | `scripts/refresh_models.py` | when you refresh the model registry | the model-list endpoints of api.anthropic.com, api.openai.com, generativelanguage.googleapis.com and direct.evolink.ai | the matching key, only in that provider's request header (never in a URL); a provider without one is skipped |
 | `scripts/competitor-scraper.py`, `scripts/tech-seo-auditor.py`, `scripts/agent-readiness-audit.py` (`--fetch` only) | when you pass a URL | the site you name, and its robots.txt | none |
 | `scripts/setup.py` | when you run `setup.py --install lite` or `full` | PyPI, through `pip install` of the exact versions pinned in `scripts/requirements.txt` (the lite or the full set) | none |
