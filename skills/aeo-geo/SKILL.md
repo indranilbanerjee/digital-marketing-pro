@@ -1,6 +1,7 @@
 ---
 name: aeo-geo
 description: "Plan AEO/GEO strategy to get cited by AI: content, entities, schema, 90-day plan. \"how do we get cited by AI\""
+effort: high
 ---
 
 # AEO/GEO Intelligence

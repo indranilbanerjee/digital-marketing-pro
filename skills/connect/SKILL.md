@@ -2,6 +2,7 @@
 name: connect
 description: "Connect a known MCP integration: check the registry and status, return exact setup steps. \"connect Google Ads\""
 argument-hint: "[connector-name]"
+effort: low
 ---
 
 # /digital-marketing-pro:connect

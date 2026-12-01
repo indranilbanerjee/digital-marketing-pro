@@ -3,6 +3,7 @@ name: campaign-audit
 description: "Audit all campaigns running for a brand across channels, with 4-tier triage. \"we just inherited this account\""
 user-invocable: true
 allowed-tools: Read Glob Grep Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/performance-monitor.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/performance-monitor.py" *) Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/recommendation-tracker.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/recommendation-tracker.py" *) Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/seo-executor.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/seo-executor.py" *) Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/crm-sync.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/crm-sync.py" *)
+effort: high
 ---
 
 # /digital-marketing-pro:campaign-audit — Cross-Channel Current-State Audit

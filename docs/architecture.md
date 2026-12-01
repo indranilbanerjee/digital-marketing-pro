@@ -214,6 +214,7 @@ Every module SKILL.md follows this structure:
 name: module-name
 description: "One sentence describing when to invoke this module."
 argument-hint: "[primary-input --option1 --option2]"
+effort: medium
 ---
 
 # Module Name
@@ -951,6 +952,19 @@ Guidelines for new skills:
 - Use `[brackets]` for required inputs, `--flag` for options
 - Keep under 60 characters
 - Show the most common usage pattern
+
+### effort
+
+How hard Claude thinks while the skill runs (3.44.0; every skill sets it, `tests/test_skill_effort.py` checks). On the Claude 5 models the default differs by model, so each skill names its own depth instead of taking the session's:
+
+```yaml
+effort: low      # 24 skills: lookups, status, settings, saving and recalling (status, help, switch-brand)
+effort: medium   # 91 skills: drafting, planning and the approval-gated live writes
+effort: high     # 46 skills: audits, analyses and strategy plans (seo-audit, attribution-report, media-plan)
+effort: max      # 3 skills: engagement-workflow, four-core-documents, growth-plan
+```
+
+It names the job's depth, not a model, so the rule against hardcoding model ids still holds.
 
 ### disable-model-invocation + Execution gates
 

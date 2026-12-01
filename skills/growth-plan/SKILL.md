@@ -5,6 +5,7 @@ user-invocable: true
 allowed-tools: Read Write Edit Glob Grep
 engagement-part: "8"
 view-preference: v2-primary
+effort: max
 ---
 
 # /digital-marketing-pro:growth-plan — Part 8 Flagship Deliverable

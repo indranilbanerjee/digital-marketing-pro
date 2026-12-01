@@ -5,6 +5,7 @@ user-invocable: true
 allowed-tools: Read Write Edit Glob Grep Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/recommendation-tracker.py" *) Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/recommendation-tracker.py" *)
 engagement-part: "12"
 view-preference: both
+effort: high
 ---
 
 # /digital-marketing-pro:continuous-improvement-loop — Part 12 Continuous Loop

@@ -36,6 +36,7 @@ Every skill directory must contain a `SKILL.md` file with YAML frontmatter:
 name: skill-name
 description: "One sentence describing when this skill should be used. Use when: ... (quote the description — it often contains colons)."
 argument-hint: "[primary-input --option1 --option2]"
+effort: medium  # low for lookups and settings, high for audits and analysis, max only for the deepest jobs
 ---
 
 # /digital-marketing-pro:skill-name

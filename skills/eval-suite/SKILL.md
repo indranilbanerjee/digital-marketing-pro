@@ -1,6 +1,7 @@
 ---
 name: eval-suite
 description: "Evaluate a batch of content in one run: ranked quality report, systemic issues. \"score our whole content library\""
+effort: high
 ---
 
 # /digital-marketing-pro:eval-suite

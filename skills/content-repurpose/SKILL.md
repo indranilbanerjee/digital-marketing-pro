@@ -1,6 +1,7 @@
 ---
 name: content-repurpose
 description: "Repurpose one content piece into 10+ channel formats with drafts and a calendar. \"repurpose this blog post\""
+effort: medium
 ---
 
 # /digital-marketing-pro:content-repurpose

@@ -5,6 +5,7 @@ user-invocable: true
 allowed-tools: Read Write Edit Glob Grep
 engagement-part: "3"
 view-preference: v2-primary
+effort: max
 ---
 
 # /digital-marketing-pro:four-core-documents — The Strategic Spine (61 Steps)

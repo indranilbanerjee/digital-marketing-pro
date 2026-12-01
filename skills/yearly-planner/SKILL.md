@@ -5,6 +5,7 @@ user-invocable: true
 allowed-tools: Read Write Edit Glob Grep
 engagement-part: "8"
 view-preference: v2-primary
+effort: high
 ---
 
 # /digital-marketing-pro:yearly-planner — Part 8 Operational Companion

@@ -3,6 +3,7 @@ name: programmatic-seo
 description: "Plan or audit programmatic SEO pages at scale, gated against thin content. \"audit our location pages\""
 argument-hint: "[URL or plan]"
 user-invocable: true
+effort: high
 ---
 
 # /digital-marketing-pro:programmatic-seo

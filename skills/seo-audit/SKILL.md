@@ -2,6 +2,7 @@
 name: seo-audit
 description: "Run a site-wide SEO audit into a ranked PLAN.md: technical, content, links, local. A single page → page-seo-analysis. \"why did our traffic drop\""
 argument-hint: "[URL]"
+effort: high
 ---
 
 # /digital-marketing-pro:seo-audit

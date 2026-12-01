@@ -2,6 +2,7 @@
 name: tech-seo-audit
 description: "Audit technical SEO site-wide by script: crawl, indexation, Web Vitals. A single page → page-seo-analysis. \"why isn't Google indexing my pages\""
 argument-hint: "[URL]"
+effort: high
 ---
 
 # /digital-marketing-pro:tech-seo-audit
