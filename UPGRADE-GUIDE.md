@@ -1,5 +1,12 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.44.0 → 3.45.0
+
+**Nothing migrates.** What you may notice:
+
+- **Two custom skill keys moved.** `engagement-part` and `view-preference` now sit under `metadata:` in the frontmatter of six skills (client-validation-document, continuous-improvement-loop, engagement-workflow, four-core-documents, growth-plan, yearly-planner). If your own tooling read them as top-level keys, read `metadata.engagement-part` and `metadata.view-preference` instead.
+- **Agents follow the calling skill's effort.** No agent but `memory-manager` (low) sets `effort`, so an agent runs at the level the skill that called it set for the turn.
+
 ## Upgrading 3.43.0 → 3.44.0
 
 **Nothing migrates.** What you may notice:

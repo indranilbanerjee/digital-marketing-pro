@@ -59,12 +59,15 @@ Which specialist agents are activated.
 
 #### Skills that participate in the v3.0 engagement methodology
 
-Skills that produce or consume engagement-state must add two extra frontmatter fields:
+Skills that produce or consume engagement-state must add two extra frontmatter fields, under `metadata`:
 
 ```yaml
-engagement-part: "3"          # Which part this skill produces (1-12, or "orchestrator")
-view-preference: v2-primary   # v1-only / v1-primary / v2-only / v2-primary / both
+metadata:
+  engagement-part: "3"          # Which part this skill produces (1-12, or "orchestrator")
+  view-preference: v2-primary   # v1-only / v1-primary / v2-only / v2-primary / both
 ```
+
+Both sit under `metadata` (since 3.45.0): Claude Code ignores unknown top-level keys, but claude.ai's skill upload and the Skills API refuse them.
 
 `view-preference` controls which version of source documents the skill loads:
 
@@ -137,6 +140,7 @@ How the agent structures its responses.
 - Agents reference context-engine files for compliance, benchmarks, and specs
 - Agents produce structured output (not freeform paragraphs)
 - Agents state assumptions explicitly
+- Agents set no `effort`, so they run at the level of the skill that called them; only `memory-manager` is fixed at `low` (`tests/test_skill_effort.py` checks)
 - Agents include 5 additional sections: `## Tools` (scripts), `## MCP Integrations`, `## Memory Operations`, `## Reference Knowledge`, `## Collaboration` (inter-agent handoffs)
 
 ### Python Scripts (scripts/*.py)

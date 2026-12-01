@@ -6,6 +6,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [3.45.0] - 2026-12-02
+
+### What Claude already marks for the EU, custom skill keys where strict hosts accept them, and agents that think as deep as the job
+
+Upgrading: nothing migrates. If you read `engagement-part` or `view-preference` from a skill's frontmatter in your own tooling, read them under `metadata:` now (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).
+
+**The EU guide says what Claude already marks** (`skills/context-engine/eu-code-of-practice.md`; Anthropic's support article, news post and text-watermark docs, read 2026-12-01; review by 2027-03-01)
+
+- New section: Anthropic puts an invisible statistical watermark in text from current Claude models (and Opus 4.6, Sonnet 4.6, Opus 4.5, Sonnet 4.5, Haiku 4.5 and Opus 3) on the Claude API, the Claude apps, Claude Code, Cowork, Claude Tag, AWS, Google Cloud and Microsoft Foundry. It is not a C2PA manifest, and detection is a private preview, so a brand cannot check its own copy. Files Claude itself generates (PNG, JPEG, SVG) carry C2PA provenance, checkable at claude.com/check-content. Anthropic signed the Article 50(2) Code of Practice in July 2026.
+- What it means for a brand: the mark is the provider's part. The visible disclosure for deep fakes and for AI-generated text on matters of public interest is still the brand's, and DMP's own C2PA manifest stays the mark for images and video made through other vendors. The section gives the answer to give a client who asks.
+
+**The EU AI Act's 2 December 2026 row is in force** (`skills/context-engine/compliance-rules.md`)
+
+- The compliance table marks the row `in force`: the Article 50(2) marking deadline for generative AI systems already on the market before 2 August 2026, and the new prohibition on AI that generates non-consensual sexual deepfakes or CSAM. The date test refused the mark before 2 December, so it ships in this release.
+
+**Custom skill keys sit under `metadata`**
+
+- Six skills (client-validation-document, continuous-improvement-loop, engagement-workflow, four-core-documents, growth-plan, yearly-planner) carried `engagement-part` and `view-preference` as top-level frontmatter keys. Claude Code ignores keys it does not know, but claude.ai's skill upload and the Skills API refuse them, and the Agent Skills specification puts custom data under `metadata`. Both keys now sit under `metadata:`; `engagement-flow-methodology.md` and `two-views-model.md` show the new form.
+
+**Agents think as deep as the skill that calls them**
+
+- Claude Code runs an agent that sets no `effort` at the level the calling skill set for that turn, and an agent's own `effort` would override it (Claude Code docs, sub-agents page, read 2026-12-02). So the 23 specialist agents stay unset: an analyst called by the 12-Part engagement thinks at `max`, and the same analyst called by a quick check stays light. `memory-manager`, which only stores, indexes and looks up, is fixed at `low`. `tests/test_skill_effort.py` checks both, and `docs/architecture.md` says why.
+
+**Six skills reworded so plain requests reach them** (routing evals with `claude plugin eval`, Claude Code 2.1.332, 2026-12-02)
+
+- The 2026-12-01 routing run found requests for translate-content, hreflang-check, paid-advertising, budget-tracker, content-repurpose and eval-suite answered in chat without the skill. Each description now leads with the user's own verb and scope and says what the skill adds (the brand glossary, a script, a ranking). The whole skill list stays inside its size cap: 25,998 of 26,000 characters.
+- Those cases and six neighbours were run again (passing runs, before and after): translate-content 0/5 to 4/5 and its reworded case 0/3 to 2/3; paid-advertising's reworded case 0/3 to 3/3; eval-suite 3/5 to 5/5; content-repurpose 2/3 to 3/3; budget-tracker's reworded case 2/3 to 3/3, while its first case went 5/5 to 4/5. The neighbours (content-engine, social-strategy, campaign-plan, performance-report, tech-seo-audit and paid-advertising's first case) passed every run. Cost: $7.90.
+- The hreflang-check case said "here is the HTML" of three pages but carried none, so Claude spent its one turn looking for files (0/3 in both runs). The case now carries the three pages' link tags it describes, and passes 3/3.
+
+**Docs**
+
+- `docs/roadmap-multiagent-sessions-api.md` describes Anthropic's Managed Agents as it is now (still beta): memory stores, outcomes, multi-agent runs, vaults, scheduled deployments and session budgets, read 2026-12-01 from the Claude API reference bundled with Claude Code 2.1.330. Its phases carry no release numbers; pricing and which clouds offer it are listed as not checked. Review by 2027-03-01.
+- `skills-index.json` is rebuilt.
+
 ## [3.44.0] - 2026-12-01
 
 ### Today's models in the AI-visibility check, a live-write gate that blocks when it cannot run, and effort on every skill

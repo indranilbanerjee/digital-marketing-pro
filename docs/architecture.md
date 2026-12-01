@@ -1159,12 +1159,15 @@ The triggered re-run set is the union of all matched triggers' re-run lists.
 
 ### 18.7 Skill Frontmatter Conventions for v3.0
 
-The 6 new methodology skills declare two new frontmatter fields:
+The 6 new methodology skills declare two frontmatter fields, under `metadata`:
 
 ```yaml
-engagement-part: "3"          # Which part this skill produces (1-12, or "orchestrator")
-view-preference: v2-primary   # v1-only / v1-primary / v2-only / v2-primary / both
+metadata:
+  engagement-part: "3"          # Which part this skill produces (1-12, or "orchestrator")
+  view-preference: v2-primary   # v1-only / v1-primary / v2-only / v2-primary / both
 ```
+
+Both sit under `metadata` (since 3.45.0): Claude Code ignores unknown top-level keys, but claude.ai's skill upload and the Skills API refuse them.
 
 `view-preference` controls which version of source documents the skill loads:
 
