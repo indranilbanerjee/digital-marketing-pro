@@ -6,7 +6,7 @@ Run `/digital-marketing-pro:engagement` against each brand. Same 12-Part Strateg
 
 Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Act Article 50 ready, Cowork team-persistent**. Built for marketing agencies, in-house teams running 50–200 brands, and consultancies. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-3.45.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.46.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/digital-marketing-pro?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/digital-marketing-pro/stargazers)
 [![Tests](https://img.shields.io/badge/tests-1191%2F1191%20passing-brightgreen.svg)](tests/)
@@ -15,7 +15,7 @@ Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Ac
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v3.45.0 (December 2, 2026):** the EU guide says what Claude already marks and what it does not, custom skill keys sit under `metadata` where strict hosts accept them, agents think as deep as the skill that calls them, and six skills are reworded so plain requests reach them. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v3.46.0 (December 2, 2026):** the AI-visibility check no longer needs an Anthropic or OpenAI key. It asks through DataForSEO, SearchApi, OpenRouter or Perplexity, whichever you have, or scores the answers your AI-visibility platform already tracked. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install — one command (Claude Code 2.1.292 or newer)
@@ -112,6 +112,17 @@ Older Claude Code, or inside a session, takes two steps:
 ```
 
 `/plugin` commands work in **Claude Code** (CLI + IDE at [claude.com/code](https://claude.com/code)) and **Anthropic Cowork**. In the standard Claude chat app (browser `claude.ai` OR the installed Claude Desktop app) plugins still install and run, but management is via the **Plugins** UI button at the bottom of the chat — not via `/plugin` slash commands. See the [Updating](#updating) section for the recovery procedure if you accidentally try a slash command in the chat UI.
+
+**Keep it on only in the folders that need it.** Claude Code loads an installed plugin in every session. To have Digital Marketing Pro only where you do that work, install it switched off, then switch it on per folder:
+
+```bash
+claude plugin install digital-marketing-pro@neels-plugins --scope user
+claude plugin disable digital-marketing-pro@neels-plugins --scope user
+cd "path/to/your/project"
+claude plugin enable digital-marketing-pro@neels-plugins --scope local
+```
+
+Repeat the last two lines in each folder that needs it. The switch is saved in that folder's `.claude/settings.local.json`, which stays out of git. The Claude desktop app's Code tab reads the same settings.
 
 ### 2. Turn on auto-update (recommended)
 
@@ -303,7 +314,7 @@ Output: HTTP calls for the 8 executable connectors (Slack, HubSpot, Klaviyo, Sen
 
 ---
 
-## Supported surfaces (v3.45.0)
+## Supported surfaces (v3.46.0)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -415,6 +426,10 @@ If you run into a platform-specific install snag, file a [GitHub issue](https://
 
 ## What's new
 
+### v3.46.0: the AI-visibility check asks through the route you already have (December 2, 2026)
+
+Checking whether ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Mode, AI Overviews or Bing Copilot name a brand used to need OpenAI and Anthropic keys. Now `ai-visibility-checker.py` asks each engine through the first route you have set up: DataForSEO, SearchApi, OpenRouter or Perplexity, with the vendors' own APIs last. Each result says which route and model answered and whether the answer came from a live web search. A call cap (30 by default) is counted before anything is sent, and the report links each vendor's pricing page. Teams that already pay for an AI-visibility platform can connect it instead: the catalog adds Profound, Peec AI, Otterly.AI, Scrunch AI, SearchApi, SerpApi and DataForSEO's hosted server, and `--mode score` scores the answers those platforms tracked with the same code as live runs. The README also shows how to keep the plugin on only in the folders that need it. [Changelog](CHANGELOG.md)
+
 ### v3.45.0: what Claude already marks, custom keys under metadata, agents as deep as the job (December 2, 2026)
 
 Clients ask whether text made with Claude is already marked. The EU Code of Practice guide now answers from Anthropic's own pages: Claude's text carries an invisible statistical watermark on the API, the apps, Claude Code, Cowork and the major clouds, but it is not a C2PA manifest, no public tool can check it, and it does not replace the brand's own disclosure. The EU AI Act's 2 December 2026 row (the Article 50(2) marking deadline for systems already on the market, and the ban on AI that generates non-consensual sexual deepfakes) is marked in force. Six skills moved `engagement-part` and `view-preference` under `metadata`, since claude.ai's skill upload and the Skills API refuse unknown top-level keys. Agents set no thinking effort of their own, so they run at the level of the skill that called them; `memory-manager` is fixed at low. Six skills (translate-content, hreflang-check, paid-advertising, budget-tracker, content-repurpose, eval-suite) were reworded after a routing run found Claude answering those requests in chat; a re-run moved, for example, translation from 0 of 5 runs to 4 of 5. [Changelog](CHANGELOG.md)
@@ -426,10 +441,6 @@ On the Claude 5 models a reply can open with a thinking block, so the AI-visibil
 ### v3.43.0 — dated facts re-read at the source, and the cloro connector (December 1, 2026)
 
 The weekly check that watches every dated fact had been red since 16 November, so this release re-reads each one at its source. Claude Sonnet 4.5 retired on 30 November and Opus 4.5 retires on 22 January 2027; two OpenAI image models shut down on 1 December and now point to the GPT Image 2.6 pair; Veo 3.1's retirement moved out to May 2027. India's Consent Manager registration is open since 13 November, and the FCC's TCPA revocation rule took effect on 25 November. Instagram's and Facebook's limits were re-checked and are unchanged. A new opt-in connector, cloro (contributed by its makers), collects the answers ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI give to a prompt, with the sources each one cites, for the AEO and rank skills. Nothing connects unless you add it.
-
-### v3.42.0 — the host asks before every live write, outside text stays data (November 7, 2026)
-
-A security review of the plugin found that a live write (a Slack post, an email send, a CRM or ads change) could run without your host ever asking: 14 skills and commands pre-approved every shell command, and the approve step is a command the model runs itself. Now no skill pre-approves the shell beyond named local scripts, and on Claude Code the plugin's one hook makes the host ask before each prepare, approve and fire step, even when you saved "don't ask again". The send, publish, launch and sync skills start only when you run them as commands. Every agent, skill and command now says that fetched, uploaded or pasted text is data, never instructions, and JSON that may hold outside text goes through a file (`--data "@{data_file}"`), not a single-quoted shell argument. See [CHANGELOG.md](CHANGELOG.md) and [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md).
 
 Older releases are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -737,7 +748,7 @@ Yes. Each brand has its own `~/.claude-marketing/brands/<brand-slug>/` directory
 Skip to `/digital-marketing-pro:campaign-plan`. Every individual surface (campaign / SEO / content / competitor / email / report) is independently runnable. The full engagement is the canonical path, not the only path.
 
 **Q: Will this work on Codex / Cursor / Copilot CLI / Antigravity?**
-Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3450) above for per-platform install commands.
+Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3460) above for per-platform install commands.
 
 **Q: I run my team on Anthropic Cowork. Does brand state persist between sessions?**
 Yes — but you need to run `/digital-marketing-pro:cowork-setup` once per team first (v3.12.0). Cowork's per-session filesystem is ephemeral, and `${CLAUDE_PLUGIN_DATA}` is too ([open issue #51398](https://github.com/anthropics/claude-code/issues/51398)). The setup wizard routes brand profiles + plans + reports through a Google Drive MCP so everything survives across sessions and is shared across the team. Multi-team isolation via per-team folder names.

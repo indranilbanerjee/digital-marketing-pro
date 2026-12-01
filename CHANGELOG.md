@@ -6,6 +6,51 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [3.46.0] - 2026-12-02
+
+### The AI-visibility check needs no Anthropic or OpenAI key: it asks through the route you already pay for, or scores what your AI-visibility platform gathered
+
+Upgrading: nothing migrates. Set any one of the new routes' keys and the check uses it first. Three things behave differently: live runs need real questions (`--queries`, or the template filled), mention rates for brands whose names are common words or parts of other words may drop because matching is stricter, and a run where some engines failed exits 1 with the rest of the results (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).
+
+**Live runs through the route you have** (`scripts/ai-visibility-checker.py --mode api`)
+
+- With `--route auto` (the default), each engine goes through the first route whose keys are set: DataForSEO (`DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD`; `DATAFORSEO_USERNAME`, the name its MCP server uses, is read too), SearchApi (`SEARCHAPI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`), Perplexity (`PERPLEXITY_API_KEY`), then the vendors' own APIs (OpenAI for ChatGPT, Anthropic for Claude). An Anthropic or OpenAI key is needed only to ask ChatGPT or Claude through their own APIs.
+- What each route reaches: DataForSEO asks ChatGPT, Claude, Gemini and Perplexity through its LLM Responses API, and reads Google AI Mode and Google AI Overviews from its SERP API. SearchApi reads Google AI Mode, Google AI Overviews, Bing Copilot and ChatGPT with web search. OpenRouter asks ChatGPT, Claude, Gemini, Perplexity and Grok with its web plugin on, and reads citations from its `url_citation` annotations. Perplexity goes through its Agent API with web search (its Sonar chat endpoint closed on 2026-09-27).
+- `--route` picks one route and `--engines` picks some engines. With no keys set, the error names every option, including the connectors below.
+- Each result row records the route, the model, and whether the answer came from a live web search or from model memory.
+- One engine failing no longer stops the run. A refused key or an empty model list for one engine turns that engine's rows into error rows, the other engines still run, and the run exits 1 with the full result. Exit 2 is kept for bad arguments.
+- Questions that still hold a template placeholder (`[your industry]`) are refused before anything is sent, so placeholders are never asked or paid for. Pass `--queries`, or fill the template with `--industry`, `--product-type`, `--use-case` and `--pain-point`.
+- Spend: `--max-calls` (default 30) counts the planned calls (queries × engines, per route) before anything is sent, and a plan over the cap stops with the count by route. The report lists the calls made per route and links each vendor's pricing page; no price is written in the plugin.
+- Keys come from environment variables only and travel only in request headers (DataForSEO's as a Basic header). A request whose URL would carry a key is refused before it is sent, the answer calls refuse redirects, every call has a timeout, and a vendor's error text is scrubbed of every key value before it is cut to 120 characters. SerpApi is not a live route for that reason: its REST API takes the key in the URL, so it is offered as an MCP connector only.
+
+**Mentions counted more carefully**
+
+- A brand or competitor name now matches only as a whole word. A name given with a capital first letter ("Buffer", "Notion") counts only where the matched word also starts with a capital, so "add a buffer of time" is not a mention; a name given in lowercase ("monday.com") matches in any case. `--match-case loose` turns the capital rule off, and the output records which rule was used (`name_matching`).
+- An empty answer means "no AI answer shown" only for Google AI Mode, Google AI Overviews and Bing Copilot. From a chat engine it is an error row, and neither counts toward the mention rate.
+
+**Scoring answers a platform gathered** (`--mode score --answers FILE`)
+
+- Teams that already pay for an AI-visibility platform can connect it and let Claude pull the answers it tracked. `--mode score` scores that file (engine, query, answer text, citations, source) with exactly the same code as live runs, and `--brand-domain` counts the brand's own citations. Every item must carry `answer_text` (it may be empty); a file with a misnamed field exits 2 and names the item, instead of passing as "no answers".
+
+**Connector catalog: 37 → 44** (`scripts/_connector_registry.py`, `.mcp.json.connectors-reference`)
+
+- New HTTP MCP entries: Profound, Peec AI, Otterly.AI, Scrunch AI, SearchApi, SerpApi and DataForSEO's hosted server. `/digital-marketing-pro:connect` lists them. Profound (Enterprise plan) is marked read-write because its server can also create, change and delete prompts and documents; DMP only reads its reports. Sign-in is OAuth or a header key, never a key in the URL.
+
+**Model picks stay out of the code** (`scripts/model_router.py`, `scripts/model_hints.json`)
+
+- The router gains a self-contained OpenRouter adapter that reads OpenRouter's live model list, with one hint-book job per engine. Hint books without OpenRouter jobs validate and route as before.
+- DataForSEO's and Perplexity's model lists carry no release dates, so `model_hints.json` gains a dated, sourced `route_models` section naming the model families to pick from; the check takes the highest version in that family.
+- SocialForge carries a byte copy of the router and pins its hash; its 1.32.0 copy matches this one.
+
+**Skills and docs**
+
+- aeo-geo, geo-monitor and campaign-audit say how the answers are gathered, and in which order the routes are tried. campaign-audit's AEO/GEO step now passes three to five real buyer questions written from the brand profile, and the brand's domain only when the profile has one, so a default audit stays under the call cap. The seo-specialist agent, CONNECTORS, PRIVACY, AGENTS, MODEL-CURATOR, architecture, claude-interfaces, competitor-intelligence, engagement-methodology and getting-started no longer say the check needs an Anthropic or OpenAI key.
+- README: how to keep Digital Marketing Pro on only in the folders that need it (`claude plugin disable ... --scope user`, then `claude plugin enable ... --scope local` in each folder).
+
+**Tests**
+
+- `tests/test_ai_visibility_routes.py` (62 tests) covers the route order, each route's request (header-only keys, timeouts), the default opener refusing a redirect through urllib's real chain, an error inside an HTTP 200 on every route, the call cap, placeholders, the name-matching rule, partial failures, the no-key error, scrubbing, and score mode. Suite: 1191 tests. `tests/test_model_router.py` gains an OpenRouter adapter class (9 tests) on a recorded model list.
+
 ## [3.45.0] - 2026-12-02
 
 ### What Claude already marks for the EU, custom skill keys where strict hosts accept them, and agents that think as deep as the job

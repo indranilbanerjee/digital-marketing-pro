@@ -1,5 +1,16 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.45.0 → 3.46.0
+
+**Nothing migrates.** What you may notice:
+
+- **The AI-visibility check may take a different route.** With `--route auto` (the default) it now tries DataForSEO, SearchApi, OpenRouter and Perplexity before the vendors' own APIs. If you have, say, `OPENROUTER_API_KEY` set as well as `OPENAI_API_KEY`, ChatGPT is now asked through OpenRouter. Pass `--route vendor` to keep the old behaviour.
+- **A call cap.** `--max-calls` (default 30) stops a plan with more answer calls before anything is sent. Raise it for large query sets.
+- **Live runs need real questions.** A question that still holds a template placeholder (`[your industry]`) is refused before anything is sent. Pass `--queries`, or fill the template with `--industry`, `--product-type`, `--use-case` and `--pain-point`.
+- **Stricter mention counting.** Names match as whole words, and a name given with a capital first letter counts only where the matched word starts with a capital. Mention rates for brands whose names are common words may drop compared with 3.45.0 runs; `--match-case loose` turns the capital rule off.
+- **Partial failures exit 1.** When one engine's key is refused, its rows are error rows, the other engines still run, and the run exits 1 with the full result. Score-mode files must give `answer_text` on every item.
+- **Seven new connectors** in the catalog (Profound, Peec AI, Otterly.AI, Scrunch AI, SearchApi, SerpApi, DataForSEO hosted). Nothing connects until you add one.
+
 ## Upgrading 3.44.0 → 3.45.0
 
 **Nothing migrates.** What you may notice:
