@@ -2,7 +2,7 @@
   "$comment": "Canonical model registry for the Neelverse Marketing Suite (DMP / ContentForge / SocialForge). Update this file then run scripts/sync_model_registry.sh to distribute: each sibling copy is this file minus the DMP-only families listed in scripts/registry_mirror.py. The resolver consults this registry to map human-readable aliases to concrete model IDs and to warn when a deprecated model is being used. See refresh_models.py to poll provider APIs for drift.",
   "schema_version": "1.0",
   "last_updated": "2026-12-01",
-  "last_updated_by": "vendor pages read 2026-12-01 (Anthropic model deprecations, OpenAI deprecations and models, Vertex AI model versions): Sonnet 4.5 retired, Opus 4.5 deprecated (retires 2027-01-22), Haiku 4.5 re-checked, Veo 3.1 retirement moved to 2027-05-04 or later, gpt-image-1.5 and gpt-image-1-mini retired, gpt-image-2 deprecated, the gpt-image-2.6 pair added (DMP 3.43.0)",
+  "last_updated_by": "Anthropic models overview and model deprecations read 2026-12-01: Claude Fable 5.2 and Mythos 5.2 added (launched 2026-11-09), Fable 5.1 no longer current. Earlier the same day: vendor pages read 2026-12-01 (Anthropic model deprecations, OpenAI deprecations and models, Vertex AI model versions): Sonnet 4.5 retired, Opus 4.5 deprecated (retires 2027-01-22), Haiku 4.5 re-checked, Veo 3.1 retirement moved to 2027-05-04 or later, gpt-image-1.5 and gpt-image-1-mini retired, gpt-image-2 deprecated, the gpt-image-2.6 pair added (DMP 3.43.0)",
   "next_review_due": "2027-01-15",
   "stewardship_policy": "Re-validate at least quarterly OR whenever a script call returns a 404 / deprecation warning. Frontier model landscape shifts every ~6 weeks; treat any entry older than 3 months as suspect. Verify the next time `refresh_models.py` reports drift, or before any new feature ship.",
   "param_compatibility_notes": {
@@ -1074,6 +1074,29 @@
       "tentative_retirement": "2027-09-28"
     },
     {
+      "id": "claude-fable-5-2",
+      "vendor": "anthropic",
+      "family": "claude",
+      "display_name": "Claude Fable 5.2",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-11",
+      "context_window": 1000000,
+      "best_for": [
+        "most demanding reasoning",
+        "long-horizon agents",
+        "deep analysis"
+      ],
+      "api_endpoint": "https://api.anthropic.com/v1/messages",
+      "docs_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "notes": "Launched 2026-11-09; heads the models overview's latest-models table for demanding reasoning and long-horizon agentic work (read 2026-12-01). 1M context, 128K output, adaptive thinking always on, default effort high. Omit temperature/top_p/top_k. Retirement not sooner than 2027-11-09 (model deprecations, read 2026-12-01).",
+      "tentative_retirement": "2027-11-09"
+    },
+    {
       "id": "claude-fable-5-1",
       "vendor": "anthropic",
       "family": "claude",
@@ -1083,7 +1106,7 @@
         "text",
         "vision"
       ],
-      "status": "current",
+      "status": "supported",
       "released": "2026-09",
       "context_window": 1000000,
       "best_for": [
@@ -1093,7 +1116,7 @@
       ],
       "api_endpoint": "https://api.anthropic.com/v1/messages",
       "docs_url": "https://platform.claude.com/docs/en/docs/about-claude/models/overview",
-      "notes": "Launched 2026-09-01; top capability tier. Retirement not sooner than 2027-09-01.",
+      "notes": "Launched 2026-09-01; top capability tier. Retirement not sooner than 2027-09-01. Superseded by claude-fable-5-2, which replaced it in the models overview's latest-models table (read 2026-12-01); still Active.",
       "tentative_retirement": "2027-09-01"
     },
     {
@@ -1328,6 +1351,21 @@
       "notes": "Released 2026-10-07. 1M context, 128K output, adaptive thinking (default effort medium). Omit temperature/top_p/top_k. Newer tokenizer (about 30% more tokens than Haiku 4.5 for the same text). Retirement not sooner than 2027-10-07."
     },
     {
+      "id": "claude-mythos-5-2",
+      "vendor": "anthropic",
+      "family": "claude",
+      "display_name": "Claude Mythos 5.2",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "supported",
+      "tentative_retirement": "2027-11-09",
+      "docs_url": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+      "notes": "Listed Active on the deprecations page (read 2026-12-01), retirement not sooner than 2027-11-09. Limited availability: only organizations verified through Anthropic's verification programs (models overview, read 2026-12-01), so confirm access before routing to it. Omit temperature/top_p/top_k."
+    },
+    {
       "id": "claude-mythos-5-1",
       "vendor": "anthropic",
       "family": "claude",
@@ -1340,7 +1378,7 @@
       "status": "supported",
       "tentative_retirement": "2027-09-01",
       "docs_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-      "notes": "Listed Active on the deprecations page (read 2026-10-27), retirement not sooner than 2027-09-01. Not in the models-overview comparison table, so availability to a given account is UNVERIFIED: confirm access before routing to it. Omit temperature/top_p/top_k."
+      "notes": "Listed Active on the deprecations page (read 2026-10-27), retirement not sooner than 2027-09-01. Not in the models-overview comparison table, so availability to a given account is UNVERIFIED: confirm access before routing to it. Omit temperature/top_p/top_k. Superseded by claude-mythos-5-2 (read 2026-12-01)."
     },
     {
       "id": "claude-mythos-5",

@@ -530,6 +530,10 @@ Every skill answers to `/digital-marketing-pro:<skill-name>`. Five more are stan
 
 Every other skill works the same way — `:competitor-monitor`, `:churn-risk`, `:autopilot-status`, `:agency-dashboard`, `:aeo-audit`, `:geo-monitor`, `:c2pa-metadata`, `:client-onboarding`, `:journey-design` … see `/digital-marketing-pro:help` after install for the full list, or browse `skills/` in the repo.
 
+### One workflow (Claude Code)
+
+`/digital-marketing-pro:competitor-sweep` researches many competitors in parallel, one agent each, and returns one cited synthesis; for 2 to 5 competitors in one pass, use `competitor-analysis`. It is a Claude Code dynamic workflow (`workflows/competitor-sweep.js`), read-only: it browses public pages and reads the brand profile, and publishes or spends nothing. Workflows run on every paid plan in the Claude Code CLI, Desktop app and IDE extensions, and Claude Code asks you before each run. **On the Pro plan, first turn on the Dynamic workflows row in `/config`.** On other hosts, use `competitor-analysis`.
+
 ### 101 Python scripts (optional)
 Plugin works fully without Python — all marketing knowledge, frameworks, agent capabilities, and skills work out of the box via the 178 reference knowledge files.
 

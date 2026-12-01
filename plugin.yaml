@@ -6,7 +6,7 @@
 # "Supported surfaces" for per-platform install commands.
 #
 # Spec source: https://hermes-agent.nousresearch.com/docs/guides/build-a-hermes-plugin
-# Tested against: Hermes Desktop v0.15.2 (June 2026 public preview)
+# Written for: Hermes Desktop v0.15.2 (June 2026 public preview); not re-tested on later Hermes releases
 #
 # Install for Hermes users:
 #   hermes plugins install indranilbanerjee/digital-marketing-pro
