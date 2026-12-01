@@ -2,6 +2,7 @@
 name: memory-manager
 description: "Memory storage plumbing: dedup-and-store, index, look up and sync knowledge, report memory health; interpreting → intelligence-curator."
 maxTurns: 10
+effort: low
 tools: Read, Grep, Glob, Bash
 ---
 

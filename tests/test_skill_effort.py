@@ -57,6 +57,15 @@ class TestSkillEffort(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertEqual(self.efforts.get(name), "high")
 
+    def test_agents_follow_the_calling_skill(self):
+        """3.45.0: an agent with no `effort` runs at the calling skill's level for that turn; an agent's own
+        `effort` would override it, so a deep job's analyst would think less. Only storage plumbing is fixed low."""
+        agent_efforts = {p.stem: effort_of(p) for p in sorted((REPO / "agents").glob("*.md"))}
+        self.assertGreater(len(agent_efforts), 0)
+        fixed = {name: level for name, level in agent_efforts.items() if level is not None}
+        self.assertEqual(fixed, {"memory-manager": "low"},
+                         "only memory-manager sets effort; the others take the calling skill's depth")
+
     def test_reader_catches_a_missing_effort(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
