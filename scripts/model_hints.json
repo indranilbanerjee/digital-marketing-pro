@@ -1,5 +1,5 @@
 {
-  "$comment": "Hint book for scripts/model_router.py: each job names a provider and a model line (Anthropic) or a family pattern over ids (OpenAI, Google) plus the capabilities it needs (for Google, the generation methods it calls), never a model id. The router picks the newest active, generally available model in that line or family, at least 14 days old, from the provider's live list. default_alias names the scripts/model_registry.json alias used offline. 'deprecations' records what an agent read from a provider's deprecations page, for providers whose list reports no lifecycle; re-read it within 30 days. Every rule and record carries the page it was read from and the date.",
+  "$comment": "Hint book for scripts/model_router.py: each job names a provider and a model line (Anthropic) or a family pattern over ids (OpenAI, Google, OpenRouter) plus the capabilities it needs (for Google, the generation methods it calls), never a model id. The router picks the newest active, generally available model in that line or family, at least 14 days old, from the provider's live list. default_alias names the scripts/model_registry.json alias used offline (OpenRouter jobs have none: offline, that engine is skipped). 'deprecations' records what an agent read from a provider's deprecations page, for providers whose list reports no lifecycle; re-read it within 30 days. Every rule and record carries the page it was read from and the date.",
   "schema": 1,
   "jobs": {
     "ai-visibility.probe.anthropic": {
@@ -18,6 +18,74 @@
       "why": "Same probe on OpenAI. Sol is the family the models page features as the balanced default (GPT-6.1 Sol on 2026-10-27, GPT-6 Sol and GPT-5.6 Sol before it); the router takes the highest version this key can call.",
       "source": "https://developers.openai.com/api/docs/models",
       "read_on": "2026-10-27"
+    },
+    "ai-visibility.probe.openrouter.chatgpt": {
+      "provider": "openrouter",
+      "family": "^openai/gpt-(?P<version>\\d+(?:\\.\\d+)*)-sol$",
+      "why": "ChatGPT through one OpenRouter key: the same Sol family as the OpenAI job, under OpenRouter's openai/ namespace. No shipped default: offline, this engine is skipped with a note.",
+      "source": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+      "read_on": "2026-12-02"
+    },
+    "ai-visibility.probe.openrouter.claude": {
+      "provider": "openrouter",
+      "family": "^anthropic/claude-sonnet-(?P<version>\\d+(?:\\.\\d+)*)$",
+      "why": "Claude through OpenRouter: the Sonnet line, as in the Anthropic job. OpenRouter writes Anthropic versions with a dot (claude-sonnet-5.5).",
+      "source": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+      "read_on": "2026-12-02"
+    },
+    "ai-visibility.probe.openrouter.gemini": {
+      "provider": "openrouter",
+      "family": "^google/gemini-(?P<version>\\d+(?:\\.\\d+)*)-flash$",
+      "why": "Gemini through OpenRouter: the Flash family, the one the Gemini app gives most people.",
+      "source": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+      "read_on": "2026-12-02"
+    },
+    "ai-visibility.probe.openrouter.perplexity": {
+      "provider": "openrouter",
+      "family": "^perplexity/sonar(?:-(?P<version>\\d+(?:\\.\\d+)*))?$",
+      "why": "Perplexity through OpenRouter: the base Sonar model, not -pro, -reasoning or deep research. Sonar carries no version number today; a numbered successor would rank above it.",
+      "source": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+      "read_on": "2026-12-02"
+    },
+    "ai-visibility.probe.openrouter.grok": {
+      "provider": "openrouter",
+      "family": "^x-ai/grok-(?P<version>\\d+(?:\\.\\d)?)$",
+      "why": "Grok through OpenRouter. The minor version is one digit on purpose: the list on 2026-12-02 had grok-4.20 (March 2026) beside grok-4.7 (September 2026), and 4.20 would outrank 4.7 by number.",
+      "source": "https://openrouter.ai/docs/api/api-reference/models/list-all-models-and-their-properties",
+      "read_on": "2026-12-02"
+    }
+  },
+  "route_models": {
+    "$comment": "Model families for the AI-visibility routes whose model lists carry no release date (DataForSEO's per-engine models endpoint, Perplexity's GET /v1/models), read by scripts/ai-visibility-checker.py. The checker takes the highest version in the family that the list shows, skips preview, dated and 'latest' ids, and on DataForSEO prefers models whose web_search_supported is true. With no dates, the 14-day rule cannot apply: re-read the list page by read_on + 90 days.",
+    "dataforseo.chatgpt": {
+      "family": "^gpt-(?P<version>\\d+(?:\\.\\d+)*)(?:-sol)?$",
+      "why": "The flagship GPT line: the Sol family, or a plain gpt-N where DataForSEO lists no Sol model. mini, nano, luna and pro variants are left out.",
+      "source": "https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_responses/models/",
+      "read_on": "2026-12-02"
+    },
+    "dataforseo.claude": {
+      "family": "^claude-sonnet-(?P<version>\\d{1,2}(?:-\\d{1,2})*)$",
+      "why": "The Sonnet line. DataForSEO writes versions with hyphens (claude-sonnet-4-6); the one- or two-digit parts keep a dated snapshot such as -20250929 out.",
+      "source": "https://docs.dataforseo.com/v3/ai_optimization/claude/llm_responses/models/",
+      "read_on": "2026-12-02"
+    },
+    "dataforseo.gemini": {
+      "family": "^gemini-(?P<version>\\d+(?:\\.\\d+)*)-flash$",
+      "why": "The Flash family, as on OpenRouter.",
+      "source": "https://docs.dataforseo.com/v3/ai_optimization/gemini/llm_responses/models/",
+      "read_on": "2026-12-02"
+    },
+    "dataforseo.perplexity": {
+      "family": "^sonar(?:-(?P<version>\\d+(?:\\.\\d+)*))?$",
+      "why": "The base Sonar model. Perplexity models search the web by default on DataForSEO.",
+      "source": "https://docs.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/models/",
+      "read_on": "2026-12-02"
+    },
+    "perplexity.perplexity": {
+      "family": "^perplexity/sonar(?:-(?P<version>\\d+(?:\\.\\d+)*))?$",
+      "why": "Sonar on Perplexity's Agent API (POST /v1/agent). Sonar Chat Completions support ended on 2026-09-27, so the checker uses the Agent API, whose model list includes perplexity/sonar.",
+      "source": "https://docs.perplexity.ai/api-reference/models-get",
+      "read_on": "2026-12-02"
     }
   },
   "deprecations": {

@@ -54,7 +54,7 @@ Structure SEO recommendations as: Priority (Quick Win / Strategic / Fill-In), Op
 
 - **ai-visibility-checker.py** — Check brand visibility in AI responses
   `python "${CLAUDE_PLUGIN_ROOT}/scripts/ai-visibility-checker.py" --brand "Brand Name" --mode manual --industry "saas"`
-  When: GEO/AEO audits, generate query templates and AI mention scoring checklists. `--mode api` asks the models themselves (answers from memory); add `--web-search` to ask Claude with search on, and say which one the numbers come from.
+  When: GEO/AEO audits, generate query templates and AI mention scoring checklists. How the answers are gathered: (1) if an AI-visibility connector is connected (Profound, Peec AI, Otterly.AI, Scrunch AI, SearchApi, DataForSEO, cloro), use its tools, save the answers as a JSON list of `{engine, query, answer_text, citations, source}` with the Write tool, and run `--mode score --answers "{answers_file}"`; (2) otherwise `--mode api` uses whatever keys are set (DataForSEO, SearchApi, OpenRouter, Perplexity, or OpenAI/Anthropic for ChatGPT and Claude only); (3) with nothing set, offer to add a connector or a key, or use `--mode manual`. Add `--brand-domain` to count citations of the brand's site. Each row says which route and model answered and whether it came from a live search or model memory: say which in the report.
 
 - **content-scorer.py** — Score content for SEO signals
   `python "${CLAUDE_PLUGIN_ROOT}/scripts/content-scorer.py" --text "content" --type blog --keyword "target keyword"`

@@ -330,7 +330,7 @@ How competitors appear in AI-powered search and answer engines.
 - **Comparison positioning** --- how the competitor is characterized when AI models compare brands in the category
 - **Knowledge panel completeness** --- structured data presence in Google's Knowledge Graph
 
-AI visibility is an emerging dimension. The plugin uses the AEO/GEO module's frameworks to assess this. If you have AI visibility checking enabled (requires OpenAI or Anthropic API key in `.env` and Full Python mode), the plugin can run programmatic checks.
+AI visibility is an emerging dimension. The plugin uses the AEO/GEO module's frameworks to assess this. If you have AI visibility checking set up (an AI-visibility connector, or a DataForSEO, SearchApi, OpenRouter, Perplexity, OpenAI or Anthropic key as an environment variable), the plugin can run programmatic checks.
 
 ### Pricing and Positioning
 

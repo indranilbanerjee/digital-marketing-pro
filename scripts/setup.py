@@ -41,7 +41,7 @@ FULL_PACKAGES = LITE_PACKAGES + [
     # QR code generation (utm-generator.py)
     "qrcode",
     "pillow",
-    # AI visibility checking (ai-visibility-checker.py --mode api)
+    # AI visibility checking, vendor route only (ai-visibility-checker.py --mode api --route vendor)
     "openai",
     "anthropic",
 ]

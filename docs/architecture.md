@@ -54,7 +54,7 @@ digital-marketing-pro/
 │   ├── content-scorer.py              # Content quality scoring
 │   ├── social-post-formatter.py       # Platform validation (9 platforms)
 │   ├── competitor-scraper.py          # Public competitor data extraction
-│   ├── ai-visibility-checker.py       # AI answer engine visibility
+│   ├── ai-visibility-checker.py       # AI answer engine visibility (routes: DataForSEO, SearchApi, OpenRouter, Perplexity, vendor; score mode)
 │   ├── crawler-log-report.py          # What AI crawlers fetched, from access logs, checked against vendor IP lists (v3.41.0)
 │   ├── connector-status.py            # Connector discovery and status reporting
 │   ├── email-preview.py               # Email rendering preview
@@ -445,7 +445,7 @@ All 101 scripts in `scripts/` follow consistent conventions.
 | Zero deps (always work) | Python stdlib only | setup.py, campaign-tracker.py, utm-generator.py (basic mode), schema-generator.py, guidelines-manager.py, email-subject-tester.py, spam-score-checker.py, send-time-optimizer.py, sample-size-calculator.py, significance-tester.py, form-analyzer.py, hashtag-analyzer.py, posting-time-analyzer.py, calendar-validator.py, tech-seo-auditor.py, serp-snapshot.py, local-seo-checker.py, roi-calculator.py, budget-optimizer.py, clv-calculator.py, content-repurposer.py, review-response-drafter.py, ad-budget-pacer.py, link-profile-analyzer.py, revenue-forecaster.py, approval-manager.py, execution-tracker.py, performance-monitor.py, memory-manager.py, crm-sync.py, report-generator.py, credential-manager.py, team-manager.py, seo-executor.py, competitor-tracker.py, geo-tracker.py, pdf-generator.py, revenue-simulator.py, churn-predictor.py, macro-signal-tracker.py, creative-fatigue-predictor.py, intelligence-graph.py, journey-engine.py, growth-loop-modeler.py, campaign-health-monitor.py, narrative-mapper.py, audience-simulator.py, hallucination-detector.py, claim-verifier.py, output-validator.py, eval-runner.py, quality-tracker.py, eval-config-manager.py, prompt-ab-tester.py, language-router.py, connector-status.py |
 | Lite | nltk, textstat | brand-voice-scorer.py, content-scorer.py, readability-analyzer.py, headline-analyzer.py |
 | Full | + requests, beautifulsoup4, qrcode, Pillow | competitor-scraper.py, utm-generator.py (QR mode), email-preview.py |
-| Optional | + openai, anthropic | ai-visibility-checker.py (API mode) |
+| Optional | + openai, anthropic | ai-visibility-checker.py (API mode, vendor route only; its DataForSEO, SearchApi, OpenRouter and Perplexity routes and score mode need only the stdlib) |
 
 The zero-deps tier ensures that core brand management and campaign tracking always work, even on a fresh Python install with no pip packages. The lite tier covers the most commonly used scoring scripts. Full and optional tiers add capabilities that require external services or heavier libraries.
 

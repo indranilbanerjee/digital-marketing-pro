@@ -223,6 +223,89 @@ CONNECTOR_REGISTRY = {
                 "env_vars": [],
                 "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor"],
             },
+            # ── AI-visibility platforms and AI-answer data APIs (checked 2026-12-02) ──
+            # Each URL is the vendor's own, read on its docs page. Keys go in a header or
+            # through OAuth, never in the URL. Answers gathered through these are scored
+            # with ai-visibility-checker.py --mode score --answers FILE.
+            "profound": {
+                "transport": "http",
+                "url": "https://mcp.tryprofound.com/mcp",
+                "access": "read-write",
+                "status": "Enterprise plan only",
+                "setup_note": ("Sign in to your Profound account when the client first connects. Enterprise plan "
+                               "only. The server can also create, change and delete prompts and documents; DMP "
+                               "only reads visibility, citation and sentiment reports."),
+                "source": "https://docs.tryprofound.com/mcp/overview",
+                "description": "Profound: AI visibility, citations, sentiment and prompt volume across answer engines",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "share-of-voice"],
+            },
+            "peec-ai": {
+                "transport": "http",
+                "url": "https://api.peec.ai/mcp",
+                "setup_note": ("OAuth by default: sign in to Peec AI when the client first connects. For clients "
+                               "without OAuth, create a Personal Access Token under API Keys in app.peec.ai and "
+                               "send it as an 'Authorization: Bearer' header."),
+                "source": "https://docs.peec.ai/mcp/setup",
+                "description": "Peec AI: visibility, share of voice, position, citations and prompts across AI engines",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "share-of-voice"],
+            },
+            "otterly-ai": {
+                "transport": "http",
+                "url": "https://data.otterly.ai/mcp",
+                "setup_note": ("OAuth only: sign in to OtterlyAI when the client first connects. Its REST API "
+                               "keys (oai_live_...) do not work on the MCP server."),
+                "source": "https://docs.otterly.ai/mcp-server",
+                "description": "Otterly.AI: brand mentions and citations in AI answers, with GEO audits",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "share-of-voice"],
+            },
+            "scrunch-ai": {
+                "transport": "http",
+                "url": "https://app.scrunchai.com/api/mcp",
+                "setup_note": "OAuth: sign in to Scrunch when the client first connects. No API key is needed.",
+                "source": "https://developers.scrunch.com/mcp/setup",
+                "description": "Scrunch AI: AI visibility, citations, responses and agent traffic",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "share-of-voice"],
+            },
+            "searchapi": {
+                "transport": "http",
+                "url": "https://www.searchapi.io/mcp",
+                "setup_note": ("OAuth (sign in to SearchApi on first connect), or a token from your SearchApi "
+                               "integration page in the 'X-MCP-Token' header. Never put the token in the URL; "
+                               "SearchApi keeps the Authorization header for OAuth. Each search is billed by "
+                               "SearchApi. For scripts, ai-visibility-checker.py reads SEARCHAPI_API_KEY."),
+                "source": "https://www.searchapi.io/integrations/mcp",
+                "description": "SearchApi: Google AI Mode, Google AI Overviews, Bing Copilot and ChatGPT answers with sources",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor"],
+            },
+            "serpapi": {
+                "transport": "http",
+                "url": "https://mcp.serpapi.com/mcp",
+                "setup_note": ("API key as an 'Authorization: Bearer' header. SerpApi also documents a URL with the "
+                               "key in its path; do not use it, a URL lands in logs and screenshots. SerpApi's "
+                               "own API takes the key only in the URL, so DMP's scripts do not call it: use it "
+                               "through this server. Each search is billed by SerpApi."),
+                "source": "https://serpapi.com/integrations/mcp",
+                "description": "SerpApi: Google AI Mode, Google AI Overviews and Bing Copilot results through its MCP server",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor"],
+            },
+            "dataforseo": {
+                "transport": "http",
+                "url": "https://mcp.dataforseo.com/v3/mcp",
+                "setup_note": ("OAuth on first connect, or your API login and password as an 'Authorization: "
+                               "Basic' header (base64 of login:password). .mcp.json.example also has the "
+                               "vendor's npx server, pinned. Calls are billed by DataForSEO. For scripts, "
+                               "ai-visibility-checker.py reads DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD."),
+                "source": "https://dataforseo.com/model-context-protocol",
+                "description": "DataForSEO (hosted MCP): SERP, Google AI Mode and AI Overviews, LLM responses and mentions, keywords, backlinks",
+                "env_vars": [],
+                "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor", "keyword-research"],
+            },
             "semrush": {
                 "transport": "npx",
                 "package": None,

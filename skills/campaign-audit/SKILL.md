@@ -94,9 +94,9 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/seo-executor.py" --brand "{brand}" --actio
 python "${CLAUDE_PLUGIN_ROOT}/scripts/performance-monitor.py" --brand "{brand}" \
     --channel organic_social --action cadence
 
-# AEO / GEO (skip for a fast audit)
+# AEO / GEO (skip for a fast audit; see "How the AEO/GEO answers are gathered" below)
 python "${CLAUDE_PLUGIN_ROOT}/scripts/ai-visibility-checker.py" --brand "{brand}" \
-    --mode api --competitors "{auto-from-profile or --competitors arg}"
+    --mode api --competitors "{auto-from-profile or --competitors arg}" --brand-domain "{brand website}"
 
 # CRM + automation health
 python "${CLAUDE_PLUGIN_ROOT}/scripts/crm-sync.py" --brand "{brand}" --action audit-workflows
@@ -105,6 +105,11 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/crm-sync.py" --brand "{brand}" --action au
 python "${CLAUDE_PLUGIN_ROOT}/scripts/performance-monitor.py" --brand "{brand}" \
     --channel ga4_health --action diagnostic
 ```
+
+**How the AEO/GEO answers are gathered**, in this order:
+1. If an AI-visibility connector is connected (Profound, Peec AI, Otterly.AI, Scrunch AI, SearchApi, DataForSEO, cloro), use its tools. Save the answers with the Write tool as a JSON list of `{engine, query, answer_text, citations, source}` and run the checker with `--mode score --answers "{answers_file}"` instead of `--mode api`.
+2. Otherwise run the line above. `--mode api` uses whatever keys are set: DataForSEO, SearchApi, OpenRouter, Perplexity, or OpenAI/Anthropic for ChatGPT and Claude only. If it stops at `--max-calls`, report the planned calls and ask before raising the cap.
+3. If nothing is set, mark AEO/GEO `skipped: no AI-visibility route` and offer to add a connector (`/digital-marketing-pro:add-integration`) or a key, or to run `--mode manual`.
 
 If a script returns `{"error": "..."}` instead of inventory, mark that channel as `skipped: <reason>` and continue. **Never fail the whole audit because one channel is broken** — the broken channel IS a finding.
 

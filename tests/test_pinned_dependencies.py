@@ -191,7 +191,10 @@ class TestMessagesPrintThePinnedCommand(unittest.TestCase):
             cls.env[key] = str(root / "home")
         cls.env["CLAUDE_MARKETING_HOME"] = str(root / "cm")
         cls.env["NLTK_DATA"] = str(root / "nltk_data")
-        cls.env.pop("ANTHROPIC_API_KEY", None)
+        # No real key reaches a script here: the AI-visibility checker would spend on any route it finds.
+        for key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "PERPLEXITY_API_KEY",
+                    "SEARCHAPI_API_KEY", "DATAFORSEO_LOGIN", "DATAFORSEO_USERNAME", "DATAFORSEO_PASSWORD"):
+            cls.env.pop(key, None)
         cls.env["PYTHONIOENCODING"] = "utf-8"
         brand = root / "cm" / "brands" / "pin-test"
         brand.mkdir(parents=True)

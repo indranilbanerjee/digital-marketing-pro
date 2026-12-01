@@ -1242,5 +1242,107 @@ class TestNoKeyFollowsARedirect(unittest.TestCase):
                 self.assertNotIn(value, json.dumps(followed))
 
 
+OR_NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
+OR_KEY = "or-test-key-not-real-0042"
+OR_CRED = "OPENROUTER_API_KEY"
+OR_ENGINES = {"chatgpt": "openai/gpt-6.2-sol", "claude": "anthropic/claude-sonnet-5.5",
+              "gemini": "google/gemini-3.8-flash", "perplexity": "perplexity/sonar", "grok": "x-ai/grok-4.7"}
+
+
+def or_models() -> list:
+    return copy.deepcopy(fixture("openrouter_models.json")["data"])
+
+
+class TestOpenRouterAdapter(unittest.TestCase):
+    """OpenRouter's list gives created and expiration_date per "author/slug" id. The adapter applies the
+    same rules as the others: newest in the family, active, no preview or ':' variant, 14 days old.
+    The fixture is a slice of the live list read on 2026-12-02 plus four planted rows."""
+
+    def setUp(self):
+        self.hints = json.loads((SCRIPTS / "model_hints.json").read_text(encoding="utf-8-sig"))
+
+    def go(self, engine, requested=None, data=None, now=OR_NOW, env=None):
+        listed = or_models() if data is None else data
+        with redirect_stderr(io.StringIO()):
+            return mr.route(f"ai-visibility.probe.openrouter.{engine}", self.hints, provider="openrouter",
+                            credential_name=OR_CRED, api_key=OR_KEY, default_model=None, requested=requested,
+                            fetch=lambda key, version: copy.deepcopy(listed), cache_path=None, now=now,
+                            env=env if env is not None else {})
+
+    def test_each_engine_gets_the_newest_eligible_model(self):
+        for engine, expected in OR_ENGINES.items():
+            with self.subTest(engine=engine):
+                r = self.go(engine)
+                self.assertEqual((r["model"], r["basis"], r["provider"]), (expected, "live", "openrouter"))
+
+    def test_too_new_expired_and_variant_rows_are_never_picked(self):
+        r = self.go("chatgpt")
+        self.assertEqual(r["model"], "openai/gpt-6.2-sol")  # 6.3 is 7 days old, 6.5 expired, 6.4 is ':free'
+        # In the family: 6.1, 6.2, 6.3 and 6.5. The ':free' and ':batch' ids never match it.
+        self.assertEqual(r["counts"], {"listed": 21, "in_line": 4, "eligible": 2})
+        self.assertFalse(mr.choose([{"id": "openai/gpt-6.4-sol:free", "lifecycle": "active",
+                                     "created_at": "2026-10-01T00:00:00Z"}],
+                                   {"family": r"^openai/gpt-(?P<version>[\d.]+)-sol(?::free)?$"}, OR_NOW)[0])
+        later = self.go("chatgpt", now=OR_NOW + timedelta(days=8))
+        self.assertEqual(later["model"], "openai/gpt-6.3-sol")  # 15 days old now
+
+    def test_a_future_expiry_is_deprecated_and_never_chosen(self):
+        self.assertEqual(self.go("claude")["model"], "anthropic/claude-sonnet-5.5")
+        r = self.go("claude", requested="anthropic/claude-sonnet-5.6")
+        self.assertEqual(r["model"], "anthropic/claude-sonnet-5.6")
+        self.assertIn("2027-01-31", " ".join(r["warnings"]))
+        self.assertIn("anthropic/claude-sonnet-5.5", " ".join(r["warnings"]))
+
+    def test_a_past_expiry_is_refused_by_name(self):
+        with self.assertRaises(mr.RouterError) as ctx:
+            self.go("chatgpt", requested="openai/gpt-6.5-sol")
+        self.assertIn("retired", str(ctx.exception))
+        self.assertIn("openai/gpt-6.2-sol", str(ctx.exception))
+
+    def test_grok_4_20_does_not_outrank_4_7(self):
+        """xAI's 4.20 (March 2026) is older than 4.7 (September 2026); the family's one-digit minor
+        version keeps it out, where a version sort would have put it first."""
+        self.assertEqual(self.go("grok")["model"], "x-ai/grok-4.7")
+
+    def test_offline_there_is_no_shipped_default(self):
+        with self.assertRaises(mr.RouterError) as ctx:
+            self.go("chatgpt", env={"MODEL_ROUTER_OFFLINE": "1"})
+        self.assertIn("no shipped default", str(ctx.exception))
+
+    def test_hint_books_with_and_without_openrouter_jobs_are_valid(self):
+        self.assertEqual(mr.validate_hints(self.hints), [])
+        self.assertEqual(mr.validate_hints(HINTS), [])  # no openrouter job: unchanged
+        bad = copy.deepcopy(self.hints)
+        bad["jobs"]["ai-visibility.probe.openrouter.claude"]["line"] = "sonnet"
+        del bad["jobs"]["ai-visibility.probe.openrouter.claude"]["family"]
+        self.assertIn("openrouter lists no model lines", "\n".join(mr.validate_hints(bad)))
+
+    def test_the_key_goes_in_the_header_only_and_never_follows_a_redirect(self):
+        sent, follows = [], []
+
+        def opener(req, timeout=None):
+            sent.append(req)
+            follows.append(urllib.request.HTTPRedirectHandler().redirect_request(
+                req, None, 302, "Found", {}, "https://evil.example/api/v1/models"))
+            return Resp(json.dumps({"data": or_models()}).encode())
+        listed = mr.fetch_openrouter(OR_KEY, urlopen=opener)
+        self.assertEqual(len(listed), 21)
+        self.assertEqual(sent[0].full_url, mr.OPENROUTER_MODELS_URL)
+        self.assertEqual(sent[0].get_header("Authorization"), f"Bearer {OR_KEY}")
+        self.assertNotIn(OR_KEY, json.dumps({k: v for k, v in follows[0].header_items()}))
+
+    def test_a_rejected_key_is_scrubbed_from_the_refusal(self):
+        def opener(req, timeout=None):
+            raise urllib.error.HTTPError(mr.OPENROUTER_MODELS_URL, 401, "Unauthorized", {},
+                                         io.BytesIO(json.dumps({"error": {"message": f"bad key {OR_KEY}",
+                                                                          "code": 401}}).encode()))
+        with redirect_stderr(io.StringIO()), self.assertRaises(mr.RouterError) as ctx:
+            mr.route("ai-visibility.probe.openrouter.grok", self.hints, provider="openrouter",
+                     credential_name=OR_CRED, api_key=OR_KEY, default_model=None,
+                     fetch=lambda k, v: mr.fetch_openrouter(k, urlopen=opener), cache_path=None, now=OR_NOW, env={})
+        self.assertNotIn(OR_KEY, str(ctx.exception))
+        self.assertIn(OR_CRED, str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

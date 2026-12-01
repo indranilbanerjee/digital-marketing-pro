@@ -23,8 +23,9 @@ requests==2.34.2
 qrcode==8.2
 pillow==12.3.0
 
-# --- Full: AI visibility checking via APIs (ai-visibility-checker.py --mode api) ---
-# Needs OPENAI_API_KEY and/or ANTHROPIC_API_KEY in the environment.
+# --- Full: AI visibility checking via APIs (ai-visibility-checker.py --mode api --route vendor) ---
+# Only the vendor route uses these, with OPENAI_API_KEY and/or ANTHROPIC_API_KEY in the environment.
+# The DataForSEO, SearchApi, OpenRouter and Perplexity routes and --mode score need no package.
 openai==3.19.2
 anthropic==1.8.0
 

@@ -16,7 +16,8 @@ Plugins are **tool-agnostic** — they describe workflows in terms of categories
 | Advertising | `~~advertising` | Meta Ads AI Connectors (read/write), Google Ads MCP (read-only), Amazon Ads MCP (partners) | Unified ads MCPs (below) |
 | Product analytics | `~~product analytics` | Amplitude | Mixpanel, Google Analytics |
 | Knowledge base | `~~knowledge base` | Notion | Confluence, Guru |
-| SEO | `~~SEO` | Ahrefs, Similarweb, cloro (AI answers + AI Overview) | Semrush, Moz, DataForSEO, any SERP API (export file) |
+| SEO | `~~SEO` | Ahrefs, Similarweb, cloro (AI answers + AI Overview), DataForSEO, SearchApi, SerpApi | Semrush, Moz, any SERP API (export file) |
+| AI visibility | `~~SEO` | Profound, Peec AI, Otterly.AI, Scrunch AI (see "AI-visibility connectors" below) | An answers file scored with `ai-visibility-checker.py --mode score` |
 | Email marketing | `~~email marketing` | Klaviyo | Mailchimp, Brevo, Customer.io, SendGrid |
 | Calendar | `~~calendar` | Google Calendar | Outlook Calendar |
 | Email | `~~email` | Gmail | Outlook |
@@ -82,7 +83,23 @@ As of May 2026, three options exist for unifying multiple ad-platform connectors
 | **ryze-ai-google-ads** | Google Ads (primary); separate per-platform connectors for Meta + GA4 via app.get-ryze.ai/mcp-connector | OAuth on first connect (managed service) | [get-ryze.ai](https://www.get-ryze.ai) | Google-Ads-heavy teams that want a vendor-managed connector |
 | **northbeam-mcp-selfhosted** | Google + Meta + LinkedIn + TikTok | BYO per-platform OAuth or API keys (self-hosted) | [github.com/mattcoatsworth/Northbeam-MCP-Server](https://github.com/mattcoatsworth/Northbeam-MCP-Server) (community-maintained) | Org policy forbids sending OAuth tokens to a third-party SaaS |
 
-All three are HTTP — fully Cowork-compatible. They replace the per-platform stdio servers in `.mcp.json.example` for teams who want one ads tool surface instead of one per platform.
+All three are HTTP, fully Cowork-compatible. They replace the per-platform stdio servers in `.mcp.json.example` for teams who want one ads tool surface instead of one per platform.
+
+## AI-visibility connectors (checked 2026-12-02)
+
+These hosted servers let the AEO/GEO skills read AI answers without any model key. Each is run by the vendor itself, is opt-in, and lives under `_section_ai_visibility` in `.mcp.json.connectors-reference`. The skills call their tools, save the answers as a JSON list of `{engine, query, answer_text, citations, source}`, and score them with `ai-visibility-checker.py --mode score`, so every source is counted the same way.
+
+| Entry | Endpoint | Sign-in | What it gives | Source |
+|---|---|---|---|---|
+| `profound` | `https://mcp.tryprofound.com/mcp` | Profound account, Enterprise plan | Visibility, citations, sentiment and raw answers. The server can also write (prompts, workflows, documents); DMP only reads | [docs](https://docs.tryprofound.com/mcp/overview) |
+| `peec-ai` | `https://api.peec.ai/mcp` | OAuth, or a Personal Access Token as `Authorization: Bearer` | Visibility, share of voice, position, citations | [docs](https://docs.peec.ai/mcp/setup) |
+| `otterly-ai` | `https://data.otterly.ai/mcp` | OAuth only | Brand and citation reports from Otterly.AI | [docs](https://docs.otterly.ai/mcp-server) |
+| `scrunch-ai` | `https://app.scrunchai.com/api/mcp` | OAuth only | Prompts, answers and citations from Scrunch | [docs](https://developers.scrunch.com/mcp/setup) |
+| `searchapi` | `https://www.searchapi.io/mcp` | OAuth, or the token in an `X-MCP-Token` header (never in the URL) | Google AI Mode, AI Overviews, Bing Copilot and ChatGPT answers with links; billed per search | [docs](https://www.searchapi.io/integrations/mcp) |
+| `serpapi` | `https://mcp.serpapi.com/mcp` | API key as `Authorization: Bearer` | Google AI Mode, AI Overviews and Bing Copilot results; billed per search. SerpApi's REST API takes the key only in the URL, so DMP's scripts never call it: use SerpApi through this connector only | [docs](https://serpapi.com/integrations/mcp) |
+| `dataforseo` | `https://mcp.dataforseo.com/v3/mcp` | OAuth, or login and password as `Authorization: Basic` | LLM responses, LLM mentions, Google AI Mode and AI Overviews; billed per call | [docs](https://dataforseo.com/model-context-protocol) |
+
+With no connector, `ai-visibility-checker.py --mode api` can ask the engines itself using keys from environment variables, tried in this order: DataForSEO (`DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD`), SearchApi (`SEARCHAPI_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`), Perplexity (`PERPLEXITY_API_KEY`), then OpenAI and Anthropic for ChatGPT and Claude only. An Anthropic or OpenAI key is needed only for that last route.
 
 ## Managing connectors
 
@@ -98,3 +115,5 @@ Use these skills to discover and manage your integrations:
 ## Advanced configuration (Claude Code)
 
 Connector setup offers only vendor-verified, version-pinned packages. `.mcp.json.example` has runnable `npx` entries only for packages the vendor itself publishes on npm (Pinecone, DataForSEO, DeepL), each pinned to an exact version; copy the ones you want into your own `.mcp.json` and set their environment variables (Claude Code only; requires Node.js). The list lives in `scripts/_connector_registry.py` (`VERIFIED_NPX_PACKAGES`), a test keeps the example in step with it, and a weekly job checks every entry against the npm registry. Services with no vendor-hosted HTTP server and no vendor-published package are listed in the example's `_no_verified_connector`: set them up from the vendor's own docs. DMP prints no `npx` command for them, because a package name the vendor does not publish could be registered by anyone, who would then receive the API keys.
+
+DataForSEO's npx entry stays pinned at `dataforseo-mcp-server@3.1.3`. Version 3.1.4 was on npm when this was checked (2026-12-02); move the pin only after reading its changes, and update `VERIFIED_NPX_PACKAGES` and `.mcp.json.example` together. The hosted `dataforseo` HTTP entry above needs no npx at all.

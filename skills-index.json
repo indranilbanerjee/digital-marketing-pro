@@ -85,18 +85,20 @@
       "tier": "E",
       "description": "Plan AEO/GEO strategy to get cited by AI: content, entities, schema, 90-day plan. \\\"how do we get cited by AI\\\"",
       "scripts": [
+        "ai-visibility-checker.py",
         "campaign-tracker.py"
       ],
       "missing_scripts": [],
       "gates": [],
       "cross_refs": [
+        "add-integration",
         "aeo-audit",
         "agent-readiness-audit",
         "brand-setup",
         "gsc-ai-performance"
       ],
       "doc_files": 5,
-      "bytes": 48032
+      "bytes": 49115
     },
     {
       "name": "agency-dashboard",
@@ -351,6 +353,7 @@
       "missing_scripts": [],
       "gates": [],
       "cross_refs": [
+        "add-integration",
         "campaign-plan",
         "competitor-analysis",
         "performance-check",
@@ -359,7 +362,7 @@
         "validate-profile"
       ],
       "doc_files": 1,
-      "bytes": 18130
+      "bytes": 19039
     },
     {
       "name": "campaign-orchestrator",
@@ -630,7 +633,7 @@
         "send-notification"
       ],
       "doc_files": 1,
-      "bytes": 9868
+      "bytes": 9983
     },
     {
       "name": "content-brief",
@@ -1246,18 +1249,20 @@
       "tier": "E",
       "description": "Monitor GEO visibility over time across six AI answer engines, with a 0-100 trend. \\\"is ChatGPT mentioning us\\\"",
       "scripts": [
+        "ai-visibility-checker.py",
         "geo-tracker.py"
       ],
       "missing_scripts": [],
       "gates": [],
       "cross_refs": [
+        "add-integration",
         "aeo-audit",
         "brand-setup",
         "entity-audit",
         "gsc-ai-performance"
       ],
       "doc_files": 1,
-      "bytes": 13704
+      "bytes": 14853
     },
     {
       "name": "goal-filter",

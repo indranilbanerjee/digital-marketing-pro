@@ -24,6 +24,11 @@ or a model FAMILY, never an id:
     endpoint the page says now routes to another is never picked. A listed model missing
     from the record has no known release date, so it waits (with a warning) until the record
     is re-read.
+  * OpenRouter: GET /api/v1/models gives every model as "author/slug" with its created time,
+    an expiration_date when one is announced, and the parameters it supports. A job names a
+    FAMILY pattern that includes the author namespace (openai/, anthropic/, google/,
+    perplexity/, x-ai/). An expiration_date in the past means retired, one in the future
+    deprecated; ":free", ":batch" and other variants carry a ":" and are never picked.
 At run time the router lists the models this key can use and picks, in the job's line or
 family, the newest (highest version, then newest) model that is:
   * `active` (no shutdown announced, not retired, not routed to another model);
@@ -61,7 +66,7 @@ This file is copied byte for byte into each plugin that uses it; a parity test i
 keeps the copies identical. Stdlib only, Python 3.10+.
 
 CLI (prints one JSON object; exit 0 chosen, 2 refused or bad input):
-    python model_router.py --hints FILE --job JOB --provider anthropic|google|openai \\
+    python model_router.py --hints FILE --job JOB --provider anthropic|google|openai|openrouter \\
         --credential-name NAME [--requested ID] [--default-model ID] \\
         [--cache FILE] [--anthropic-version VERSION] [--ignore-deprecations-record] [--backend NAME]
 """
@@ -88,6 +93,7 @@ OFFLINE_ENV = "MODEL_ROUTER_OFFLINE"
 ANTHROPIC_MODELS_URL = "https://api.anthropic.com/v1/models"
 OPENAI_MODELS_URL = "https://api.openai.com/v1/models"
 GOOGLE_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 LIFECYCLES = ("active", "deprecated", "retired")
 NON_GA = re.compile(r"(?:^|[-_.])(?:preview|exp|experimental|beta|alpha|rc\d*)(?:$|[-_.])", re.I)
 MOVING_ALIAS = re.compile(r"(?:^|[-_.])latest$", re.I)  # hot-swapped with each release
@@ -355,6 +361,35 @@ def _requested_google(requested: str, models: list, rule: dict, hints: dict, now
             **_replacement(noted.get("redirects_to") or noted.get("replacement"), models, rule, now)}
 
 
+# --- OpenRouter adapter (one key, many authors' models) ----------------------------------------
+
+def fetch_openrouter(api_key: str, _api_version: str | None = None, *, timeout: float = TIMEOUT_S,
+                     urlopen=None) -> list:
+    """Every model OpenRouter lists, in one page: id ("author/slug"), created, expiration_date and
+    supported_parameters. The key travels in the Authorization header only."""
+    return _pages(OPENROUTER_MODELS_URL, {"Authorization": f"Bearer {api_key}"}, api_key, "after", timeout,
+                  urlopen)
+
+
+def _norm_openrouter(raw: list, hints: dict, now: datetime) -> tuple:
+    out = []
+    for m in raw:
+        expires, created = m.get("expiration_date"), m.get("created")
+        params = m.get("supported_parameters") or []
+        out.append({"id": m["id"], "line": None, "retires_at": expires or None,
+                    "lifecycle": _shutdown_lifecycle(expires, now),
+                    "created_at": (_iso(datetime.fromtimestamp(created, timezone.utc))
+                                   if isinstance(created, (int, float)) and created > 0 else NEVER),
+                    "capabilities": {p: {"supported": True} for p in params if isinstance(p, str)}})
+    return out, None
+
+
+def _requested_openrouter(requested: str, models: list, rule: dict, hints: dict, now: datetime) -> dict:
+    found = next((m for m in models if m["id"] == requested), None)
+    lifecycle, retires = (found["lifecycle"], found["retires_at"]) if found else ("unlisted", None)
+    return {"lifecycle": lifecycle, "retires_at": retires, "line": None, **_replacement(None, models, rule, now)}
+
+
 ADAPTERS = {
     "anthropic": {"fetch": fetch_anthropic, "source": ANTHROPIC_MODELS_URL,
                   "normalize": _norm_anthropic, "requested": _requested_anthropic},
@@ -362,6 +397,8 @@ ADAPTERS = {
                "normalize": _norm_google, "requested": _requested_google},
     "openai": {"fetch": fetch_openai, "source": OPENAI_MODELS_URL,
                "normalize": _norm_openai, "requested": _requested_openai},
+    "openrouter": {"fetch": fetch_openrouter, "source": OPENROUTER_MODELS_URL,
+                   "normalize": _norm_openrouter, "requested": _requested_openrouter},
 }
 # The service each adapter's list call reaches, which is also the service its deprecations record
 # describes. A registry entry's replacement_by_backend is keyed by these names.
@@ -444,7 +481,7 @@ def validate_hints(hints) -> list:
         has_line, has_family = bool(rule.get("line")), bool(rule.get("family"))
         if has_line == has_family:
             out.append(f"{job}: give line or family, not both" if has_line else f"{job}: give line or family")
-        elif has_line and rule.get("provider") in ("openai", "google"):
+        elif has_line and rule.get("provider") in ("openai", "google", "openrouter"):
             out.append(f"{job}: {rule['provider']} lists no model lines, so give a family")
         if has_family:
             try:

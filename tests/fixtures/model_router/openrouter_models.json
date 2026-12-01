@@ -1,0 +1,378 @@
+{
+  "$comment": "OpenRouter GET /api/v1/models, trimmed from the live list read on 2026-12-02 (fields cut to what the router reads), plus four planted rows named 'Planted: ...'. Test data.",
+  "data": [
+    {
+      "id": "openai/gpt-6.2-sol-pro",
+      "canonical_slug": "openai/gpt-6.2-sol-pro-20261117",
+      "name": "OpenAI: GPT-6.2 Sol Pro",
+      "created": 1794938409,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.2-sol",
+      "canonical_slug": "openai/gpt-6.2-sol-20261117",
+      "name": "OpenAI: GPT-6.2 Sol",
+      "created": 1794938371,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.2-sol:batch",
+      "canonical_slug": "openai/gpt-6.2-sol-20261117",
+      "name": "OpenAI: GPT-6.2 Sol (batch)",
+      "created": 1794938371,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000001",
+        "completion": "0.000005",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.1-terra",
+      "canonical_slug": "openai/gpt-6.1-terra-20261026",
+      "name": "OpenAI: GPT-6.1 Terra",
+      "created": 1793038409,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000001",
+        "completion": "0.000005",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "google/gemini-4-argon",
+      "canonical_slug": "google/gemini-4-argon-20261013",
+      "name": "Google: Gemini 4 Argon",
+      "created": 1791907477,
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.000004",
+        "completion": "0.00002",
+        "web_search": "0.014"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.1-sol",
+      "canonical_slug": "openai/gpt-6.1-sol-20260929",
+      "name": "OpenAI: GPT-6.1 Sol",
+      "created": 1790702882,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.5",
+      "canonical_slug": "anthropic/claude-sonnet-5.5-20260928",
+      "name": "Anthropic: Claude Sonnet 5.5",
+      "created": 1790618686,
+      "context_length": 1000000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "anthropic/claude-opus-5.5",
+      "canonical_slug": "anthropic/claude-opus-5.5-20260921",
+      "name": "Anthropic: Claude Opus 5.5",
+      "created": 1790094732,
+      "context_length": 1000000,
+      "pricing": {
+        "prompt": "0.000004",
+        "completion": "0.00002",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "x-ai/grok-4.7",
+      "canonical_slug": "x-ai/grok-4.7-20260916",
+      "name": "SpaceXSI: Grok 4.7",
+      "created": 1790007541,
+      "context_length": 500000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.000006",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "google/gemini-3.8-flash",
+      "canonical_slug": "google/gemini-3.8-flash-20260902",
+      "name": "Google: Gemini 3.8 Flash",
+      "created": 1788362056,
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.000000825",
+        "completion": "0.000004125",
+        "web_search": "0.014"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "google/gemini-3.7-flash",
+      "canonical_slug": "google/gemini-3.7-flash-20260813",
+      "name": "Google: Gemini 3.7 Flash",
+      "created": 1786640581,
+      "context_length": 1048576,
+      "pricing": {
+        "prompt": "0.00000075",
+        "completion": "0.00000375",
+        "web_search": "0.014"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "x-ai/grok-4.6",
+      "canonical_slug": "x-ai/grok-4.6-20260810",
+      "name": "SpaceXSI: Grok 4.6",
+      "created": 1786548957,
+      "context_length": 500000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.000006",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "anthropic/claude-sonnet-5",
+      "canonical_slug": "anthropic/claude-sonnet-5-20260630",
+      "name": "Anthropic: Claude Sonnet 5",
+      "created": 1782843083,
+      "context_length": 1000000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "x-ai/grok-4.20",
+      "canonical_slug": "x-ai/grok-4.20-20260309",
+      "name": "SpaceXSI: Grok 4.20",
+      "created": 1774979019,
+      "context_length": 2000000,
+      "pricing": {
+        "prompt": "0.00000125",
+        "completion": "0.0000025",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "perplexity/sonar-reasoning-pro",
+      "canonical_slug": "perplexity/sonar-reasoning-pro",
+      "name": "Perplexity: Sonar Reasoning Pro",
+      "created": 1741313308,
+      "context_length": 128000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.000008",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "perplexity/sonar-pro",
+      "canonical_slug": "perplexity/sonar-pro",
+      "name": "Perplexity: Sonar Pro",
+      "created": 1741312423,
+      "context_length": 200000,
+      "pricing": {
+        "prompt": "0.000003",
+        "completion": "0.000015",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "perplexity/sonar",
+      "canonical_slug": "perplexity/sonar",
+      "name": "Perplexity: Sonar",
+      "created": 1738013808,
+      "context_length": 127072,
+      "pricing": {
+        "prompt": "0.000001",
+        "completion": "0.000001",
+        "web_search": "0.005"
+      },
+      "supported_parameters": [
+        "max_tokens"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.3-sol",
+      "canonical_slug": "openai/gpt-6.3-sol-20261125",
+      "name": "Planted: too new",
+      "created": 1795564800,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "openai/gpt-6.5-sol",
+      "canonical_slug": "openai/gpt-6.5-sol-20261001",
+      "name": "Planted: expired",
+      "created": 1790812800,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": "2026-12-01"
+    },
+    {
+      "id": "openai/gpt-6.4-sol:free",
+      "canonical_slug": "openai/gpt-6.4-sol-20261001",
+      "name": "Planted: free",
+      "created": 1790812800,
+      "context_length": 1050000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.6",
+      "canonical_slug": "anthropic/claude-sonnet-5.6-20261001",
+      "name": "Planted: retiring",
+      "created": 1790812800,
+      "context_length": 1000000,
+      "pricing": {
+        "prompt": "0.000002",
+        "completion": "0.00001",
+        "web_search": "0.01"
+      },
+      "supported_parameters": [
+        "max_tokens",
+        "reasoning",
+        "tools"
+      ],
+      "expiration_date": "2027-01-31"
+    }
+  ]
+}

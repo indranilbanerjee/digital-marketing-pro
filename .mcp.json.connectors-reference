@@ -60,6 +60,79 @@
       "_source": "https://cloro.dev/docs/integrations/mcp",
       "_checked": "2026-11-05"
     },
+    "_section_ai_visibility": "AI-visibility platforms and AI-answer data APIs (checked 2026-12-02). Answers gathered through any of these are scored by scripts/ai-visibility-checker.py --mode score --answers FILE, with the same code as live runs. Keys go in a header or through OAuth, never in the URL.",
+    "profound": {
+      "type": "http",
+      "url": "https://mcp.tryprofound.com/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "Sign in to your Profound account on first connect. Enterprise plan only",
+      "_access": "read-write",
+      "_purpose": "Visibility, citation, sentiment and shopping reports, prompt volume and raw answer data across AI engines. The server can also create, change and delete prompts, workflows and documents; DMP only reads",
+      "_transport": "Streamable HTTP",
+      "_source": "https://docs.tryprofound.com/mcp/overview",
+      "_checked": "2026-12-02"
+    },
+    "peec-ai": {
+      "type": "http",
+      "url": "https://api.peec.ai/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth on first connect (default), or a Personal Access Token from API Keys in app.peec.ai, sent as Authorization: Bearer",
+      "_purpose": "Visibility, share of voice, position, citations and prompts across AI engines, the same data as the Peec AI dashboard",
+      "_transport": "Streamable HTTP",
+      "_source": "https://docs.peec.ai/mcp/setup",
+      "_checked": "2026-12-02"
+    },
+    "otterly-ai": {
+      "type": "http",
+      "url": "https://data.otterly.ai/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth only, on first connect. The REST API's oai_live_ keys are not accepted here",
+      "_purpose": "Brand mentions and citations in AI answers, tracked prompts and GEO audits",
+      "_transport": "Streamable HTTP",
+      "_source": "https://docs.otterly.ai/mcp-server",
+      "_checked": "2026-12-02"
+    },
+    "scrunch-ai": {
+      "type": "http",
+      "url": "https://app.scrunchai.com/api/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth on first connect; no API key",
+      "_purpose": "AI visibility reporting, citations, stored AI responses, prompts and agent traffic",
+      "_transport": "Streamable HTTP",
+      "_source": "https://developers.scrunch.com/mcp/setup",
+      "_checked": "2026-12-02"
+    },
+    "searchapi": {
+      "type": "http",
+      "url": "https://www.searchapi.io/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth on first connect (recommended), or the token from your SearchApi integration page in an X-MCP-Token header. Never put the token in the URL; the Authorization header is for OAuth only",
+      "_purpose": "Google AI Mode, Google AI Overviews, Bing Copilot and ChatGPT answers with their reference links, plus Google and Bing results. Each search is billed by SearchApi",
+      "_transport": "Streamable HTTP",
+      "_source": "https://www.searchapi.io/integrations/mcp",
+      "_checked": "2026-12-02"
+    },
+    "serpapi": {
+      "type": "http",
+      "url": "https://mcp.serpapi.com/mcp",
+      "headers": {"Authorization": "Bearer ${SERPAPI_API_KEY}"},
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "API key as Authorization: Bearer (set SERPAPI_API_KEY). SerpApi also documents a URL with the key in its path; avoid it: a URL lands in logs, shell history and screenshots. SerpApi's REST API takes the key only in the URL, so DMP's scripts never call it directly",
+      "_purpose": "Google AI Mode, Google AI Overviews and Bing Copilot results with their references, through SerpApi's multi-engine search. Each search is billed by SerpApi",
+      "_transport": "Streamable HTTP",
+      "_source": "https://serpapi.com/integrations/mcp",
+      "_checked": "2026-12-02"
+    },
+    "dataforseo": {
+      "type": "http",
+      "url": "https://mcp.dataforseo.com/v3/mcp",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth on first connect, or your API login and password as Authorization: Basic (base64 of login:password). .mcp.json.example has the vendor's pinned npx server as well",
+      "_purpose": "SERP results with Google AI Mode and AI Overviews, LLM responses and LLM mentions, keywords, backlinks and on-page data. Each call is billed by DataForSEO",
+      "_transport": "Streamable HTTP",
+      "_source": "https://dataforseo.com/model-context-protocol",
+      "_checked": "2026-12-02"
+    },
     "_section_collab_and_publishing": "Productivity, communication, and content publishing platforms (HTTP first-party)",
     "notion": {
       "type": "http",
