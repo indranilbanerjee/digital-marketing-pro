@@ -958,10 +958,10 @@ Guidelines for new skills:
 How hard Claude thinks while the skill runs (3.44.0; every skill sets it, `tests/test_skill_effort.py` checks). On the Claude 5 models the default differs by model, so each skill names its own depth instead of taking the session's:
 
 ```yaml
-effort: low      # 24 skills: lookups, status, settings, saving and recalling (status, help, switch-brand)
-effort: medium   # 91 skills: drafting, planning and the approval-gated live writes
-effort: high     # 46 skills: audits, analyses and strategy plans (seo-audit, attribution-report, media-plan)
-effort: max      # 3 skills: engagement-workflow, four-core-documents, growth-plan
+effort: low      # 24 of the 164: lookups, status, settings, saving and recalling (status, help, switch-brand)
+effort: medium   # 91 of the 164: drafting, planning and the approval-gated live writes
+effort: high     # 46 of the 164: audits, analyses and strategy plans (seo-audit, attribution-report, media-plan)
+effort: max      # 3 of the 164: engagement-workflow, four-core-documents, growth-plan
 ```
 
 It names the job's depth, not a model, so the rule against hardcoding model ids still holds.

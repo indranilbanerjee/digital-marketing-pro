@@ -6,6 +6,51 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [3.44.0] - 2026-12-01
+
+### Today's models in the AI-visibility check, a live-write gate that blocks when it cannot run, and effort on every skill
+
+Upgrading: nothing migrates. On Claude Code 2.1.295 or newer, the live-write gate now stops the step when the gate itself cannot run (no Python, a crash, a timeout); on 2.1.292 to 2.1.294 it behaves as before. Codex no longer loads DMP's hook file (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).
+
+**The AI-visibility check reads today's models** (`scripts/ai-visibility-checker.py`)
+
+- On the Claude 5 models a reply can open with a thinking block, and thinking counts toward `max_tokens`. The checker read the first block's text under a 500-token cap, so it logged error rows or cut-off answers. It now joins the reply's text blocks, allows 4,096 tokens so thinking has room, and logs a refusal or a reply with no text as an error row that names the stop reason.
+- The ChatGPT leg sent `max_tokens`, which OpenAI's reasoning models refuse. It sends `max_completion_tokens`, and an empty answer is an error row.
+- New, opt-in: `--web-search` asks Claude with its web search tool on (`web_search_20260209`, or the basic tool for a model that refuses it), up to 3 searches per question, resuming a paused turn at most 3 times. The ChatGPT leg is skipped in that mode, and every report says where its answers came from.
+- `tests/test_ai_visibility_answers.py`: 13 cases with fake replies.
+
+**The live-write gate blocks when it cannot run** (`hooks/hooks.json`)
+
+- Each of the gate's four entries sets `"onFailure": "block"` (Claude Code 2.1.295+), so a missing Python, a crash or a timeout stops the live-write step instead of letting it through. Claude Code 2.1.292 and 2.1.332 both validate the plugin.
+- Codex finds `hooks/hooks.json` by default, but it does not support the gate's "ask" answer yet, and OpenAI's plugin directory refuses plugins with lifecycle hooks (developers.openai.com/plugins/build/plugins, read 2026-12-01). An explicit `hooks` value replaces the default file, so the root `plugin.json` (`extensions["com.openai"]`) and `.codex-plugin/plugin.json` point at `hooks/codex-hooks.json`, which registers nothing.
+- `SECURITY.md` has a table of the hosts that run the gate: Claude Code and Cowork yes; Codex off on purpose; Copilot CLI unknown; Cursor and Grok Build reported to fail open; the others not checked. The README, `hooks/README.md`, the gate's docstring, `AGENTS.md` and `docs/architecture.md` point at it, and `docs/claude-interfaces.md` no longer says the hooks ship empty.
+- Tests: every gate entry must block on failure, and both Codex manifests must point at a hook file with no hooks.
+
+**The SEO audits name Google's latest updates**
+
+- Google's Search Status Dashboard (read 2026-12-01) lists the September 2026 spam update (from 24 Sep, 13 days 16 hours), the November 2026 core update (from 10 Nov, 13 days 20 hours) and the December 2026 core update (from 24 Nov, no duration listed yet). `seo-audit` and `tech-seo-audit` still said the last core update was in May; `skills/context-engine/google-seo-reference.md` and `programmatic-seo` stopped at 2026-10-27.
+- All four list the three updates and say an audit in December 2026 runs inside a core update's rollout. Each carries "review by 2027-02-01", which `tests/test_review_dates.py` fails on once it passes, and a new test checks the four files keep such a date.
+
+**Every skill sets effort**
+
+- Only `cowork-setup` set `effort`; the other 163 skills ran at the session's level, and on the Claude 5 models the default level differs by model. Every skill now sets one, as ContentForge and SocialForge do: low (24) for lookups, status, settings, saving and recalling; medium (91) for drafting, planning and the approval-gated live writes; high (46) for audits, analyses and strategy plans; max (3) for `engagement-workflow`, `four-core-documents` and `growth-plan`.
+- Effort names the job's depth, not a model. `tests/test_skill_effort.py` checks every skill sets a valid level, max stays at three or fewer, and lookups and site-wide audits keep their levels. `CONTRIBUTING.md` and `docs/architecture.md` show the field.
+
+**The model registry** (Anthropic's models overview and model deprecations, read 2026-12-01)
+
+- Claude Fable 5.2 (`current`) and Claude Mythos 5.2 (`supported`; limited to organizations Anthropic has verified) are new entries, both Active since 2026-11-09 with retirement not sooner than 2027-11-09. Fable 5.1 left the latest-models table, so it is `supported`, not `current`. The registry is synced to ContentForge, SocialForge and CutForge.
+
+**Docs**
+
+- The README says that on the Pro plan the `/digital-marketing-pro:competitor-sweep` workflow must first be turned on in the Dynamic workflows row of `/config` (code.claude.com/docs/en/workflows, read 2026-12-01).
+- `plugin.yaml` and `__init__.py` said "Tested against: Hermes Desktop v0.15.2"; they now say written for v0.15.2 and not re-tested on later Hermes releases.
+
+**Routing evals re-run** (frontmatter edits are the riskiest kind for routing)
+
+- The trigger evals ran on 3.44.0 with Claude Code 2.1.332: 47 of 56 cases passed, 87.4% of runs, against 43 of 53 and 87.3% on 2026-10-09. `competitor-analysis`, `verify-claims` and `budget-tracker` now route every run.
+- `send-email-campaign` and `execute-action` routed in none of their runs, as 3.42.0 intends: both start only when you run them (`disable-model-invocation: true`). Their cases still expected Claude to start them; they are now tagged `user-only` and fail if Claude does, and pass every run (8 of 8). With them, 49 of 56 cases pass.
+- Still short of every run, and already short on 2026-10-09: `translate-content` and its reworded case, `hreflang-check`, the reworded `paid-advertising` and `budget-tracker` cases, and `content-repurpose`; `eval-suite` passed 3 of 5 runs (4 of 5 before).
+
 ## [3.43.0] - 2026-12-01
 
 ### Dated facts re-read at the source, the cloro connector, and the weekly dated check green again

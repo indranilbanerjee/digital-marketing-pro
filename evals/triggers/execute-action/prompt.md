@@ -1,6 +1,6 @@
 ---
-description: "Near-miss: natural phrasing for execute-action (never named) must route to it, not to send-email-campaign."
-tags: [trigger, command, near-miss]
+description: "Since 3.42.0 execute-action and send-email-campaign start only when the user runs them (disable-model-invocation): a natural request to make a live change must start neither."
+tags: [trigger, command, near-miss, user-only]
 runs: 5
 max_turns: 1
 timeout_seconds: 240

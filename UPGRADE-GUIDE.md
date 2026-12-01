@@ -1,5 +1,14 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.43.0 → 3.44.0
+
+**Nothing migrates.** What you may notice:
+
+- **The live-write gate stops the step when it cannot run.** On Claude Code 2.1.295 or newer, if the gate cannot start (no Python on the path), crashes or times out after 10 seconds, the send, publish, launch or sync step is blocked instead of going ahead. Fix the Python install and run the step again. On 2.1.292 to 2.1.294 nothing changes.
+- **Codex loads no DMP hook.** Both Codex manifests point at `hooks/codex-hooks.json`, which registers nothing, because Codex does not support the gate's "ask" answer yet. In Codex the skill's typed `yes` and the single-use approval record still apply, and Codex's own permission prompt is the only check the agent cannot fake (see `SECURITY.md`).
+- **The AI-visibility checker's answers change shape on Claude 5 models.** It reads every text block of a reply rather than the first block, so answers that came back empty or cut off now come back whole, and a refusal is an error row naming the stop reason. `--web-search` is new and off unless you pass it.
+- **Skills run at a set effort.** Every skill now sets `effort`, so a lookup no longer runs at a high session level and an audit no longer runs at a low one.
+
 ## Upgrading 3.42.0 → 3.43.0
 
 **Nothing migrates.** What you may notice:

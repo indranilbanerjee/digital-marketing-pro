@@ -6,16 +6,16 @@ Run `/digital-marketing-pro:engagement` against each brand. Same 12-Part Strateg
 
 Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Act Article 50 ready, Cowork team-persistent**. Built for marketing agencies, in-house teams running 50–200 brands, and consultancies. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-3.43.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.44.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/digital-marketing-pro?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/digital-marketing-pro/stargazers)
-[![Tests](https://img.shields.io/badge/tests-1099%2F1099%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1119%2F1119%20passing-brightgreen.svg)](tests/)
 [![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#works-on-40-agent-harnesses-via-the-agent-skills-open-standard)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](skills/context-engine/compliance-rules.md)
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v3.43.0 (December 1, 2026):** every dated fact re-read at its source (model retirements, India's DPDP and the US TCPA dates, Instagram and Facebook figures), and a new opt-in connector, cloro, for what ChatGPT, Google AI Mode, Gemini and others answer and cite. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v3.44.0 (December 1, 2026):** the AI-visibility check reads today's Claude models and can search the web, the live-write gate blocks a step when it cannot run, every skill sets its effort level, and the SEO audits name Google's November and December core updates. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install — one command (Claude Code 2.1.292 or newer)
@@ -206,7 +206,7 @@ Other marketing plugins exist, including Anthropic's own marketing plugin and co
 | AEO / GEO | **A 6-platform audit, including Google AI Mode** |
 | Where it runs | **9 native hosts**: Claude Code, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes, OpenClaw, Grok |
 | Live-write safety | **Single-use approval record for writes it sends itself; MCP writes: typed yes + host prompt** |
-| Tests | **1099 stdlib unittest** tests |
+| Tests | **1119 stdlib unittest** tests |
 | License | **MIT: no telemetry, no seats** |
 
 ---
@@ -303,7 +303,7 @@ Output: HTTP calls for the 8 executable connectors (Slack, HubSpot, Klaviyo, Sen
 
 ---
 
-## Supported surfaces (v3.43.0)
+## Supported surfaces (v3.44.0)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -415,6 +415,10 @@ If you run into a platform-specific install snag, file a [GitHub issue](https://
 
 ## What's new
 
+### v3.44.0: today's models in the AI-visibility check, a gate that blocks when it cannot run, effort on every skill (December 1, 2026)
+
+On the Claude 5 models a reply can open with a thinking block, so the AI-visibility check logged error rows or cut-off answers; it now reads every text block of a reply, and a new opt-in `--web-search` asks Claude with its web search on. On Claude Code 2.1.295 or newer the live-write gate blocks the step when the gate itself cannot run (no Python, a crash, a timeout) instead of letting it through; Codex, which does not support the gate's "ask" answer, loads no DMP hook, and `SECURITY.md` has a table of the hosts that run the gate. Every skill now sets `effort`: low for lookups, high for audits, max for the three deepest jobs. The SEO audits name Google's September spam update and the November and December 2026 core updates, with a review-by date a test enforces, and the model registry adds Claude Fable 5.2 and Mythos 5.2. [Changelog](CHANGELOG.md)
+
 ### v3.43.0 — dated facts re-read at the source, and the cloro connector (December 1, 2026)
 
 The weekly check that watches every dated fact had been red since 16 November, so this release re-reads each one at its source. Claude Sonnet 4.5 retired on 30 November and Opus 4.5 retires on 22 January 2027; two OpenAI image models shut down on 1 December and now point to the GPT Image 2.6 pair; Veo 3.1's retirement moved out to May 2027. India's Consent Manager registration is open since 13 November, and the FCC's TCPA revocation rule took effect on 25 November. Instagram's and Facebook's limits were re-checked and are unchanged. A new opt-in connector, cloro (contributed by its makers), collects the answers ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI give to a prompt, with the sources each one cites, for the AEO and rank skills. Nothing connects unless you add it.
@@ -426,10 +430,6 @@ A security review of the plugin found that a live write (a Slack post, an email 
 ### v3.41.0 — a zero-context review, what AI crawlers actually did, and a watch list for ad products (October 29, 2026)
 
 Whoever writes a plan reads past what it assumes; the client doesn't. `/digital-marketing-pro:check --goldfish` packs the deliverable, its brief and the brand profile into one file and nothing else, flags any money figure the brief never states and any benchmark rate with no source, and gives a reviewer a prompt that names only that file. Client proposals, reports, plans and summaries now end with that step. The agent-readiness audit can also read the site's own access logs: `crawler-log-report.py` counts what the OpenAI, Anthropic, Perplexity, Google, Microsoft and Apple crawlers fetched, and checks each request against the addresses the vendor publishes, so a fake GPTBot shows up as spoofed. The logs never leave your machine, and the report prints no full IP address. New ad products (Meta's Andromeda, Google's campaign total budgets and AI Brief, TikTok's October announcements, X's ad-text rules and more) sit on a dated watch list that says whether each was read at its source or only reported, so a plan doesn't budget for something that isn't live. TikTok's developer reference settles the caption: 2,200 characters for a video; the 4,000 quoted elsewhere is a photo post's description. 1063 tests.
-
-### v3.40.0 — an audit release: safer keys and brands, a gate that blocks, facts re-read at source (October 28, 2026)
-
-Outside audits and customer-journey tests on an installed copy of 3.39.1 found real problems, and this release fixes them. A Mailchimp key with a crafted ending could send itself to another host; now every connector key goes only to its own vendor, and no key, whether a connector's or a model provider's, follows a redirect. Creating a brand that already existed replaced its profile with a blank one, and brand names in Hindi, Chinese or emoji all shared one folder; both are now refused or kept apart, and no file a skill writes can land outside its brand. The quality gate never applied a brand's own settings; it does now, and it blocks a draft with a critical issue. Audits end with how you'll know each recommendation worked (a metric, a direction and a date), and the continuous-improvement loop checks them when they fall due. `connector-status.py --action probe` proves a key works with one read-only request. AI-visibility numbers come with their formula, and social-platform limits now live in one sourced file. Platform facts were re-read at their source: Instagram's 5-hashtag cap, Google Ads' data-driven default, Privacy Sandbox's retirement, YouTube's Shorts and monetisation rules, New York's synthetic-performer law and more. Some behaviours are stricter, so read the [upgrade guide](UPGRADE-GUIDE.md) before you upgrade a wrapper. 1027 tests.
 
 Older releases are in [CHANGELOG.md](CHANGELOG.md).
 
@@ -737,7 +737,7 @@ Yes. Each brand has its own `~/.claude-marketing/brands/<brand-slug>/` directory
 Skip to `/digital-marketing-pro:campaign-plan`. Every individual surface (campaign / SEO / content / competitor / email / report) is independently runnable. The full engagement is the canonical path, not the only path.
 
 **Q: Will this work on Codex / Cursor / Copilot CLI / Antigravity?**
-Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3430) above for per-platform install commands.
+Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3440) above for per-platform install commands.
 
 **Q: I run my team on Anthropic Cowork. Does brand state persist between sessions?**
 Yes — but you need to run `/digital-marketing-pro:cowork-setup` once per team first (v3.12.0). Cowork's per-session filesystem is ephemeral, and `${CLAUDE_PLUGIN_DATA}` is too ([open issue #51398](https://github.com/anthropics/claude-code/issues/51398)). The setup wizard routes brand profiles + plans + reports through a Google Drive MCP so everything survives across sessions and is shared across the team. Multi-team isolation via per-team folder names.
@@ -810,7 +810,7 @@ Use the direct repo form: `grok plugin install indranilbanerjee/digital-marketin
 ### General (any platform)
 
 **"Tests in `tests/` fail when I `git clone` locally"**
-Run `python tests/run_all.py` from the repo root. All 1099 tests are stdlib-only — no `pip install` needed. If they fail, the most likely cause is a Python version mismatch (DMP supports Python 3.10+; `scripts/setup.py` recommends 3.11 or newer, and the floor moves to 3.11 once Claude's Cowork environment does) or a clone that omitted some `skills/` subdirectories. Try `git clone --depth=1` again.
+Run `python tests/run_all.py` from the repo root. All 1119 tests are stdlib-only — no `pip install` needed. If they fail, the most likely cause is a Python version mismatch (DMP supports Python 3.10+; `scripts/setup.py` recommends 3.11 or newer, and the floor moves to 3.11 once Claude's Cowork environment does) or a clone that omitted some `skills/` subdirectories. Try `git clone --depth=1` again.
 
 **"`/digital-marketing-pro:doctor` shows my action as stub_unconfigured"**
 That action needs an MCP connector configured. Run `python scripts/connector-status.py --action setup-guide --name <connector-name>` for the exact setup snippet. Add it to your `.mcp.json` under `mcpServers`, restart your agent, and the action becomes `manifest_ready`. See [Connector-aware action resolver](#connector-aware-action-resolver) for the full readiness model.
