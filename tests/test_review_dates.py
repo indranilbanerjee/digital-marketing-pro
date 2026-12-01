@@ -52,6 +52,15 @@ class TestReviewDates(unittest.TestCase):
         text = (REPO / "scripts" / "gsc-ai-performance.py").read_text(encoding="utf-8")
         self.assertTrue(STAMP.search(text), "the scan must see gsc-ai-performance.py's recheck_after")
 
+    def test_the_google_update_lists_carry_a_review_date(self):
+        # The SEO audits' "re-check after ~2026-12" had no full date, so nothing failed when it came due
+        # (found 2026-12-01). Each list of Google ranking updates now carries a date this test reads.
+        for rel in ("skills/seo-audit/SKILL.md", "skills/tech-seo-audit/SKILL.md",
+                    "skills/context-engine/google-seo-reference.md", "skills/programmatic-seo/SKILL.md"):
+            with self.subTest(file=rel):
+                text = (REPO / rel).read_text(encoding="utf-8")
+                self.assertTrue(PROSE.search(text), f"{rel} lists Google updates with no 'review by YYYY-MM-DD'")
+
     def test_plant(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
