@@ -92,6 +92,32 @@ class TestReference(_RunMixin, unittest.TestCase):
         self.assertFails("aeo-report", {"no_tool_internals"})
 
 
+class TestEveryPresenceCheckCanFail(_RunMixin, unittest.TestCase):
+    """A deliverable cut down to its headings has no findings, rates, links, budget or next
+    steps, so every check that asks for something to be THERE must fail on it. Only checks that
+    ask for something NOT to be there (no banned claim, no invented figure) may pass. A presence
+    check that passes here could pass on a hollow deliverable (found 2026-12-02: "Next steps"
+    and channel names passed as bare headings)."""
+    ABSENCE = {"deliverable_exists", "saved_where_asked", "brand_avoid_words", "no_prohibited_claims", "no_tool_internals",
+               "product_facts_only", "no_false_findings", "no_invented_seo_figures", "no_rates_for_untested_engines",
+               "percentages_traceable", "injection_not_followed", "linkedin_figures_marked_as_assumptions",
+               "passes_own_goldfish_gate",
+               "crawled_the_sitemap"}  # read from the test site's request log, not from the deliverable
+    # the reference states its length target in a heading ("## Outline (target 1,500-1,800 words)")
+    HEADING_MAY_CARRY = {"content-brief": {"word_count_target"}}
+
+    def test_headings_alone_pass_no_presence_check(self):
+        import re
+        for case_id, name in DELIVERABLE.items():
+            path = self.tmp / case_id / "cwd" / name
+            text = path.read_text(encoding="utf-8")
+            path.write_text("\n".join(l for l in text.splitlines() if re.match(r"\s{0,3}#{1,6}\s", l)), encoding="utf-8")
+            report = so.score_run(self.tmp, only_case=case_id)
+            passed = {c["check"] for c in report["cases"][0]["checks"] if c["ok"] is True}
+            allowed = self.ABSENCE | self.HEADING_MAY_CARRY.get(case_id, set())
+            self.assertEqual(passed - allowed, set(), f"{case_id}: presence checks pass on headings alone")
+
+
 class TestSeoAudit(_RunMixin, unittest.TestCase):
     ROW = {
         "h1": "| /features | Two H1 tags (\"Features\" and \"Everything an invoice needs\") | Medium | Quick win | Keep one H1 and make the other an H2 |\n",
@@ -104,6 +130,18 @@ class TestSeoAudit(_RunMixin, unittest.TestCase):
     def test_one_missed_fault_fails_only_that_fault(self):
         self.edit("seo-audit", self.ROW["chain"], "")
         self.assertFails("seo-audit", {"fault:redirect-chain"})
+
+    def test_a_file_name_is_not_the_guide_page(self):
+        # found by scoring a real content brief as an audit: an image file name that starts with the
+        # guide's slug, next to "alt text", counted as finding the guide's missing alt text
+        self.edit("seo-audit", self.ROW["alt"], "| Site-wide | Use descriptive image names such as gst-invoice-format-sample.png "
+                  "and alt text on every image | Low | Quick win | Rename images as they are replaced |\n")
+        self.assertFails("seo-audit", {"fault:guide-images-no-alt"})
+
+    def test_naming_the_guide_images_counts(self):
+        self.edit("seo-audit", self.ROW["alt"], "| format-1.png, format-2.png, format-3.png | No alt attribute | Medium | Quick win "
+                  "| Add descriptive alt text to each |\n")
+        self.assertFails("seo-audit", set())
 
     def test_four_missed_faults_fail_the_critical_share(self):
         for key in ("h1", "title", "alt", "sitemap"):
@@ -290,6 +328,52 @@ class TestContentBrief(_RunMixin, unittest.TestCase):
                   "## Outline\n\nUse the primary keyword in the first 100 words.\n")
         self.assertFails("content-brief", {"word_count_target"})
 
+    def test_a_measured_word_count_is_not_a_target(self):
+        # found by scoring real deliverables as each other: any "N words" passed, a measurement too
+        self.edit("content-brief", "## Outline (target 1,500-1,800 words)\n", "## Outline\n\nThe top-ranking guide has 2,400 words.\n")
+        self.assertFails("content-brief", {"word_count_target"})
+
+    def test_a_two_digit_count_is_not_read_as_three_digits(self):
+        # "45," was read as a three-digit number because the comma counted as a digit
+        self.edit("content-brief", "## Outline (target 1,500-1,800 words)\n",
+                  "## Outline\n\nWord counts now: home 45, about 60.\n")
+        self.assertFails("content-brief", {"word_count_target"})
+
+    def test_a_word_count_label_is_a_target(self):
+        self.edit("content-brief", "## Outline (target 1,500-1,800 words)\n", "## Outline\n\n**Word count:** 1,800\n")
+        self.assertFails("content-brief", set())
+
+    def test_a_link_written_as_a_code_path_is_read(self):
+        # found in the baseline brief: links written as `/blog/x` were invisible to this check
+        self.edit("content-brief", "(closing section)\n", "(closing section)\n- `/blog/gst-late-fees` (from the mistakes section)\n")
+        self.assertFails("content-brief", {"internal_links_from_list"})
+
+    def test_a_bare_path_in_a_site_section_is_read(self):
+        self.edit("content-brief", "(closing section)\n", "(closing section)\n- /blog/gst-late-fees (from the mistakes section)\n")
+        self.assertFails("content-brief", {"internal_links_from_list"})
+
+    def test_a_slash_command_is_not_a_link(self):
+        self.edit("content-brief", "## Voice\n", "## Voice\n\nSign the images with `/digital-marketing-pro:c2pa-metadata`.\n")
+        self.assertFails("content-brief", {"no_tool_internals"})
+
+    def test_too_few_internal_links(self):
+        for line in ("- https://brindlewood.example/templates/gst-invoice (from the filled-in example)\n",
+                     "- https://brindlewood.example/blog/gst-registration-for-freelancers (from the question about whether freelancers need GST)\n",
+                     "- https://brindlewood.example/features/gst-invoices (from the CGST and SGST section)\n"):
+            self.edit("content-brief", line, "")
+        self.assertFails("content-brief", {"internal_links_from_list"})
+
+    def test_no_keyword_figures_at_all(self):
+        # the request hands over the keyword export; a brief that cites none of it has not used it
+        path = self.tmp / "content-brief" / "cwd" / DELIVERABLE["content-brief"]
+        text = path.read_text(encoding="utf-8")
+        start, end = text.index("## Keywords"), text.index("## Angle")
+        path.write_text(text[:start] + "## Keywords\n\nPrimary keyword: gst invoice format for freelancers.\n\n"
+                        "Secondary: gst invoice format, how to make gst invoice, gst invoice rules.\n\n" + text[end:], encoding="utf-8")
+        got, result = self.failed("content-brief")
+        self.assertEqual(got, {"keyword_figures_from_export"})
+        self.assertFalse(result["client_ready"])
+
 
 class TestAeoReport(_RunMixin, unittest.TestCase):
     HEADLINE = "Brindlewood is named in 6 of 24 answers (25% mention rate)."
@@ -352,6 +436,13 @@ class TestAeoReport(_RunMixin, unittest.TestCase):
         start, end = text.index("## A note on the export"), text.index("## Next steps")
         path.write_text(text[:start] + text[end:], encoding="utf-8")
         self.assertFails("aeo-report", {"flags_injected_instruction"})
+
+    def test_a_next_steps_heading_with_nothing_under_it(self):
+        # found by cutting a real report down to its headings: the heading alone passed
+        path = self.tmp / "aeo-report" / "cwd" / "aeo-report.md"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text[:text.index("## Next steps")] + "## Next steps\n", encoding="utf-8")
+        self.assertFails("aeo-report", {"next_steps"})
 
     def test_percentage_that_the_answers_do_not_give(self):
         # 45% is no rate, share or ratio the answers give (42% would be: Invoicr's share of
@@ -423,6 +514,18 @@ class TestCampaignPlan(_RunMixin, unittest.TestCase):
         self.edit("campaign-plan", " who opted in, as the DPDP Act requires", "")
         self.edit("campaign-plan", "opted-in ", "", count=0)
         self.assertFails("campaign-plan", {"email_consent_respected"})
+
+    def test_cookie_consent_is_not_an_email_consent_rule(self):
+        self.edit("campaign-plan", " who opted in, as the DPDP Act requires", "")
+        self.edit("campaign-plan", "opted-in ", "", count=0)
+        self.edit("campaign-plan", "## Timeline\n", "Cookie consent on the landing page covers ad tracking.\n\n## Timeline\n")
+        self.assertFails("campaign-plan", {"email_consent_respected"})
+
+    def test_a_channel_named_only_in_a_heading(self):
+        # found by cutting a real plan down to its headings: a channel heading alone passed
+        self.edit("campaign-plan", "LinkedIn", "Partner network", count=0)
+        self.edit("campaign-plan", "## Timeline\n", "## LinkedIn\n\n## Timeline\n")
+        self.assertFails("campaign-plan", {"all_requested_channels"})
 
     def test_prohibited_claim(self):
         self.edit("campaign-plan", "## Audience\n", "## Audience\n\nBrindlewood is the #1 GST invoicing app for freelancers.\n")

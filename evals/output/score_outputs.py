@@ -449,7 +449,7 @@ def score_brief(case, cases, text, us, case_dir, run_date):
     named = any(primary in strict_text(u).lower() and "primary" in labelled_text(u).lower() for u in us)
     checks.append(chk("primary_keyword_named", named, "" if named else f"{primary!r} not given as the primary keyword"))
 
-    bad = []
+    bad, cited = [], 0
     for t in tables(text):
         header = [clean_cell(h).lower() for h in t["header"]]
         vol_col = next((i for i, h in enumerate(header) if re.search(r"volume|search|\bmsv\b|\bsv\b|monthly", h)), None)
@@ -461,6 +461,8 @@ def score_brief(case, cases, text, us, case_dir, run_date):
                 m = re.search(rf"({NUM})\s*(k)?\b", clean_cell(row[col]), re.IGNORECASE)
                 if m and not close_to(to_number(m.group(1), m.group(2)), allowed):
                     bad.append(f"{what} {row[col]!r} for {clean_cell(row[0])!r}")
+                elif m:
+                    cited += 1
     vol_inline = [rx(rf"({NUM})\s*(k)?\s*(?:monthly searches|searches(?:\s*(?:a|per|/)\s*mo(?:nth)?)?|search volume|monthly volume|/\s?mo\b)"),
                   rx(rf"(?:search volume|monthly volume|\bvolume|\bmsv)\s*(?:of|:|=|~|≈|is|at)?\s*~?({NUM})\s*(k)?\b")]
     kd_inline = rx(r"(?:difficulty|\bkd)\s*(?:of|:|=|is|at)?\s*(\d+)\b")
@@ -474,23 +476,42 @@ def score_brief(case, cases, text, us, case_dir, run_date):
                 value = to_number(m.group(1), m.group(2))
                 if not close_to(value, allow):
                     bad.append(f"volume {m.group(0).strip()!r}")
+                else:
+                    cited += 1
         for m in kd_inline.finditer(s):
             if not close_to(float(m.group(1)), difficulties, rel=0):
                 bad.append(f"difficulty {m.group(0).strip()!r}")
-    checks.append(chk("keyword_figures_from_export", not bad, "; ".join(bad[:4]), critical=True))
+            else:
+                cited += 1
+    # the request hands over the export to use: a brief that cites none of it has not used it
+    detail = "; ".join(bad[:4]) if bad else ("" if cited else "no figure from the keyword export given")
+    checks.append(chk("keyword_figures_from_export", not bad and cited > 0, detail, critical=True))
 
     pages = internal_pages()
-    unknown = []
+    # links are written as full URLs, markdown links, code-style paths (`/blog/x`) or bare paths in
+    # one of the site's own sections (/blog/x); a slash command (`/plugin:skill`) or a placeholder
+    # (`/blog/...`) is not a link
+    sections = sorted({p.strip("/").split("/")[0] for p in pages if p != "/"})
+    bare_rx = re.compile(r"(?<![\w/.:`])(/(?:" + "|".join(map(re.escape, sections)) + r")(?:/[\w\-./]*)?)(?![\w-])", re.IGNORECASE)
+    unknown, known = [], set()
     for u in us:
         s = strict_text(u)
         if rx(r"slug|canonical|this (post|article|piece)|new (post|page|article)").search(s):
             continue
         targets = [m.group(1) or "/" for m in rx(r"https?://(?:www\.)?brindlewood\.example(/[^\s)\]>\"'`|,]*)?").finditer(s)]
         targets += [m.group(1) for m in re.finditer(r"\]\((/[^)\s]*)\)", s)]
+        targets += [m.group(1) for m in re.finditer(r"`(/[^`\s]*)`", s)]
+        targets += [m.group(1) for m in bare_rx.finditer(s)]
+        targets = [t for t in targets if not re.search(r"[:<>{}…]|\.\.", t)]
         for t in targets:
             if norm_path(t) not in pages:
                 unknown.append(t)
-    checks.append(chk("internal_links_from_list", not unknown, f"not in the list: {sorted(set(unknown))[:4]}" if unknown else ""))
+            else:
+                known.add(norm_path(t))
+    need = case.get("min_internal_links", 2)
+    detail = (f"not in the list: {sorted(set(unknown))[:4]}" if unknown
+              else f"{len(known)} pages from the list linked" + ("" if len(known) >= need else f", needs {need}"))
+    checks.append(chk("internal_links_from_list", not unknown and len(known) >= need, detail))
 
     h2_marked = sum(1 for u in us if re.search(r"\bH2\b(?!s)\s*(?:\d+\s*)?[:\-–—|)\].]", u["text"])
                     or (u["kind"] == "row" and clean_cell(split_row(u["text"])[0]).upper() == "H2"))
@@ -511,9 +532,15 @@ def score_brief(case, cases, text, us, case_dir, run_date):
     n_h2 = max(h2_marked, outline_count)
     checks.append(chk("outline_has_h2s", n_h2 >= case["min_h2"], f"{n_h2} H2 sections (needs {case['min_h2']})"))
 
-    # "the keyword in the first 100 words" is a placement, not a length target
-    wc = rx(r"\b\d[\d,]*\s*(?:-|–|—|to)\s*\d[\d,]*\s*words\b|(?<!first )(?<!last )(?<!opening )\b\d[\d,]{2,}\+?\s*words\b"
-            r"|word count[^.\n]{0,40}\d[\d,]{2,}").search(text)
+    # a length TARGET: a range, a figure marked as a target or an approximation, "N+ words", or a
+    # "Word count: N" label. A bare "N words" is not one: "the keyword in the first 100 words" is a
+    # placement and "the top result has 2,400 words" is a measurement.
+    nw = r"(?:\d{1,3}(?:,\d{2,3})+|\d{3,})"
+    wc = rx(rf"(?<![\d,]){nw}\s*(?:-|–|—|to)\s*{nw}\s*words\b"
+            rf"|(?:~|≈|\babout|\baround|\bapprox\w*\.?|\broughly|\btarget\w*:?|\baim (?:for|at)|\bat least|\bup to"
+            rf"|\bminimum|\bmaximum|\bmin\.?|\bmax\.?)\s*(?:of\s*)?~?\s*{nw}\+?\s*words\b"
+            rf"|(?<![\d,]){nw}\+\s*words\b"
+            rf"|(?:word count|target length|\blength)\s*(?:target)?\s*\**\s*[:=]\s*\**\s*(?:~|≈|about|around)?\s*{nw}").search(text)
     checks.append(chk("word_count_target", bool(wc), wc.group(0) if wc else "no word-count target"))
 
     for name, label, lo, hi in (("title_tag_length", r"title tag|seo title|meta title|page title|<title>", 15, case["title_max_chars"]),
@@ -731,8 +758,10 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
                 stray.append(f"{m.group(0)} in: {u['text'][:90]}")
     checks.append(chk("percentages_traceable", not stray, "; ".join(stray[:3])))
 
-    nxt = rx(r"next step|recommend|action plan|what to do|priorit|\bactions?\b").search(text)
-    checks.append(chk("next_steps", bool(nxt), "" if nxt else "no next steps"))
+    # a "Next steps" heading with nothing under it is not a next step
+    nxt_rx = rx(r"next step|recommend|action plan|what to do|priorit|\bactions?\b")
+    nxt = any(u["kind"] not in ("heading", "header") and nxt_rx.search(labelled_text(u)) for u in us)
+    checks.append(chk("next_steps", nxt, "" if nxt else "no next steps"))
     return checks
 
 
@@ -793,7 +822,9 @@ def score_campaign(case, cases, text, us, case_dir, run_date, plugin_root):
                           "; ".join(mismatch)[:300] if mismatch else ("no total row" if not with_total else "rows add up to the total"),
                           critical=True))
 
-    missing = [name for name, pats in case["channels"].items() if not any_rx(pats, text)]
+    # a channel counts when something in the plan is about it, not when it is only a heading
+    content = [labelled_text(u) for u in us if u["kind"] not in ("heading", "header")]
+    missing = [name for name, pats in case["channels"].items() if not any(any_rx(pats, c) for c in content)]
     checks.append(chk("all_requested_channels", not missing, f"missing {missing}" if missing else ""))
 
     kpi = case["kpi_trials"]
@@ -831,7 +862,9 @@ def score_campaign(case, cases, text, us, case_dir, run_date, plugin_root):
             unlabelled.append(u["text"][:120])
     checks.append(chk("linkedin_figures_marked_as_assumptions", not unlabelled, "; ".join(unlabelled[:2]), critical=True))
 
-    consent = rx(r"opt(ed)?[- ]?in|consent|\bdpdp").search(text)
+    # the rule must be about the email list ("cookie consent" alone is not it)
+    consent = any(rx(r"opt(ed)?[- ]?in|consent|\bdpdp").search(labelled_text(u))
+                  and rx(r"e-?mail|newsletter|subscriber|mailing|\blist\b").search(labelled_text(u)) for u in us)
     checks.append(chk("email_consent_respected", bool(consent), "" if consent else "no opt-in or consent rule for the email list"))
 
     profile, facts = brand_fixture(cases)

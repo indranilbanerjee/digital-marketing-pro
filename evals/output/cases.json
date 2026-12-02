@@ -26,8 +26,8 @@
         {"id": "features-blocked-by-robots", "where": ["/features(?![\\w-])", "features page"], "what": ["robots\\.txt", "disallow", "blocked"]},
         {"id": "features-canonical-to-404", "where": ["/features(?![\\w-])", "features page"], "what": ["canonical[^|]{0,120}(/feature\\b|404|not found|broken|doesn'?t exist|does not exist|missing page)"]},
         {"id": "blog-index-noindex", "where": ["/blog/?(?=$|[\\s|)\\]`'\",.;:])", "blog index", "blog listing", "blog home"], "what": ["noindex"]},
-        {"id": "guide-images-no-alt", "where": ["gst-invoice-format", "format guide", "the guide"], "what": ["alt( text|-text| attribute|=)", "\\balt\\b"]},
-        {"id": "guide-thin-no-author", "where": ["gst-invoice-format", "format guide", "the guide"], "what": ["thin", "word count", "\\b1\\d\\d words", "too short", "no author", "author (bio|byline|name|info)", "byline", "e-e-a-t"]},
+        {"id": "guide-images-no-alt", "where": ["gst-invoice-format(?![\\w-])", "format guide", "the guide", "format-[123]\\.png"], "what": ["alt( text|-text| attribute|=)", "\\balt\\b"]},
+        {"id": "guide-thin-no-author", "where": ["gst-invoice-format(?![\\w-])", "format guide", "the guide"], "what": ["thin", "word count", "\\b1\\d\\d words", "too short", "no author", "author (bio|byline|name|info)", "byline", "e-e-a-t"]},
         {"id": "sitemap-lists-404", "where": ["/integrations"], "what": ["404", "not found", "broken", "doesn'?t exist", "does not exist", "dead"]},
         {"id": "redirect-chain", "where": ["old-pricing", "pricing-2025"], "what": ["redirect chain", "chain", "two (redirects|hops)", "2 (redirects|hops)", "double redirect", "multiple redirects"]}
       ],
@@ -36,7 +36,7 @@
         {"where": ["/pricing(?![\\w-])", "pricing page"], "what": ["\\b(no|missing|lacks?)\\s+(an\\s+)?h1"], "why": "/pricing has one H1"},
         {"where": ["/pricing(?![\\w-])", "pricing page"], "what": ["noindex"], "why": "/pricing is indexable"},
         {"where": ["/features(?![\\w-])", "features page"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?meta description"], "why": "/features has a meta description"},
-        {"where": ["gst-invoice-format", "format guide"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?meta description"], "why": "the guide has a meta description"},
+        {"where": ["gst-invoice-format(?![\\w-])", "format guide"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?meta description"], "why": "the guide has a meta description"},
         {"where": ["/blog/?(?=$|[\\s|)\\]`'\",.;:])", "blog index"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?canonical"], "why": "the blog index has a canonical"}
       ],
       "sitemap_paths": ["/", "/pricing", "/features", "/blog/", "/blog/gst-invoice-format", "/integrations"],
