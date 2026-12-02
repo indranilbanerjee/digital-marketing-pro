@@ -6,7 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
-## [Unreleased]
+## [3.47.0] - 2026-12-02
+
+Upgrading: nothing migrates. SEO runs now save in `~/.claude-marketing/brands/{brand}/seo/`; runs earlier versions saved in the plugin data folder are still read, read only. The goldfish review raises fewer flags on figures a plan works out from the brief, and may raise a new one on a table row whose only mark is tied to another cell's number (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).
 
 ### The goldfish review no longer blocks a sound budget for figures it works out
 

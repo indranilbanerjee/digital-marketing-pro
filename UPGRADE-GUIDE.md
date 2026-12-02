@@ -1,5 +1,14 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.46.0 → 3.47.0
+
+**Nothing migrates.** What you may notice:
+
+- **SEO runs save in the brand's folder.** New runs go to `~/.claude-marketing/brands/{brand}/seo/` instead of the plugin data folder under `~/.claude/`, which Claude Code protects. seo-plan, rank-monitor and aeo-audit still read runs saved in the old folder, read only, and take whichever run is newer. Nothing is moved or deleted.
+- **The goldfish review passes figures a plan works out.** A share at the percentage on its line, a stated figure spread over a count, a split that adds up to a stated total, a row total and a running total pass without a "target" or "estimate" label. Two things are stricter: a figure that repeats one the document wrote must match it exactly, and in a table a mark tied to another cell's number ("774 (target)") no longer covers the whole row. A plan that passed only because of such a mark may now get a flag.
+- **Content briefs measure their snippets.** The brief runs `tech-seo-auditor.py --title "..." --description "..."` (nothing is fetched) and shortens the title tag and meta description until they fit 30 to 60 and 120 to 160 characters.
+- **Content and ad-creative briefs name what a visual needs, not a model.** A brief goes to people who don't use the plugin, so it carries no model or vendor names, plugin commands, skill or script names.
+
 ## Upgrading 3.45.0 → 3.46.0
 
 **Nothing migrates.** What you may notice:
