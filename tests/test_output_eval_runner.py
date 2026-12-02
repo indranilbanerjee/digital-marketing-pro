@@ -131,7 +131,8 @@ class TestRunner(unittest.TestCase):
     def test_fake_run_collects_cleans_and_restores(self):
         session = FakeSession(self.roots, self.active, change_active=True)
         results = self.tmp / "results"
-        with mock.patch.dict(ro.os.environ, {"OPENAI_API_KEY": "x", "FAL_KEY": "y", "ANTHROPIC_API_KEY": "keep"}):
+        with mock.patch.dict(ro.os.environ, {"OPENAI_API_KEY": "x", "FAL_KEY": "y", "ANTHROPIC_API_KEY": "keep",
+                                             "CLAUDE_PLUGIN_ROOT": str(self.tmp / "installed")}):
             code, _ = self.run_main(["--yes-spend", "--results", str(results)], session)
         self.assertEqual(code, 0)
         self.assertEqual(len(session.calls), len(so.load_cases()["cases"]))
@@ -139,6 +140,8 @@ class TestRunner(unittest.TestCase):
             self.assertNotIn("OPENAI_API_KEY", call["env"])
             self.assertNotIn("FAL_KEY", call["env"])
             self.assertEqual(call["env"].get("ANTHROPIC_API_KEY"), "keep")
+            # a "${CLAUDE_PLUGIN_ROOT}/scripts/..." command must run this copy's scripts, not the installed plugin's
+            self.assertEqual(Path(call["env"]["CLAUDE_PLUGIN_ROOT"]), PLUGIN_ROOT.resolve())
             home = Path(call["env"]["CLAUDE_MARKETING_HOME"]).resolve()
             work = Path(call["cwd"]).resolve().parent
             self.assertEqual(home.parent, work, "the marketing home is not in the session's own working folder")
