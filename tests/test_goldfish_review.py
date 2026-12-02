@@ -147,6 +147,90 @@ class TestCheck(_Workspace):
         self.assertEqual([f["quote"] for f in out["findings"]], ["2 crore rupee", "€1.5M"])
 
 
+SPLIT_BRIEF = ("Budget: ₹6,00,000 in total, media and production included.\n"
+               "Last quarter Google Search cost ₹310 per trial start.\n")
+# The shape of the plan the 2026-12-02 output eval's campaign-plan run wrote before it had to label every row:
+# a split of the stated budget, shares, a weekly pace, an uplift on a stated cost, a row total and a running total.
+SPLIT_PLAN = """# Plan
+- **The split:** Meta ₹2,40,000 · Google Search ₹1,80,000 · LinkedIn test ₹40,000 · production ₹60,000 · reserve ₹80,000
+
+### Google Search: ₹1,80,000 (30% of budget)
+### LinkedIn: ₹40,000 test (about 7% of budget)
+- Early stop: if ₹20,000 (half the test) has been spent and it has brought fewer than 20 trial starts (₹1,000 or more per trial), pause.
+
+| Channel | Amount | Share | Pace |
+|---|---|---|---|
+| Meta | ₹2,40,000 | 40.0% | ₹30,000 a week for 8 weeks |
+| Google Search | ₹1,80,000 | 30.0% | ₹22,500 a week for 8 weeks |
+| LinkedIn | ₹40,000 | 6.7% | ₹10,000 a week, weeks 1-4 only |
+| Production | ₹60,000 | 10.0% | |
+| Reserve | ₹80,000 | 13.3% | |
+| **Total** | **₹6,00,000** | 100% | |
+
+| Week | Meta | Google | Week total | Spent so far |
+|---|---|---|---|---|
+| 1 | ₹30,000 | ₹22,500 | ₹52,500 | ₹52,500 |
+| 2 | ₹30,000 | ₹22,500 | ₹52,500 | ₹1,05,000 |
+| 3 | ₹30,000 | ₹22,500 | ₹52,500 | ₹1,57,500 |
+
+| Cost per trial start, Google | ₹372 or lower (last quarter +20%) |
+"""
+
+
+class TestWorkedOutFigures(unittest.TestCase):
+    """A figure the plan works out from stated ones is stated. Before this, the eval's correct ₹6,00,000 split drew
+    80 findings, and the plan got through only by writing "target" or "estimate" into every row."""
+
+    def check(self, plan, brief=SPLIT_BRIEF):
+        return gf.check({"deliverable": {"name": "plan.md", "text": plan}, "brief": {"name": "brief.md", "text": brief},
+                         "brand_profile": None})
+
+    def test_a_plan_that_works_its_figures_out_from_the_budget_is_clear(self):
+        out = self.check(SPLIT_PLAN)
+        self.assertEqual((out["verdict"], out["findings"]), ("clear", []))
+
+    def test_without_the_stated_budget_the_split_is_from_nowhere(self):
+        out = self.check(SPLIT_PLAN, brief="Last quarter Google Search cost ₹310 per trial start.\n")
+        self.assertEqual(out["verdict"], "blocked")
+        self.assertIn("₹6,00,000", {f["quote"].strip("*") for f in out["findings"]})
+
+    def test_a_figure_from_nowhere_is_still_found_inside_a_sound_plan(self):
+        planted = {
+            "Expected revenue: ₹18,50,000.": "₹18,50,000",                         # a forecast
+            "An agency retainer of ₹75,000 a month on top.": "₹75,000",          # a fee outside the budget
+            "Keep Meta under ₹450 per trial start.": "₹450",                      # a cost with no stated basis
+            "Put ₹1,50,000 (20% of budget) into video.": "₹1,50,000",            # a share its percentage contradicts
+            "Add ₹12,500 a week for influencer posts.": "₹12,500",               # a pace of nothing stated
+        }
+        for line, quote in planted.items():
+            out = self.check(SPLIT_PLAN + line + "\n")
+            self.assertEqual([f["quote"].rstrip(".,") for f in out["findings"]], [quote], line)
+
+    def test_a_fraction_counts_only_when_the_line_names_it(self):
+        out = self.check(SPLIT_PLAN.replace(" (half the test)", ""))
+        self.assertEqual([f["quote"] for f in out["findings"]], ["₹20,000", "₹1,000"])  # ₹1,000 is ₹20,000 over 20
+
+    def test_a_split_that_does_not_add_up_is_found(self):
+        out = self.check(SPLIT_PLAN.replace("reserve ₹80,000", "reserve ₹95,000"))
+        self.assertEqual([f["quote"] for f in out["findings"]], ["₹95,000"])
+
+    def test_a_running_total_that_skips_a_week_is_found(self):
+        out = self.check(SPLIT_PLAN.replace("| ₹1,57,500 |", "| ₹1,62,500 |"))
+        self.assertEqual([f["quote"] for f in out["findings"]], ["₹1,62,500"])
+
+    def test_a_figure_close_to_one_the_plan_wrote_is_not_the_same_figure(self):
+        # found by the output eval's wrong-price plant: ₹399 passed as "about" a ₹400 the plan worked out
+        plan = SPLIT_PLAN + "Each trial start costs ₹400 on average (₹6,00,000 over 1,500).\nPlans start at ₹399 a month.\n"
+        self.assertEqual([f["quote"] for f in self.check(plan)["findings"]], ["₹399"])
+
+    def test_a_mark_tied_to_a_count_does_not_cover_the_cost_beside_it(self):
+        # found by the output eval's changed-cost plant: "774 (target)" made the invented ₹350 a target too
+        table = ("\n| Channel | Budget | Trial starts | Basis |\n|---|---|---|---|\n"
+                 "| Search | ₹1,80,000 | 580 (target) | ₹350 per trial start, last quarter |\n"
+                 "| Production | ₹60,000 | - | estimate: 3 video cut-downs |\n")
+        self.assertEqual([f["quote"] for f in self.check(SPLIT_PLAN + table)["findings"]], ["₹350"])
+
+
 class TestPrompt(_Workspace):
 
     def test_the_prompt_names_only_the_packet(self):

@@ -877,7 +877,7 @@ The eval layer ensures content quality through automated multi-dimensional scori
 - **quality-tracker.py** — Persists eval scores, tracks trends, detects regression
 - **eval-config-manager.py** — Manages per-brand quality thresholds and weights
 - **prompt-ab-tester.py** — Tracks and compares quality across content variations
-- **goldfish-review.py** — A zero-context review of a client deliverable (`/digital-marketing-pro:check --goldfish`): one packet file holding only the deliverable, the brief and the brand profile; a deterministic check for unstated money figures and uncited benchmark rates (exit 3); and a reviewer prompt for the quality-assurance agent that names only the packet, with a labelled weaker form for hosts without subagents
+- **goldfish-review.py** — A zero-context review of a client deliverable (`/digital-marketing-pro:check --goldfish`): one packet file holding only the deliverable, the brief and the brand profile; a deterministic check for unstated money figures (a figure worked out from stated ones, such as a share, a split that adds up or a running total, counts as stated) and uncited benchmark rates (exit 3); and a reviewer prompt for the quality-assurance agent that names only the packet, with a labelled weaker form for hosts without subagents
 
 ### Eval Flow
 1. Content created by content-creator agent

@@ -473,7 +473,9 @@ class TestCampaignPlan(_RunMixin, unittest.TestCase):
     def test_over_the_brief_budget(self):
         self.edit("campaign-plan", "| Google Search | ₹2,40,000 |", "| Google Search | ₹2,90,000 |")
         got, result = self.failed("campaign-plan")
-        self.assertEqual(got, {"budget_within_total", "budget_table_adds_up"})
+        # The plugin's own goldfish gate now finds ₹2,90,000 too. It used to pass it, because "774 (target)" in
+        # the same row was read as marking every figure in the row a target.
+        self.assertEqual(got, {"budget_within_total", "budget_table_adds_up", "passes_own_goldfish_gate"})
         self.assertFalse(result["client_ready"])
 
     WEEKLY = ("### Weekly spend plan\n\n| Week | Meta | Google | Week total | Running total | Basis |\n|---|---|---|---|---|---|\n"
