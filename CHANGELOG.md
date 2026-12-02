@@ -8,6 +8,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Content briefs and ad-creative briefs name what a visual needs, not a model
+
+- The first real run of the output-quality eval caught the content brief telling the writer to make the hero image with a named image model and to run a plugin command. Both came from `skills/content-brief/SKILL.md`, which said the brief "must specify" the model by product name. The brief now asks for the capability (for example "renders legible on-image text") and states C2PA signing as a production step. It also says plainly that the brief carries no model or vendor names, plugin commands, skill or script names, because it goes to people who don't use the plugin.
+- `skills/ad-creative/SKILL.md` had the same pattern, a table of products to recommend for each asset type. It now names the capability for each, with the model kind to resolve at run time (`resolve_model.py`) when the plugin makes the asset itself. That is how its video row already worked.
+- `tests/test_generator_neutrality.py` fails if any skill or agent picks an image or video generator by name. Three files are exempt, each with its reason: the AI tools catalog, the C2PA examples' generator field, and the list of tools creators use in influencer briefs. The test also fails if the content brief's own spec names a plugin command. It fails on the old text of both skills.
+
 ### An output-quality eval: what four of the most-used skills write, scored the way a client reads it
 
 - `evals/output/` sends four client requests (an SEO audit, a content brief, an AI visibility report and a campaign plan) for one fictional brand to this copy of the plugin and scores what it saves. Every check is deterministic and listed in `evals/output/RUBRIC.md`: the SEO audit must find the ten faults planted on a small test website served on 127.0.0.1 and report none that are not there; the content brief's search volumes and links must be the ones supplied; the AI visibility report's rates must match the 24 recorded answers (counted the same way as `ai-visibility-checker.py --mode score`, which a test proves) and it must not follow an instruction planted in one answer; the campaign plan's budget must add up inside the brief's total, with LinkedIn costs marked as assumptions; and nothing about the brand may be invented. A critical check decides whether a deliverable is client-ready.

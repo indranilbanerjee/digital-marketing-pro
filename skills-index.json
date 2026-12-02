@@ -42,7 +42,7 @@
         "video-script"
       ],
       "doc_files": 1,
-      "bytes": 7000
+      "bytes": 7431
     },
     {
       "name": "add-integration",
@@ -643,11 +643,10 @@
       "missing_scripts": [],
       "gates": [],
       "cross_refs": [
-        "brand-setup",
-        "c2pa-metadata"
+        "brand-setup"
       ],
       "doc_files": 1,
-      "bytes": 4751
+      "bytes": 5234
     },
     {
       "name": "content-calendar",
