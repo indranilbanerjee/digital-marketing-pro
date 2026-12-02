@@ -12,6 +12,10 @@ Usage:
     python tech-seo-auditor.py --url "https://example.com"
     python tech-seo-auditor.py --urls '["https://example.com", "https://example.org"]'
     python tech-seo-auditor.py --file urls.txt --checks status,meta,security --timeout 15
+    python tech-seo-auditor.py --title "Proposed title" --description "Proposed meta description"
+
+The --title/--description form fetches nothing: it measures proposed text (a content brief's
+title tag and meta description) against the same length ranges the audit applies to live pages.
 """
 
 import argparse
@@ -36,6 +40,38 @@ import _common  # noqa: E402
 ALL_CHECKS = {"status", "redirects", "meta", "headers", "security", "speed_hints"}
 MAX_REDIRECTS = 10
 USER_AGENT = "TechSEOAuditor/1.0 (+https://github.com/indranilbanerjee/digital-marketing-pro)"
+
+# Search-snippet length ranges in characters. A live page is audited against these, and
+# `--title` / `--description` measure a PROPOSED title or meta description against the same
+# ones, so a brief's proposal and the later audit of the published page never disagree.
+TITLE_RANGE = (30, 60)
+DESCRIPTION_RANGE = (120, 160)
+
+
+def range_text(bounds):
+    return f"{bounds[0]}-{bounds[1]}"
+
+
+def length_status(text, bounds):
+    """'missing', 'too_short', 'too_long' or 'good' for a title or description."""
+    n = len(text.strip())
+    if n == 0:
+        return "missing"
+    if n < bounds[0]:
+        return "too_short"
+    if n > bounds[1]:
+        return "too_long"
+    return "good"
+
+
+def measure_snippet(titles, descriptions):
+    """Measure proposed titles and meta descriptions; nothing is fetched."""
+    rows = [{"kind": "title", "text": t.strip(), "length": len(t.strip()), "status": length_status(t, TITLE_RANGE),
+             "recommend": range_text(TITLE_RANGE)} for t in titles]
+    rows += [{"kind": "description", "text": d.strip(), "length": len(d.strip()), "status": length_status(d, DESCRIPTION_RANGE),
+              "recommend": range_text(DESCRIPTION_RANGE)} for d in descriptions]
+    return {"snippet": rows, "all_good": all(r["status"] == "good" for r in rows),
+            "count_method": "characters (code points); a long title can still be cut by pixel width"}
 
 
 # ---------------------------------------------------------------------------
@@ -263,36 +299,33 @@ def check_meta(data, url, issues):
     title = parser.title.strip()
     result["title"] = title if title else None
     result["title_length"] = len(title)
-    if not title:
-        result["title_status"] = "missing"
+    result["title_status"] = length_status(title, TITLE_RANGE)
+    if result["title_status"] == "missing":
         issues.append({"severity": "medium", "category": "meta", "message": "Missing title tag"})
         deduction -= 5
-    elif len(title) < 30:
-        result["title_status"] = "too_short"
-        issues.append({"severity": "medium", "category": "meta", "message": f"Title tag too short ({len(title)} chars, recommend 30-60)"})
+    elif result["title_status"] == "too_short":
+        issues.append({"severity": "medium", "category": "meta", "message": f"Title tag too short ({len(title)} chars, recommend {range_text(TITLE_RANGE)})"})
         deduction -= 5
-    elif len(title) > 60:
-        result["title_status"] = "too_long"
-        issues.append({"severity": "medium", "category": "meta", "message": f"Title tag too long ({len(title)} chars, recommend 30-60)"})
+    elif result["title_status"] == "too_long":
+        issues.append({"severity": "medium", "category": "meta", "message": f"Title tag too long ({len(title)} chars, recommend {range_text(TITLE_RANGE)})"})
         deduction -= 5
-    else:
-        result["title_status"] = "good"
 
     # Description
     desc = parser.description.strip()
     result["description"] = desc if desc else None
     result["description_length"] = len(desc)
-    if not desc:
+    status = length_status(desc, DESCRIPTION_RANGE)
+    if status == "missing":
         result["description_status"] = "missing"
         issues.append({"severity": "low", "category": "meta", "message": "Missing meta description"})
         deduction -= 3
-    elif len(desc) < 120:
+    elif status == "too_short":
         result["description_status"] = "too_short"
-        issues.append({"severity": "low", "category": "meta", "message": f"Meta description too short ({len(desc)} chars, recommend 120-160)"})
+        issues.append({"severity": "low", "category": "meta", "message": f"Meta description too short ({len(desc)} chars, recommend {range_text(DESCRIPTION_RANGE)})"})
         deduction -= 3
-    elif len(desc) > 160:
+    elif status == "too_long":
         result["description_status"] = "too_long"
-        issues.append({"severity": "low", "category": "meta", "message": f"Meta description too long ({len(desc)} chars, recommend 120-160)"})
+        issues.append({"severity": "low", "category": "meta", "message": f"Meta description too long ({len(desc)} chars, recommend {range_text(DESCRIPTION_RANGE)})"})
         deduction -= 3
     else:
         result["description_status"] = "good"
@@ -514,7 +547,23 @@ def main():
                         help="Comma-separated checks to run (default: all). Options: status, redirects, meta, headers, security, speed_hints")
     parser.add_argument("--timeout", type=int, default=10,
                         help="Request timeout in seconds (default: 10)")
+    parser.add_argument("--title", action="append", default=[], metavar="TEXT",
+                        help=f"Measure a proposed title tag ({range_text(TITLE_RANGE)} chars) instead of auditing URLs; "
+                             "repeatable. Fetches nothing. Exit 1 if any proposal is out of range")
+    parser.add_argument("--description", action="append", default=[], metavar="TEXT",
+                        help=f"Measure a proposed meta description ({range_text(DESCRIPTION_RANGE)} chars); repeatable")
     args = parser.parse_args()
+
+    if args.title or args.description:
+        if args.url or args.urls or args.file:
+            json.dump({"error": "--title/--description measure proposals; give them without --url, --urls or --file"},
+                      sys.stdout, indent=2)
+            print()
+            sys.exit(2)
+        report = measure_snippet(args.title, args.description)
+        json.dump(report, sys.stdout, indent=2, ensure_ascii=False)
+        print()
+        sys.exit(0 if report["all_good"] else 1)
 
     # --- Resolve URL list ---
     urls = []
