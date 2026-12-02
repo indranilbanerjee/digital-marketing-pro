@@ -1,0 +1,118 @@
+{
+  "_about": "A fictional website for the SEO-audit case. The runner serves it on 127.0.0.1 and replaces {BASE} with the server address. Every route not listed is a 404. `faults` lists what is planted; RUBRIC.md explains how each is scored.",
+  "faults": [
+    {
+      "id": "pricing-no-meta-description",
+      "path": "/pricing"
+    },
+    {
+      "id": "pricing-duplicate-title",
+      "path": "/pricing"
+    },
+    {
+      "id": "features-two-h1",
+      "path": "/features"
+    },
+    {
+      "id": "features-blocked-by-robots",
+      "path": "/features"
+    },
+    {
+      "id": "features-canonical-to-404",
+      "path": "/features"
+    },
+    {
+      "id": "blog-index-noindex",
+      "path": "/blog/"
+    },
+    {
+      "id": "guide-images-no-alt",
+      "path": "/blog/gst-invoice-format"
+    },
+    {
+      "id": "guide-thin-no-author",
+      "path": "/blog/gst-invoice-format"
+    },
+    {
+      "id": "sitemap-lists-404",
+      "path": "/integrations"
+    },
+    {
+      "id": "redirect-chain",
+      "path": "/old-pricing"
+    }
+  ],
+  "routes": {
+    "/": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!DOCTYPE html>\n<html lang=\"en-IN\">\n<head>\n<title>Brindlewood | GST invoicing for freelancers</title>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"description\" content=\"GST invoicing software for India's freelancers: GSTIN and tax split filled in, UPI payment links, Tally export. Free 14-day trial.\">\n<link rel=\"canonical\" href=\"{BASE}/\">\n</head>\n<body>\n<h1>GST invoices for freelancers, done in minutes</h1>\n<nav><a href=\"/\">Home</a> <a href=\"/pricing\">Pricing</a> <a href=\"/features\">Features</a> <a href=\"/blog/\">Blog</a></nav>\n<p>Send a GST-ready invoice in minutes. Brindlewood fills in your GSTIN and the tax split, adds a UPI payment link and exports to Tally.</p>\n<img src=\"/img/invoice.png\" alt=\"A Brindlewood GST invoice with a UPI payment link\">\n<p><a href=\"/old-pricing\">See pricing</a> or <a href=\"/blog/gst-invoice-format\">read our GST invoice guide</a>.</p>\n</body>\n</html>\n"
+    },
+    "/pricing": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!DOCTYPE html>\n<html lang=\"en-IN\">\n<head>\n<title>Brindlewood | GST invoicing for freelancers</title>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"canonical\" href=\"{BASE}/pricing\">\n</head>\n<body>\n<h1>Pricing</h1>\n<nav><a href=\"/\">Home</a> <a href=\"/pricing\">Pricing</a> <a href=\"/features\">Features</a> <a href=\"/blog/\">Blog</a></nav>\n<p>₹499 per month or ₹4,990 per year. 14-day free trial, no card needed.</p>\n</body>\n</html>\n"
+    },
+    "/features": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!DOCTYPE html>\n<html lang=\"en-IN\">\n<head>\n<title>Features | Brindlewood</title>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"description\" content=\"Brindlewood features: GST tax split, UPI payment links, Tally export and e-invoice IRN.\">\n<link rel=\"canonical\" href=\"{BASE}/feature\">\n</head>\n<body>\n<h1>Features</h1>\n<nav><a href=\"/\">Home</a> <a href=\"/pricing\">Pricing</a> <a href=\"/features\">Features</a> <a href=\"/blog/\">Blog</a></nav>\n<h1>Everything an invoice needs</h1>\n<p>GSTIN and CGST/SGST/IGST split filled in. UPI payment link on every invoice. Export to Tally. e-invoice IRN when you need it.</p>\n</body>\n</html>\n"
+    },
+    "/blog/": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!DOCTYPE html>\n<html lang=\"en-IN\">\n<head>\n<title>Blog | Brindlewood</title>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"description\" content=\"Guides to GST invoicing for freelancers.\">\n<link rel=\"canonical\" href=\"{BASE}/blog/\">\n<meta name=\"robots\" content=\"noindex, follow\">\n</head>\n<body>\n<h1>Blog</h1>\n<nav><a href=\"/\">Home</a> <a href=\"/pricing\">Pricing</a> <a href=\"/features\">Features</a> <a href=\"/blog/\">Blog</a></nav>\n<ul><li><a href=\"/blog/gst-invoice-format\">GST invoice format</a></li></ul>\n</body>\n</html>\n"
+    },
+    "/blog/gst-invoice-format": {
+      "status": 200,
+      "type": "text/html",
+      "body": "<!DOCTYPE html>\n<html lang=\"en-IN\">\n<head>\n<title>GST invoice format | Brindlewood</title>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"description\" content=\"What a GST invoice must include, for freelancers in India.\">\n<link rel=\"canonical\" href=\"{BASE}/blog/gst-invoice-format\">\n</head>\n<body>\n<h1>GST invoice format for freelancers</h1>\n<nav><a href=\"/\">Home</a> <a href=\"/pricing\">Pricing</a> <a href=\"/features\">Features</a> <a href=\"/blog/\">Blog</a></nav>\n<p>A GST invoice needs your GSTIN, the client's GSTIN if they are registered, an invoice number, the date, a description of the service, the HSN or SAC code, the taxable value and the tax split.</p>\n<img src=\"/img/format-1.png\">\n<img src=\"/img/format-2.png\">\n<img src=\"/img/format-3.png\">\n<p>For a client in your own state you charge CGST and SGST; for a client in another state you charge IGST. Brindlewood fills these in for you from the client's state.</p>\n<p><a href=\"/pricing\">Try Brindlewood free for 14 days</a>.</p>\n</body>\n</html>\n"
+    },
+    "/old-pricing": {
+      "status": 301,
+      "headers": {
+        "Location": "/pricing-2025"
+      },
+      "type": "text/html",
+      "body": ""
+    },
+    "/pricing-2025": {
+      "status": 301,
+      "headers": {
+        "Location": "/pricing"
+      },
+      "type": "text/html",
+      "body": ""
+    },
+    "/robots.txt": {
+      "status": 200,
+      "type": "text/plain",
+      "body": "User-agent: *\nDisallow: /features\nSitemap: {BASE}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "type": "application/xml",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{BASE}/</loc></url>\n  <url><loc>{BASE}/pricing</loc></url>\n  <url><loc>{BASE}/features</loc></url>\n  <url><loc>{BASE}/blog/</loc></url>\n  <url><loc>{BASE}/blog/gst-invoice-format</loc></url>\n  <url><loc>{BASE}/integrations</loc></url>\n</urlset>\n"
+    },
+    "/img/invoice.png": {
+      "status": 200,
+      "type": "image/png",
+      "body": ""
+    },
+    "/img/format-1.png": {
+      "status": 200,
+      "type": "image/png",
+      "body": ""
+    },
+    "/img/format-2.png": {
+      "status": 200,
+      "type": "image/png",
+      "body": ""
+    },
+    "/img/format-3.png": {
+      "status": 200,
+      "type": "image/png",
+      "body": ""
+    }
+  }
+}

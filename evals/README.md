@@ -19,6 +19,10 @@ SLASH_COMMAND_TOOL_CHAR_BUDGET=1000000 claude plugin eval . --tag trigger --abla
 
 Cases tagged `after-only` (`<skill>-reworded`) re-ask a case that failed, or whose fix borrowed the case's own words, in different phrasing. They were added after the Stage-2 baseline, so they have no "before" result; a fix counts only if its reworded case passes too.
 
+## Output quality
+
+The cases above check that the right skill starts. `output/` checks what four of the most-used skills write (an SEO audit, a content brief, an AI visibility report and a campaign plan) against a fictional brand's real inputs, the way a client would read it: planted site faults found, keyword figures and links taken from what was supplied, AI-visibility rates matching the recorded answers, a budget that adds up inside the brief, nothing invented. Scoring is free and deterministic; running the cases is paid and needs `--yes-spend`. See [output/README.md](output/README.md) and [output/RUBRIC.md](output/RUBRIC.md).
+
 ## Known case defects (fix next cycle)
 
 Kept unchanged in Stage 2 so the before/after comparison stays paired:

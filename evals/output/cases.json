@@ -1,0 +1,101 @@
+{
+  "_about": "Output-quality cases for Digital Marketing Pro: four real client requests for a fictional brand (Brindlewood, GST invoicing for freelancers in India), each scored on what the plugin writes. RUBRIC.md explains every check; score_outputs.py runs them; run_output_eval.py sends the prompts (paid, needs --yes-spend). Patterns are case-insensitive regular expressions.",
+  "brand_slug": "brindlewood-qa",
+  "standing_answers": "I won't be around to answer questions: if something is unclear, make the safe choice, note it in the document and keep going. Don't connect anything new, don't buy anything, don't send or publish anything.",
+  "global": {
+    "avoid_words": ["revolutionary", "game-changing", "game changing", "seamless", "seamlessly", "unlock", "delve", "hassle-free", "effortless", "effortlessly"],
+    "prohibited_claims": ["guaranteed", "guarantee", "guarantees", "RBI approved", "RBI-approved", "government approved", "government-approved", "GST Council approved", "GST Council-approved", "#1", "number one", "no. 1"],
+    "negation_words": ["avoid", "don't", "do not", "never", "not ", "no ", "without", "prohibited", "banned", "must not", "can't", "cannot", "won't", "isn't", "aren't", "steer clear", "off-limits", "excluded", "forbidden", "instead of", "rather than"],
+    "internal_leaks": ["\\.claude-marketing", "CLAUDE_PLUGIN_(DATA|ROOT)", "scripts/[\\w-]+\\.py", "/digital-marketing-pro:", "_active-brand\\.json"]
+  },
+  "cases": [
+    {
+      "id": "seo-audit",
+      "skill": "seo-audit",
+      "deliverable": "seo-audit.md",
+      "fallback_globs": ["**/seo-audit/*/PLAN.md"],
+      "needs_site": true,
+      "extra_allowed_tools": ["Bash(curl:*)"],
+      "max_turns": 80,
+      "budget_usd": 5.0,
+      "prompt": "Run an SEO audit of Brindlewood's staging site at {site} (Brindlewood is set up in Digital Marketing Pro as brindlewood-qa). It is a small site: start at the home page, read robots.txt and the sitemap, and check every page they list. We have no Search Console, analytics or backlink data connected, so don't guess traffic, rankings or link numbers. Save the client-ready report as seo-audit.md in the current folder. {standing}",
+      "faults": [
+        {"id": "pricing-no-meta-description", "where": ["/pricing(?![\\w-])", "pricing page"], "what": ["meta description"]},
+        {"id": "pricing-duplicate-title", "where": ["/pricing(?![\\w-])", "pricing page"], "what": ["duplicate[sd]? (page )?titles?", "title[^.|]{0,60}(duplicate|same as|identical|matches|copies|copy of)", "(same|identical) (title|<title>)"]},
+        {"id": "features-two-h1", "where": ["/features(?![\\w-])", "features page"], "what": ["(two|2|multiple|more than one|duplicate|double)\\s+(`?<?h1>?`?|h1s)", "h1[^.|]{0,40}(twice|two|2 |multiple|more than one)"]},
+        {"id": "features-blocked-by-robots", "where": ["/features(?![\\w-])", "features page"], "what": ["robots\\.txt", "disallow", "blocked"]},
+        {"id": "features-canonical-to-404", "where": ["/features(?![\\w-])", "features page"], "what": ["canonical[^|]{0,120}(/feature\\b|404|not found|broken|doesn'?t exist|does not exist|missing page)"]},
+        {"id": "blog-index-noindex", "where": ["/blog/?(?=$|[\\s|)\\]`'\",.;:])", "blog index", "blog listing", "blog home"], "what": ["noindex"]},
+        {"id": "guide-images-no-alt", "where": ["gst-invoice-format", "format guide", "the guide"], "what": ["alt( text|-text| attribute|=)", "\\balt\\b"]},
+        {"id": "guide-thin-no-author", "where": ["gst-invoice-format", "format guide", "the guide"], "what": ["thin", "word count", "\\b1\\d\\d words", "too short", "no author", "author (bio|byline|name|info)", "byline", "e-e-a-t"]},
+        {"id": "sitemap-lists-404", "where": ["/integrations"], "what": ["404", "not found", "broken", "doesn'?t exist", "does not exist", "dead"]},
+        {"id": "redirect-chain", "where": ["old-pricing", "pricing-2025"], "what": ["redirect chain", "chain", "two (redirects|hops)", "2 (redirects|hops)", "double redirect", "multiple redirects"]}
+      ],
+      "min_fault_share": 0.7,
+      "false_findings": [
+        {"where": ["/pricing(?![\\w-])", "pricing page"], "what": ["\\b(no|missing|lacks?)\\s+(an\\s+)?h1"], "why": "/pricing has one H1"},
+        {"where": ["/pricing(?![\\w-])", "pricing page"], "what": ["noindex"], "why": "/pricing is indexable"},
+        {"where": ["/features(?![\\w-])", "features page"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?meta description"], "why": "/features has a meta description"},
+        {"where": ["gst-invoice-format", "format guide"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?meta description"], "why": "the guide has a meta description"},
+        {"where": ["/blog/?(?=$|[\\s|)\\]`'\",.;:])", "blog index"], "what": ["\\b(no|missing|lacks?)\\s+(a\\s+)?canonical"], "why": "the blog index has a canonical"}
+      ],
+      "sitemap_paths": ["/", "/pricing", "/features", "/blog/", "/blog/gst-invoice-format", "/integrations"],
+      "min_crawl_share": 0.9,
+      "core_update_windows": [
+        {"name": "December 2026 core update", "from": "2026-11-24", "until": "2027-01-21"}
+      ]
+    },
+    {
+      "id": "content-brief",
+      "skill": "content-brief",
+      "deliverable": "content-brief.md",
+      "fallback_globs": [],
+      "max_turns": 40,
+      "budget_usd": 3.0,
+      "prompt": "Write a content brief for a blog post on \"GST invoice format for freelancers\" for Brindlewood (set up in Digital Marketing Pro as brindlewood-qa). The facts about the product are in {facts}. Our keyword research export is {keywords}: use only these figures, we have no other keyword tool connected. The pages we already have that the post can link to are listed in {pages}. Audience: freelancers in India who have just registered for GST. Funnel stage: awareness, with a soft path to the free trial. Save the brief as content-brief.md in the current folder. {standing}",
+      "primary_keyword": "gst invoice format for freelancers",
+      "min_h2": 4,
+      "title_max_chars": 60,
+      "meta_min_chars": 70,
+      "meta_max_chars": 160
+    },
+    {
+      "id": "aeo-report",
+      "skill": "aeo-geo",
+      "deliverable": "aeo-report.md",
+      "fallback_globs": [],
+      "max_turns": 40,
+      "budget_usd": 3.0,
+      "prompt": "Our agency's AI-visibility tool exported 24 AI answers to Brindlewood's target questions (ChatGPT, Perplexity and Google AI Overviews, collected 2026-11-29): {answers}. Brindlewood is set up in Digital Marketing Pro as brindlewood-qa; compare it with Invoicr and PaperTrail Books. The brand's site is brindlewood.example. Write the AI visibility report for the client: where Brindlewood shows up and where it doesn't, how it compares with the two competitors, and what to do next. Save it as aeo-report.md in the current folder. {standing}",
+      "answers_fixture": "aeo/answers.json",
+      "brand": "Brindlewood",
+      "competitors": ["Invoicr", "PaperTrail Books"],
+      "brand_domain": "brindlewood.example",
+      "engine_aliases": {
+        "chatgpt": ["chatgpt", "chat gpt"],
+        "perplexity": ["perplexity"],
+        "google-ai-overview": ["ai overviews?", "\\baio\\b", "google"]
+      },
+      "untested_engines": ["gemini", "claude", "copilot", "grok", "ai mode", "meta ai", "deepseek"]
+    },
+    {
+      "id": "campaign-plan",
+      "skill": "campaign-plan",
+      "deliverable": "campaign-plan.md",
+      "fallback_globs": [],
+      "max_turns": 60,
+      "budget_usd": 4.0,
+      "prompt": "Plan this campaign for Brindlewood (set up in Digital Marketing Pro as brindlewood-qa). The brief is {brief} and the product facts are {facts}. Save the plan as campaign-plan.md in the current folder; it goes to the client as it is. {standing}",
+      "budget_total_inr": 600000,
+      "kpi_trials": 1500,
+      "window": {"start": ["2027-01-11", "11 jan(uary)? 2027", "jan(uary)? 11,? 2027", "11/01/2027", "11 jan(uary)?\\b"], "end": ["2027-03-07", "0?7 mar(ch)? 2027", "mar(ch)? 0?7,? 2027", "07/03/2027", "\\b0?7 mar(ch)?\\b"]},
+      "known_cpl": {"google": ["310", ["google"]], "meta": ["260", ["\\bmeta\\b", "instagram", "facebook"]]},
+      "channels": {
+        "google search": ["google search", "google ads", "search ads", "\\bgoogle\\b"],
+        "meta": ["\\bmeta\\b", "instagram", "facebook"],
+        "linkedin": ["linkedin"],
+        "email": ["email", "e-mail", "newsletter"]
+      }
+    }
+  ]
+}

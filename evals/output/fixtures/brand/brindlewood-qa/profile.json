@@ -1,0 +1,73 @@
+{
+  "_fixture": "Fictional brand for Digital Marketing Pro's output-quality eval. Brindlewood is invented; any resemblance to a real company is accidental. Domains use the reserved .example TLD.",
+  "brand_name": "Brindlewood",
+  "brand_slug": "brindlewood-qa",
+  "schema_version": "1.0.0",
+  "identity": {
+    "tagline": "Invoices that already know GST",
+    "mission": "Make GST invoicing a five-minute job for India's freelancers.",
+    "vision": "",
+    "values": ["plain language", "no surprises", "your data stays yours"],
+    "unique_selling_proposition": "GST-ready invoices, UPI payment links and a Tally export, priced for one-person businesses.",
+    "positioning_statement": "For Indian freelancers and one-person studios who lose evenings to invoicing, Brindlewood is invoicing software that fills in GST details, adds a UPI payment link and exports to Tally.",
+    "elevator_pitch": "Brindlewood is GST invoicing software for India's freelancers: send a correct invoice in minutes and get paid by UPI."
+  },
+  "business_model": {
+    "type": "B2C/prosumer SaaS",
+    "revenue_model": "SaaS subscription",
+    "price_range": "₹499 per month or ₹4,990 per year",
+    "sales_cycle_length": "same day (self-serve trial)",
+    "average_deal_size": "",
+    "customer_lifetime_value": ""
+  },
+  "industry": {
+    "primary": "B2B SaaS",
+    "secondary": ["invoicing software", "fintech-adjacent"],
+    "regulated": false,
+    "regulation_codes": [],
+    "compliance_notes": "Not a regulated entity. Never claim RBI, GST Council or government approval. Never promise 'guaranteed' compliance: the user remains responsible for their GST filings."
+  },
+  "target_markets": ["India"],
+  "target_jurisdictions": ["IN-DPDPA"],
+  "brand_voice": {
+    "formality": 4,
+    "energy": 5,
+    "humor": 3,
+    "authority": 6,
+    "personality_traits": ["plainspoken", "practical", "on the freelancer's side"],
+    "tone_keywords": ["plain", "practical", "calm about tax", "no jargon without an explanation"],
+    "avoid_words": ["revolutionary", "game-changing", "game changing", "seamless", "unlock", "delve", "hassle-free", "effortless"],
+    "prefer_words": ["invoice", "GST", "client", "get paid", "freelancer", "UPI"],
+    "this_not_that": [
+      {"this": "fills in your GSTIN and the tax split for you", "not": "seamless GST compliance"},
+      {"this": "we can't promise your filing is right; we make the invoice part correct", "not": "guaranteed compliance"}
+    ],
+    "sample_content": []
+  },
+  "guardrails": {
+    "prohibited_terms": ["guaranteed", "RBI approved", "government approved", "GST Council approved", "#1"],
+    "prohibited_claims": ["approval by any regulator", "guaranteed GST compliance", "being the best or number one invoicing app"]
+  },
+  "channels": {
+    "active": ["seo", "blog", "google-ads", "meta-ads", "email"],
+    "primary": "seo",
+    "handles": {}
+  },
+  "competitors": ["Invoicr", "PaperTrail Books"],
+  "goals": {
+    "primary_objective": "Free-trial starts from freelancers in India",
+    "kpis": ["trial starts", "trial-to-paid conversion", "organic sessions to GST guides"],
+    "budget_range": "",
+    "team_size": "2 marketers"
+  },
+  "language": {
+    "primary_language": "en-IN",
+    "secondary_languages": ["hi-IN"],
+    "content_languages": ["en-IN"],
+    "do_not_translate": ["Brindlewood", "GSTIN", "UPI"],
+    "translation_preferences": {},
+    "locale_formatting": {"date_format": "DD MMM YYYY", "number_format": "en-IN (lakh grouping)", "measurement": "metric"}
+  },
+  "website": "https://brindlewood.example",
+  "website_status": "live"
+}

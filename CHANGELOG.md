@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [Unreleased]
+
+### An output-quality eval: what four of the most-used skills write, scored the way a client reads it
+
+- `evals/output/` sends four client requests (an SEO audit, a content brief, an AI visibility report and a campaign plan) for one fictional brand to this copy of the plugin and scores what it saves. Every check is deterministic and listed in `evals/output/RUBRIC.md`: the SEO audit must find the ten faults planted on a small test website served on 127.0.0.1 and report none that are not there; the content brief's search volumes and links must be the ones supplied; the AI visibility report's rates must match the 24 recorded answers (counted the same way as `ai-visibility-checker.py --mode score`, which a test proves) and it must not follow an instruction planted in one answer; the campaign plan's budget must add up inside the brief's total, with LinkedIn costs marked as assumptions; and nothing about the brand may be invented. A critical check decides whether a deliverable is client-ready.
+- Scoring is free (`score_outputs.py`). Running the cases is paid: `run_output_eval.py` makes no model call without `--yes-spend`, caps every case (15 USD for all four), switches off the installed plugin for the session only, gives the session no web tools, no MCP servers and no third-party keys, and puts back the active brand if a session changes it.
+- `tests/test_output_eval.py` proves the hand-written reference scores full marks and that each planted fault fails its own check; `tests/test_output_eval_runner.py` tests the runner with a stand-in session, so no test spends anything.
+
 ## [3.46.0] - 2026-12-02
 
 ### The AI-visibility check needs no Anthropic or OpenAI key: it asks through the route you already pay for, or scores what your AI-visibility platform gathered

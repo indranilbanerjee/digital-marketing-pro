@@ -86,3 +86,6 @@ DM_Strategy_*
 
 # claude plugin eval output
 evals/results/
+
+# output-quality eval runs (each run keeps its own copies and scores)
+evals/output/results/
