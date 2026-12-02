@@ -167,6 +167,28 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(session.calls, [])
         self.assertEqual((theirs / "profile.json").read_text(encoding="utf-8"), "{\"theirs\": true}")
 
+    def test_a_signed_out_claude_stops_before_scoring(self):
+        calls = []
+
+        def signed_out(cmd, cwd=None, env=None, **kw):
+            calls.append(cmd)
+            out = {"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "total_cost_usd": 0,
+                   "result": "Failed to authenticate: OAuth session expired and could not be refreshed"}
+            return subprocess.CompletedProcess(cmd, 1, stdout=json.dumps(out), stderr="")
+
+        results = self.tmp / "results"
+        err = io.StringIO()
+        with mock.patch.object(ro.subprocess, "run", signed_out), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(err):
+            code = ro.main(["--yes-spend", "--results", str(results)])
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1, "the run went on after the first case failed to sign in")
+        self.assertFalse((results / "score.json").exists(), "an empty run was scored as if it were a baseline")
+        self.assertIn("claude auth login", err.getvalue())
+        for folder in self.roots("brindlewood-qa").values():
+            self.assertFalse(folder.exists(), f"{folder} was not cleaned")
+        self.assertEqual(self.active.read_bytes(), self.before)
+
     def test_unknown_case_is_refused(self):
         code, _ = self.run_main(["--plan", "--case", "nope"], FakeSession(self.roots, self.active))
         self.assertEqual(code, 2)

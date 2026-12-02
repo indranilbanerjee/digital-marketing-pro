@@ -80,6 +80,18 @@ def active_brand_file():
     return Path.home() / ".claude-marketing" / "brands" / "_active-brand.json"
 
 
+# A reply like these, with no cost, means the claude command could not sign in, so nothing was tested.
+SIGN_IN_FAILURES = ("failed to authenticate", "invalid api key", "please run /login", "not logged in")
+SIGN_IN_HELP = ("The claude command is not signed in, so nothing was tested or scored. "
+                "Run `claude auth login` in a terminal, then run this again.")
+
+
+def sign_in_failed(out):
+    """True when the session stopped at sign-in: an error reply naming it, and nothing spent."""
+    reply = str(out.get("result") or "").lower()
+    return bool(out.get("is_error")) and not out.get("total_cost_usd") and any(s in reply for s in SIGN_IN_FAILURES)
+
+
 def session_env(marketing_home, plugin_data):
     env = {k: v for k, v in os.environ.items() if k in KEEP_KEYS or not KEY_LIKE.search(k)}
     env["CLAUDE_MARKETING_HOME"] = str(marketing_home)
@@ -267,6 +279,7 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
             meta["stdout_tail"] = proc.stdout[-2000:]
         meta.update({k: out.get(k) for k in ("subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms")})
         meta["budget_exhausted"] = "budget" in str(out.get("subtype", "")).lower()
+        meta["sign_in_failed"] = sign_in_failed(out)
         meta["stderr_tail"] = proc.stderr[-2000:]
         (case_dir / "final_message.md").write_text(out.get("result") or "", encoding="utf-8")
     finally:
@@ -406,6 +419,9 @@ def main(argv=None):
                   ("; the session changed the active brand, now put back" if meta["active_brand_changed_by_session"] else ""),
                   flush=True)
             failed |= meta["exit_code"] != 0 and not meta["budget_exhausted"]
+            if meta.get("sign_in_failed"):
+                print(SIGN_IN_HELP, file=sys.stderr)
+                return 1
         except (OSError, subprocess.TimeoutExpired, FileExistsError) as exc:
             print(f"  could not run: {exc}", file=sys.stderr)
             failed = True
