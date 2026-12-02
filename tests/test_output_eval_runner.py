@@ -63,8 +63,9 @@ class FakeSession:
         self.calls = []
 
     def __call__(self, cmd, cwd=None, env=None, **kw):
-        case_id = Path(cwd).parent.name
-        self.calls.append({"case": case_id, "cmd": cmd, "env": env})
+        # the working folder is tempfile.mkdtemp(prefix="dmp-output-eval-<case>-"), outside the results
+        case_id = Path(cwd).parent.name[len("dmp-output-eval-"):].rsplit("-", 1)[0]
+        self.calls.append({"case": case_id, "cmd": cmd, "env": env, "cwd": cwd})
         case = next(c for c in so.load_cases()["cases"] if c["id"] == case_id)
         Path(cwd, case["deliverable"]).write_text(so.REFERENCE[case_id], encoding="utf-8")
         if case.get("needs_site"):
@@ -138,7 +139,16 @@ class TestRunner(unittest.TestCase):
             self.assertNotIn("OPENAI_API_KEY", call["env"])
             self.assertNotIn("FAL_KEY", call["env"])
             self.assertEqual(call["env"].get("ANTHROPIC_API_KEY"), "keep")
-            self.assertTrue(call["env"]["CLAUDE_MARKETING_HOME"].startswith(str(results)))
+            home = Path(call["env"]["CLAUDE_MARKETING_HOME"]).resolve()
+            work = Path(call["cwd"]).resolve().parent
+            self.assertEqual(home.parent, work, "the marketing home is not in the session's own working folder")
+            for outside in (results.resolve(), PLUGIN_ROOT.resolve()):
+                self.assertNotIn(outside, [work, *work.parents], "Claude Code refuses new files inside the plugin's own folder")
+            self.assertFalse(work.exists(), "the session's working folder was not removed")
+            granted = [Path(d).resolve() for d in call["cmd"][call["cmd"].index("--add-dir") + 1:]]
+            self.assertIn(home, granted)
+            self.assertTrue((results / call["case"] / "workspace" / "eval-marketing-home" / "brands" / "brindlewood-qa"
+                             / "profile.json").is_file())
             self.assertIn("digital-marketing-pro@neels-plugins", (results / call["case"] / "session-settings.json").read_text(encoding="utf-8"))
             has_curl = "Bash(curl:*)" in call["cmd"]
             self.assertEqual(has_curl, call["case"] == "seo-audit")

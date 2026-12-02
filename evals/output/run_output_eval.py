@@ -44,6 +44,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -90,6 +91,22 @@ def sign_in_failed(out):
     """True when the session stopped at sign-in: an error reply naming it, and nothing spent."""
     reply = str(out.get("result") or "").lower()
     return bool(out.get("is_error")) and not out.get("total_cost_usd") and any(s in reply for s in SIGN_IN_FAILURES)
+
+
+def work_folder(label):
+    """A folder for the session to work in, outside the plugin under test: Claude Code
+    refuses new files inside a --plugin-dir plugin's own folder as "sensitive", and a
+    headless session cannot ask for approval. Its contents are copied into the results."""
+    return Path(tempfile.mkdtemp(prefix=f"{label}-"))
+
+
+def denials_of(out):
+    """The tool calls the session was refused, so a blocked save shows in run.json."""
+    found = []
+    for d in out.get("permission_denials") or []:
+        args = d.get("tool_input") or {}
+        found.append({"tool": d.get("tool_name"), "target": args.get("file_path") or args.get("command")})
+    return found
 
 
 def session_env(marketing_home, plugin_data):
@@ -223,7 +240,7 @@ def copy_inputs(cases, inputs):
         shutil.copy2(src, inputs / filename)
 
 
-def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_path):
+def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_path, add_dirs=()):
     exe = shutil.which("claude")
     if not exe:
         raise FileNotFoundError("the claude command is not on PATH")
@@ -235,13 +252,16 @@ def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_pat
            "--settings", str(settings_path), "--no-session-persistence"]
     if model:
         cmd += ["--model", model]
+    if add_dirs:
+        cmd += ["--add-dir", *[str(d) for d in add_dirs]]
     return cmd
 
 
 def run_case(case, cases, plugin_root, results, cap, model, timeout):
     slug = cases["brand_slug"]
     case_dir = results / case["id"]
-    cwd, inputs, ws = case_dir / "cwd", case_dir / "inputs", case_dir / "workspace"
+    work = work_folder(f"dmp-output-eval-{case['id']}")
+    cwd, inputs, ws = work / "cwd", case_dir / "inputs", case_dir / "workspace"
     for d in (cwd, inputs, ws):
         d.mkdir(parents=True, exist_ok=True)
     copy_inputs(cases, inputs)
@@ -249,7 +269,7 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
     settings.write_text(json.dumps({"enabledPlugins": {pid: False for pid in INSTALLED_IDS}}), encoding="utf-8")
     mcp = case_dir / "no-mcp.json"
     mcp.write_text(json.dumps({"mcpServers": {}}), encoding="utf-8")
-    marketing_home, plugin_data = seed_workspace(ws, slug)
+    marketing_home, plugin_data = seed_workspace(work, slug)
 
     meta = {"case": case["id"], "exit_code": None, "budget_cap_usd": cap, "budget_exhausted": False}
     active = active_brand_file()
@@ -265,11 +285,13 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
             with site:
                 prompt = format_prompt(case, cases, inputs, site.base)
                 (case_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
-                proc = _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data, timeout)
+                proc = _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data,
+                                    timeout, [marketing_home, plugin_data, *roots.values()])
         else:
             prompt = format_prompt(case, cases, inputs)
             (case_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
-            proc = _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data, timeout)
+            proc = _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data,
+                                timeout, [marketing_home, plugin_data, *roots.values()])
         meta.update({"started_at": started.isoformat(timespec="seconds"), "exit_code": proc.returncode,
                      "model_flag": model or "(session default)"})
         try:
@@ -280,10 +302,17 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
         meta.update({k: out.get(k) for k in ("subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms")})
         meta["budget_exhausted"] = "budget" in str(out.get("subtype", "")).lower()
         meta["sign_in_failed"] = sign_in_failed(out)
+        meta["permission_denials"] = denials_of(out)
         meta["stderr_tail"] = proc.stderr[-2000:]
         (case_dir / "final_message.md").write_text(out.get("result") or "", encoding="utf-8")
     finally:
+        for label in ("eval-marketing-home", "eval-plugin-data"):
+            if (work / label).is_dir():
+                shutil.copytree(work / label, ws / label, dirs_exist_ok=True)
         meta["roots_written"] = collect_and_clean(roots, ws)
+        if cwd.is_dir():
+            shutil.copytree(cwd, case_dir / "cwd", dirs_exist_ok=True)
+        shutil.rmtree(work, ignore_errors=True)
         after = active.read_bytes() if active.is_file() else None
         meta["active_brand_changed_by_session"] = after != active_before
         if after != active_before:
@@ -295,9 +324,9 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
     return meta
 
 
-def _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data, timeout):
+def _run_session(prompt, plugin_root, case, cap, model, settings, mcp, cwd, marketing_home, plugin_data, timeout, add_dirs):
     return subprocess.run(
-        claude_command(prompt, plugin_root, case, cap, model, settings, mcp),
+        claude_command(prompt, plugin_root, case, cap, model, settings, mcp, add_dirs),
         cwd=cwd, env=session_env(marketing_home, plugin_data), capture_output=True, text=True,
         encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=timeout,
     )
@@ -418,6 +447,9 @@ def main(argv=None):
                   f"wrote to {meta['roots_written']}" +
                   ("; the session changed the active brand, now put back" if meta["active_brand_changed_by_session"] else ""),
                   flush=True)
+            if meta.get("permission_denials"):
+                print(f"  refused {len(meta['permission_denials'])} tool call(s): "
+                      + "; ".join(str(d["target"]) for d in meta["permission_denials"][:3]), flush=True)
             failed |= meta["exit_code"] != 0 and not meta["budget_exhausted"]
             if meta.get("sign_in_failed"):
                 print(SIGN_IN_HELP, file=sys.stderr)
