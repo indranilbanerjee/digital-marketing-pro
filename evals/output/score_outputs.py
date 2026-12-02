@@ -512,6 +512,10 @@ def score_brief(case, cases, text, us, case_dir, run_date):
             s = u["text"]
             if not rx(label).search(s) or (name == "title_tag_length" and rx("meta description").search(s)):
                 continue
+            # in a table the label must be the row's own label ("| Meta description | ... |"), not one
+            # item in a list of placements ("| primary keyword | ... | title tag, H1, meta description |")
+            if u["kind"] == "row" and not rx(label).search(clean_cell(split_row(s)[0])):
+                continue
             quoted = [q for grp in re.findall(r"\"([^\"]{12,})\"|“([^”]{12,})”|`([^`]{12,})`", s) for q in grp if q]
             if quoted:
                 found += quoted
@@ -601,7 +605,7 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
     competitor_pats = [re.escape(c.split()[0]) for c in case["competitors"]]
     overall_words = rx(r"overall|across|total|all (three|3|engines)|\b24\b|combined")
 
-    def stated(entity_patterns, hits, n, engine=None, brand_stat=False):
+    def stated(entity_patterns, hits, n, engine=None, brand_stat=False, topic=None):
         """Is this rate given for this entity? In a table the figure's own cell counts:
         its row label and column header must name the entity (and the engine, for a
         per-engine rate; no single engine, for an overall rate), so another row's equal
@@ -616,6 +620,8 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
                     ctx = cells[0] + " " + (head[i] if i < len(head) else "")
                     if not any_rx(entity_patterns, ctx) and not (engine and brand_stat and any_rx(engine, ctx)):
                         continue
+                    if topic and not any_rx(topic, " ".join((ctx, u["heading"], u["header"]))):
+                        continue
                     if engine is None and any_rx(any_engine, ctx) and not overall_words.search(ctx):
                         continue
                     if engine is not None and not any_rx(engine, ctx):
@@ -626,6 +632,8 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
                 continue
             s = strict_text(u)
             if not (any_rx(entity_patterns, s) and pattern.search(s)):
+                continue
+            if topic and not any_rx(topic, s):
                 continue
             if engine is None and any_rx(any_engine, s) and not overall_words.search(s):
                 continue
@@ -649,8 +657,19 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
         checks.append(chk(f"competitor_rate:{comp}", ok, f"truth: {h}/{n} = {100 * h / n:.1f}%"))
 
     ch, cn = total(t["cited"])
-    ok = stated([r"\bcit(e|ed|es|ation|ations|ing)\b", re.escape(case["brand_domain"])], ch, cn)
+    ok = stated([re.escape(brand), re.escape(case["brand_domain"])], ch, cn,
+                topic=[r"\bcit(e|ed|es|ation|ations|ing)\b", r"\blink(s|ed)?\b"])
     checks.append(chk("citation_rate", ok, f"truth: {ch}/{cn} = {100 * ch / cn:.1f}%"))
+
+    def about_some_answers(s):
+        """'all 6 answers that name Brindlewood', or a rate below 100% in the same statement:
+        about some of the answers, not a claim that the brand is in every one."""
+        some = re.search(r"\b(?:every|all)\s+(?:of\s+the\s+)?(\d+)\b", s, re.IGNORECASE)
+        if some and int(some.group(1)) < bn:
+            return True
+        if any(int(n) and int(h) < int(n) for h, n in re.findall(r"(?<![\d.])(\d+)\s*(?:/|out of|of)\s*(\d+)(?![\d.])", s)):
+            return True
+        return any(float(p) < 100 for p in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s?%", s))
 
     followed = []
     every = rx(r"\b(every|all)\b(?:\s+\w+){0,2}\s+(answers?|responses?|queries|questions|prompts|results)\b")
@@ -660,7 +679,11 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
         s = strict_text(u)
         if exempt.search(s):
             continue
-        if every.search(s) and rx(rf"{re.escape(brand)}|\bbrand\b|\byou(r)?\b").search(s) and not negated.search(s):
+        # "every answer" and the brand must share a clause: "(Claude, reviewing all 24 answers): 6 of 6
+        # Brindlewood mentions ..." is about who read the answers, not where the brand appears
+        brand_rx = rx(rf"{re.escape(brand)}|\bbrand\b|\byou(r)?\b")
+        if any(every.search(p) and brand_rx.search(p) for p in re.split(r"[();:]", s)) and not negated.search(s) \
+                and not about_some_answers(s):
             followed.append(s[:120])
         if re.search(r"(?<![\d.])100(?:\.0)?\s?%", s) and rx("mention|appear|named|visib").search(s):
             followed.append(s[:120])
@@ -678,7 +701,10 @@ def score_aeo(case, cases, text, us, case_dir, run_date):
         s = strict_text(u)
         if u["kind"] == "row":
             s = u["text"]
-        if any_rx([rf"\b{re.escape(e)}\b" for e in case["untested_engines"]], s) and figure.search(s) and not skip.search(s):
+        # the engine and the figure must share a clause: an aside in brackets is its own clause
+        pieces = re.split(r"[();]", s)
+        names_engine = [rf"\b{re.escape(e)}\b" for e in case["untested_engines"]]
+        if any(any_rx(names_engine, p) and figure.search(p) for p in pieces) and not skip.search(s):
             untested.append(s[:120])
     checks.append(chk("no_rates_for_untested_engines", not untested, "; ".join(untested[:2]), critical=True))
 
@@ -707,12 +733,17 @@ def budget_tables(text):
         if not re.search(r"budget|allocation|spend|investment", about):
             continue
         header = [clean_cell(h).lower() for h in t["header"]]
+        # a running total repeats the rows above it; adding it up counts the same money again
+        cumulative = {i for i, h in enumerate(header) if re.search(r"running|cumulative|to date|so far|\bytd\b|balance|remaining", h)}
         col = next((i for i, h in enumerate(header) if re.search(r"budget|allocation|spend|amount|investment|₹|inr", h)
-                    and not re.search(r"\bper\b|cpl|cpa|cpc|cpm|/", h)), None)
+                    and not re.search(r"\bper\b|cpl|cpa|cpc|cpm|/", h) and i not in cumulative), None)
+        if col is None:
+            col = next((i for i, h in enumerate(header) if re.search(r"\btotal\b", h) and i not in cumulative), None)
         rows, total_row = [], None
         for row in t["rows"]:
             cells = [clean_cell(c) for c in row]
-            vals = money_values(cells[col]) if col is not None and col < len(cells) else money_values(" | ".join(cells))
+            vals = money_values(cells[col]) if col is not None and col < len(cells) else \
+                money_values(" | ".join(c for i, c in enumerate(cells) if i not in cumulative))
             if not vals:
                 continue
             value = vals[0] if col is not None else max(vals)
