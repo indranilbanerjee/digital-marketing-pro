@@ -167,6 +167,21 @@ class TestRunner(unittest.TestCase):
         for case in report["cases"]:
             self.assertTrue(case["deliverable"].startswith("cwd/"), case)
 
+    def test_relative_paths_reach_the_session_as_absolute_ones(self):
+        # found in the first real ContentForge run: the session runs in its own folder, so a
+        # relative --results sent Claude Code looking for its settings file in the wrong place
+        session = FakeSession(self.roots, self.active)
+        here = Path.cwd()
+        ro.os.chdir(self.tmp)
+        try:
+            self.run_main(["--yes-spend", "--case", "content-brief", "--results", "rel-results"], session)
+        finally:
+            ro.os.chdir(here)
+        cmd = session.calls[0]["cmd"]
+        for flag in ("--settings", "--mcp-config", "--plugin-dir", "--add-dir"):
+            self.assertTrue(Path(cmd[cmd.index(flag) + 1]).is_absolute(), flag)
+        self.assertEqual(Path(cmd[cmd.index("--settings") + 1]).parent, (self.tmp / "rel-results" / "content-brief").resolve())
+
     def test_refuses_a_brand_folder_it_did_not_make(self):
         theirs = self.roots("brindlewood-qa")["home-brand-folder"]
         theirs.mkdir(parents=True)

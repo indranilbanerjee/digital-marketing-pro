@@ -406,6 +406,8 @@ def main(argv=None):
     parser.add_argument("--judge-cap-usd", type=float, default=1.0, help="cap per judge call")
     parser.add_argument("--timeout", type=int, default=3600, help="seconds per case")
     args = parser.parse_args(argv)
+    # the session runs in its own work folder, so every path handed to it must be absolute
+    args.plugin_root = str(Path(args.plugin_root).resolve())
 
     cases = so.load_cases()
     chosen = [c for c in cases["cases"] if not args.case or c["id"] in args.case]
@@ -430,7 +432,7 @@ def main(argv=None):
         return 0
 
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
-    results = Path(args.results) if args.results else HERE / "results" / stamp
+    results = (Path(args.results) if args.results else HERE / "results" / stamp).resolve()
     if results.exists() and any(results.iterdir()):
         print(f"error: {results} is not empty", file=sys.stderr)
         return 2
