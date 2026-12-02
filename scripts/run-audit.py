@@ -29,7 +29,7 @@ Usage:
     python run-audit.py --run-dir <path-to-{slug}-run-directory> [--strict] [--out FILE]
 
 The run directory is the content-engine output folder:
-``${CLAUDE_PLUGIN_DATA}/{brand}/seo/content-engine/{YYYY-MM-DD}/{slug}/``
+``~/.claude-marketing/brands/{brand}/seo/content-engine/{YYYY-MM-DD}/{slug}/``
 
 Writes ``run-audit.json`` into the run directory (``--out`` overrides).
 Exit codes: 0 clean · 1 violations (with --strict, N/A too) · 2 usage error.

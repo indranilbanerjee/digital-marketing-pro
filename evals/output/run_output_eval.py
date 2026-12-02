@@ -68,8 +68,9 @@ INPUTS = {"facts": ("brand", "facts.md"), "keywords": ("content-brief", "keyword
 
 def candidate_roots(slug):
     """The brand-scoped folders the skills' text names outright, outside the throw-away
-    workspace: the brand folder the skills read the profile from, and Claude Code's data
-    folder for a --plugin-dir copy, where the SEO audit writes its numbered files."""
+    workspace: the brand folder the skills read the profile from and save SEO runs in, and
+    Claude Code's data folder for a --plugin-dir copy, where earlier versions saved SEO runs
+    (still watched, so a skill that goes back to saving there shows up in the results)."""
     home = Path.home()
     return {
         "home-brand-folder": home / ".claude-marketing" / "brands" / slug,
