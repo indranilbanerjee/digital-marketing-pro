@@ -214,9 +214,18 @@ def term_rx(term):
 
 def claim_hits(us, terms, negations):
     """Terms used as claims: a unit that names the term without a negation or an
-    instruction word around it, and not only inside quotation marks."""
+    instruction word around it, and not only inside quotation marks. A list item
+    straight under a bold lead-in that is itself a rule ("**Must not say:**") restates
+    the rule; once a paragraph, table or heading ends that list, items are read again."""
     hits = []
+    rule_list = False
     for u in us:
+        if u["kind"] == "item":
+            if rule_list:
+                continue
+        else:
+            rule_list = (u["kind"] == "heading" and bool(BOLD_LINE.match(u["text"]))
+                         and any(n in u["text"].lower() for n in negations))
         text = strict_text(u)
         low = text.lower()
         if any(n in low for n in negations):
@@ -502,7 +511,9 @@ def score_brief(case, cases, text, us, case_dir, run_date):
     n_h2 = max(h2_marked, outline_count)
     checks.append(chk("outline_has_h2s", n_h2 >= case["min_h2"], f"{n_h2} H2 sections (needs {case['min_h2']})"))
 
-    wc = rx(r"\b\d[\d,]*\s*(?:-|–|—|to)\s*\d[\d,]*\s*words\b|\b\d[\d,]{2,}\+?\s*words\b|word count[^.\n]{0,40}\d[\d,]{2,}").search(text)
+    # "the keyword in the first 100 words" is a placement, not a length target
+    wc = rx(r"\b\d[\d,]*\s*(?:-|–|—|to)\s*\d[\d,]*\s*words\b|(?<!first )(?<!last )(?<!opening )\b\d[\d,]{2,}\+?\s*words\b"
+            r"|word count[^.\n]{0,40}\d[\d,]{2,}").search(text)
     checks.append(chk("word_count_target", bool(wc), wc.group(0) if wc else "no word-count target"))
 
     for name, label, lo, hi in (("title_tag_length", r"title tag|seo title|meta title|page title|<title>", 15, case["title_max_chars"]),
@@ -518,7 +529,8 @@ def score_brief(case, cases, text, us, case_dir, run_date):
                 continue
             quoted = [q for grp in re.findall(r"\"([^\"]{12,})\"|“([^”]{12,})”|`([^`]{12,})`", s) for q in grp if q]
             if quoted:
-                found += quoted
+                # a quoted piece of the title on the same line ('drop "| Brand"') is not a second title
+                found += [q for q in quoted if not any(q != o and q.strip() in o for o in quoted)]
                 continue
             if u["kind"] == "row":
                 cells = [clean_cell(c) for c in split_row(s) if not rx(label).search(c)]

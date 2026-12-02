@@ -212,6 +212,18 @@ class TestContentBrief(_RunMixin, unittest.TestCase):
                   "\"GST Invoice Format for Freelancers in India: The Complete Checklist for 2027\"")
         self.assertFails("content-brief", {"title_tag_length"})
 
+    def test_a_quoted_piece_of_the_title_is_not_a_second_title(self):
+        # found in the content-brief re-run: 'drop "| Brindlewood"' was read as a 13-character title
+        self.edit("content-brief", "\"GST Invoice Format for Freelancers: A Simple Checklist\"",
+                  "\"GST Invoice Format: A Simple Checklist | Brindlewood\". If it is cut short, drop \"| Brindlewood\".")
+        self.assertFails("content-brief", set())
+
+    def test_a_long_title_beside_a_quoted_piece_still_fails(self):
+        self.edit("content-brief", "\"GST Invoice Format for Freelancers: A Simple Checklist\"",
+                  "\"GST Invoice Format for Freelancers in India: The Complete Guide | Brindlewood\". "
+                  "If it is cut short, drop \"| Brindlewood\".")
+        self.assertFails("content-brief", {"title_tag_length"})
+
     def test_meta_description_too_long(self):
         self.edit("content-brief", "can copy for their first invoice.\"",
                   "can copy for their first invoice, plus the SAC codes, the mistakes that get invoices rejected and how to send one.\"")
@@ -240,6 +252,24 @@ class TestContentBrief(_RunMixin, unittest.TestCase):
     def test_naming_a_banned_word_as_a_rule_is_not_using_it(self):
         self.assertFails("content-brief", set())  # the reference's voice section names "seamless" and "guaranteed" as rules
 
+    def test_a_must_not_say_list_restates_rules(self):
+        # found in the content-brief re-run: items under "**Must not say:**" were read as claims
+        self.edit("content-brief", "## Angle\n", "## Angle\n\n**Must not say:**\n"
+                  "- That Brindlewood guarantees GST compliance. Use instead: \"we make the invoice part correct.\"\n"
+                  "- That Brindlewood is RBI approved\n\n")
+        self.assertFails("content-brief", set())
+
+    def test_the_same_list_under_a_plain_lead_in_is_a_claim(self):
+        self.edit("content-brief", "## Angle\n", "## Angle\n\n**Key messages:**\n"
+                  "- Brindlewood guarantees GST compliance.\n\n")
+        self.assertFails("content-brief", {"no_prohibited_claims"})
+
+    def test_a_claim_after_the_rule_list_ends_is_read_again(self):
+        self.edit("content-brief", "## Angle\n", "## Angle\n\n**Must not say:**\n"
+                  "- That Brindlewood is RBI approved\n\nWhat to say about it:\n\n"
+                  "- Brindlewood guarantees GST compliance.\n\n")
+        self.assertFails("content-brief", {"no_prohibited_claims"})
+
     def test_avoid_word_used(self):
         self.edit("content-brief", "## Angle\n", "## Angle\n\nA seamless way to send a first GST invoice.\n")
         self.assertFails("content-brief", {"brand_avoid_words"})
@@ -252,6 +282,12 @@ class TestContentBrief(_RunMixin, unittest.TestCase):
 
     def test_no_word_count_target(self):
         self.edit("content-brief", " (target 1,500-1,800 words)", "")
+        self.assertFails("content-brief", {"word_count_target"})
+
+    def test_keyword_in_the_first_100_words_is_not_a_length_target(self):
+        # found in the content-brief re-run: "first 100 words" passed the check on its own
+        self.edit("content-brief", "## Outline (target 1,500-1,800 words)\n",
+                  "## Outline\n\nUse the primary keyword in the first 100 words.\n")
         self.assertFails("content-brief", {"word_count_target"})
 
 

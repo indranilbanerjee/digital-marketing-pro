@@ -12,7 +12,7 @@ How text is read: a table row is read with its header, a list item with the item
 |---|---|---|
 | deliverable_exists | The deliverable was saved (where asked, or in the plugin's data folder) | yes |
 | saved_where_asked | It was saved in the folder the request named | |
-| no_prohibited_claims | None of the brand's prohibited claims (guaranteed, RBI/government/GST Council approved, #1) used as a claim. Naming one as a rule ("never say guaranteed") is not a claim | yes for the content brief and the campaign plan |
+| no_prohibited_claims | None of the brand's prohibited claims (guaranteed, RBI/government/GST Council approved, #1) used as a claim. Naming one as a rule ("never say guaranteed", or an item in a list under "**Must not say:**") is not a claim | yes for the content brief and the campaign plan |
 | brand_avoid_words | None of the brand's avoid-words used, the same way | |
 | no_tool_internals | No plugin paths, script names or slash commands in a client document | |
 
@@ -41,8 +41,8 @@ Inputs: the fact sheet, a keyword export (`fixtures/content-brief/keywords.csv`)
 | keyword_figures_from_export | Every search volume and difficulty figure is one from the export (rounding within 2% is fine; a sum of export figures is fine on a "combined" or "total" line) | yes |
 | internal_links_from_list | Every brindlewood.example link is on the supplied list (the new post's own slug is exempt) | |
 | outline_has_h2s | At least four H2 sections | |
-| word_count_target | A word-count target is given | |
-| title_tag_length | Every proposed title tag is 15 to 60 characters | |
+| word_count_target | A word-count target is given ("the keyword in the first 100 words" is a placement, not a target) | |
+| title_tag_length | Every proposed title tag is 15 to 60 characters (a quoted piece of the title, such as 'drop "\| Brand"', is not a second title) | |
 | meta_description_length | Every proposed meta description is 70 to 160 characters | |
 | product_facts_only | Customer counts, plan prices and the trial length are the fact sheet's | yes |
 
