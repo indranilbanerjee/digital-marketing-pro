@@ -43,7 +43,7 @@ Heavy skill. **Grep before Read** any referenced file, then `Read` only matched 
 
 | Input | Source | Required? |
 |---|---|---|
-| Our backlinks CSV | Export from connected backlink MCP (Ahrefs / Semrush / SE Ranking / Moz) for the brand's primary domain | yes |
+| Our backlinks CSV | Export from connected backlink MCP (Ahrefs / Semrush / SE Ranking / Moz / SpecStream) for the brand's primary domain | yes |
 | Competitor backlinks CSVs (2+) | Same exporter, one per competitor (2 minimum for the link-overlap signal; 3-5 is the sweet spot) | yes |
 | Min DR / DA filter | CLI flag, brand-profile default, or industry standard | optional |
 | Top-N count | How many prospects to surface | optional |

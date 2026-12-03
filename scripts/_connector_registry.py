@@ -223,6 +223,19 @@ CONNECTOR_REGISTRY = {
                 "env_vars": [],
                 "skills_unlocked": ["aeo-audit", "geo-monitor", "rank-monitor"],
             },
+            "specstream": {
+                "transport": "http",
+                "url": "https://api.specstream.ai/mcp?tools=links",
+                "setup_note": ("API key as an 'Authorization: Bearer' header (create one under Agents & API in "
+                               "the SpecStream workspace), or OAuth: run /mcp, select specstream and sign in. "
+                               "?tools=links lists only check_domain_authority, get_backlinks, get_anchor_texts "
+                               "and get_site_intelligence. Each call is billed by SpecStream: authority $0.0005 "
+                               "for 1 to 10 domains, backlinks $0.004, anchors $0.003, site profile $0.01."),
+                "source": "https://specstream.ai/backlinks-api",
+                "description": "SpecStream: referring domains, linking pages, anchor texts and domain authority from its own web index",
+                "env_vars": [],
+                "skills_unlocked": ["backlink-gap", "seo-audit", "competitor-analysis", "digital-pr"],
+            },
             # ── AI-visibility platforms and AI-answer data APIs (checked 2026-12-02) ──
             # Each URL is the vendor's own, read on its docs page. Keys go in a header or
             # through OAuth, never in the URL. Answers gathered through these are scored
