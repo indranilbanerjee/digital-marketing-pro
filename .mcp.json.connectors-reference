@@ -54,7 +54,7 @@
       "type": "http",
       "url": "https://mcp.cloro.dev/mcp",
       "_operator": "vendor: run by the platform's own company",
-      "_auth": "API key in header (Authorization: Bearer KEY), or OAuth on first connect. Free plan: 500 credits a month",
+      "_auth": "API key in header (Authorization: Bearer KEY), or OAuth on first connect. Free plan: up to 3,000 free credits a month",
       "_purpose": "AI answer visibility: ChatGPT, Google AI Mode, Bing AI Mode, Gemini and Meta AI answers with their cited sources, and Google and Bing results with the AI Overview, per country. Use only scrape_chatgpt, scrape_google_ai_mode, scrape_bing_aimode, scrape_gemini, scrape_meta_ai, scrape_google, scrape_bing and list_countries; DMP does not use the other tools the server lists. Each scrape call is billed in credits (ChatGPT 7, Google AI Mode 6, Bing AI Mode 6, Gemini 6, Meta AI 6, Google 5, Google with AI Overview 7, Bing 5, Bing with AI Overview 7)",
       "_transport": "Streamable HTTP",
       "_source": "https://cloro.dev/docs/integrations/mcp",
