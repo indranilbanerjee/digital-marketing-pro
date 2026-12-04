@@ -16,7 +16,7 @@ Plugins are **tool-agnostic** — they describe workflows in terms of categories
 | Advertising | `~~advertising` | Meta Ads AI Connectors (read/write), Google Ads MCP (read-only), Amazon Ads MCP (partners) | Unified ads MCPs (below) |
 | Product analytics | `~~product analytics` | Amplitude | Mixpanel, Google Analytics |
 | Knowledge base | `~~knowledge base` | Notion | Confluence, Guru |
-| SEO | `~~SEO` | Ahrefs, Similarweb, cloro (AI answers + AI Overview), DataForSEO, SearchApi, SerpApi | Semrush, Moz, any SERP API (export file) |
+| SEO | `~~SEO` | Ahrefs, Similarweb, cloro (AI answers + AI Overview), SpecStream (backlinks + domain authority), DataForSEO, SearchApi, SerpApi | Semrush, Moz, any SERP API (export file) |
 | AI visibility | `~~SEO` | Profound, Peec AI, Otterly.AI, Scrunch AI (see "AI-visibility connectors" below) | An answers file scored with `ai-visibility-checker.py --mode score` |
 | Email marketing | `~~email marketing` | Klaviyo | Mailchimp, Brevo, Customer.io, SendGrid |
 | Calendar | `~~calendar` | Google Calendar | Outlook Calendar |

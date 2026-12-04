@@ -199,6 +199,7 @@ EXECUTE_PROFILES = {
     "similarweb":         {"oauth_only": True, "reason": "Similarweb API uses API key in query — execute support TODO."},
     "semrush":            {"oauth_only": True, "reason": "SEMrush uses API key in query — execute support TODO."},
     "cloro":              {"oauth_only": True, "reason": "cloro is used through its hosted MCP server; use MCP path."},
+    "specstream":         {"oauth_only": True, "reason": "SpecStream is used through its hosted MCP server; use MCP path."},
     "profound":           {"oauth_only": True, "reason": "Profound is used through its hosted MCP server; use MCP path."},
     "peec-ai":            {"oauth_only": True, "reason": "Peec AI is used through its hosted MCP server; use MCP path."},
     "otterly-ai":         {"oauth_only": True, "reason": "Otterly.AI's MCP server is OAuth-only; use MCP path."},
