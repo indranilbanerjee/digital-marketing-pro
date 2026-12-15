@@ -196,6 +196,7 @@ EXECUTE_PROFILES = {
     "cision":             {"oauth_only": True, "reason": "Cision API access requires enterprise account + OAuth; use MCP path."},
     "muckrack":           {"oauth_only": True, "reason": "Muck Rack API token works but execute support TODO."},
     "amplitude":          {"oauth_only": True, "reason": "Amplitude HTTP API uses API key + secret — execute support TODO."},
+    "a7s-analytics":      {"oauth_only": True, "reason": "A7s Analytics (A7s.ai) is used through its hosted MCP server; use MCP path."},
     "similarweb":         {"oauth_only": True, "reason": "Similarweb API uses API key in query — execute support TODO."},
     "semrush":            {"oauth_only": True, "reason": "SEMrush uses API key in query — execute support TODO."},
     "cloro":              {"oauth_only": True, "reason": "cloro is used through its hosted MCP server; use MCP path."},

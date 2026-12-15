@@ -14,7 +14,7 @@ Plugins are **tool-agnostic** — they describe workflows in terms of categories
 | Design | `~~design` | Canva, Figma | Adobe Creative Cloud |
 | CRM | `~~CRM` | HubSpot (remote MCP, GA) | Salesforce, Pipedrive, Zoho |
 | Advertising | `~~advertising` | Meta Ads AI Connectors (read/write), Google Ads MCP (read-only), Amazon Ads MCP (partners) | Unified ads MCPs (below) |
-| Product analytics | `~~product analytics` | Amplitude | Mixpanel, Google Analytics |
+| Product analytics | `~~product analytics` | Amplitude, A7s Analytics (A7s.ai) (web/AI traffic, funnels, revenue, GSC, Cloudflare edge) | Mixpanel, Google Analytics |
 | Knowledge base | `~~knowledge base` | Notion | Confluence, Guru |
 | SEO | `~~SEO` | Ahrefs, Similarweb, cloro (AI answers + AI Overview), DataForSEO, SearchApi, SerpApi | Semrush, Moz, any SERP API (export file) |
 | AI visibility | `~~SEO` | Profound, Peec AI, Otterly.AI, Scrunch AI (see "AI-visibility connectors" below) | An answers file scored with `ai-visibility-checker.py --mode score` |
