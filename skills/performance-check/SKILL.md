@@ -36,10 +36,10 @@ The user must provide (or will be prompted for):
 
 1. **Load brand context**: Read `~/.claude-marketing/brands/_active-brand.json` for the active slug, then load `~/.claude-marketing/brands/{slug}/profile.json`. Apply brand voice, compliance rules for target markets (`skills/context-engine/compliance-rules.md`), and industry context. Also check for guidelines at `~/.claude-marketing/brands/{slug}/guidelines/_manifest.json` — if present, load restrictions. Check for agency SOPs at `~/.claude-marketing/sops/`. If no brand exists, ask: "Set up a brand first (/digital-marketing-pro:brand-setup)?" — or proceed with defaults.
 2. **Detect connected analytics MCPs**: Check `.mcp.json` and active MCP connections to identify which platforms are available
-   (google-analytics, google-ads, meta-marketing, linkedin-marketing, tiktok-ads, mailchimp, stripe, mixpanel, amplitude, shopify, etc.).
+   (google-analytics, a7s-analytics, google-ads, meta-marketing, linkedin-marketing, tiktok-ads, mailchimp, stripe, mixpanel, amplitude, shopify, etc.).
    Log any expected platforms that are not connected so the user knows about gaps in coverage.
 3. **Pull metrics from each connected platform**: Request key metrics for the specified time period:
-   - Traffic: sessions, users, pageviews, new vs returning (break out GA4's **"AI Assistant"** default channel — referrals from ChatGPT, Gemini, Copilot, Perplexity, etc. — so AI-sourced traffic isn't buried under Referral/Direct)
+   - Traffic: sessions, users, pageviews, new vs returning (break out GA4's **"AI Assistant"** default channel — referrals from ChatGPT, Gemini, Copilot, Perplexity, etc. — so AI-sourced traffic isn't buried under Referral/Direct; if `a7s-analytics` for A7s Analytics (A7s.ai) is connected, use its default read-only `stats:read` tools such as `get_top_stats`, `get_ai_readers`, `get_funnel_report`, and `get_revenue` for human traffic, AI crawler/referral traffic, funnels, and attributed revenue)
    - Ads: impressions, clicks, spend, CPC, CPM
    - Conversions: leads, purchases, sign-ups, goal completions
    - Revenue: total revenue, average order value, transaction count

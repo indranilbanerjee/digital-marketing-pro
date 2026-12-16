@@ -119,6 +119,7 @@ All checks run **offline** on files the user exports. The script fetches over th
    - Each crawler is counted as **verified** (from a published address), **spoofed** (its name from an address the vendor does not list: robots.txt won't stop it, a firewall or CDN rule will) or **unverified** (the lists are not downloaded, or not all of them). Never call an unverified request genuine.
    - Read it beside step 4: a search or user-fetch bot that robots.txt allows but that made no verified request may not have the site in its index yet; a bot that gets many 4xx/5xx needs those paths fixed before its visits mean interest.
    - Lists older than 14 days are flagged; run `--refresh-ranges` again before a report you will act on.
+   - If `a7s-analytics` (A7s Analytics (A7s.ai)) is connected, you can also read its default read-only `stats:read` tools (`get_ai_readers`, `get_cloudflare_ai_crawlers`, `get_cloudflare_edge_paths`) for AI crawler and AI referral activity when raw server log exports are not on hand; note the data source explicitly and do not conflate it with `crawler-log-report.py`'s IP-verified local log audit.
 6. **Decide policy questions with the user, not for them.** Two are the brand's call: whether to block training crawlers, and whether to opt products into checkout on Google. Present the trade-off and the source.
 7. **Prioritize fixes.** Use the script's `recommendations` array as the backbone.
    - Order by impact: blocked answer engines → content missing from server HTML → broken JSON-LD → feed required attributes → everything else.

@@ -139,7 +139,7 @@
         "tech-seo-audit"
       ],
       "doc_files": 1,
-      "bytes": 20398
+      "bytes": 20798
     },
     {
       "name": "analytics-insights",
@@ -633,7 +633,7 @@
         "send-notification"
       ],
       "doc_files": 1,
-      "bytes": 9983
+      "bytes": 10034
     },
     {
       "name": "content-brief",
@@ -1956,7 +1956,7 @@
         "performance-report"
       ],
       "doc_files": 1,
-      "bytes": 8756
+      "bytes": 9039
     },
     {
       "name": "performance-report",

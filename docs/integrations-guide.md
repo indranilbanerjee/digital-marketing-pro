@@ -183,6 +183,45 @@ You: Which queries have high impressions but low CTR? I want to optimize those p
 
 ---
 
+#### A7s Analytics (A7s.ai) (hosted MCP)
+
+**What it enables:** Website traffic, AI crawler and AI referral traffic, conversion funnels, payment-attributed net revenue, Google Search Console SEO signals, and Cloudflare edge logs from your A7s Analytics (A7s.ai) workspace. Powers the `performance-check`, `funnel-audit`, `attribution-report`, `seo-audit`, and `agent-readiness-audit` skills with live read-only analytics data.
+
+**Connection:** Hosted Streamable HTTP MCP server at `https://a7s.ai/mcp` (opt-in; copy the `a7s-analytics` entry from `.mcp.json.connectors-reference` into `.mcp.json`, or run `claude mcp add --transport http a7s-analytics https://a7s.ai/mcp`). Choose one way to authenticate:
+
+- OAuth 2.1 with PKCE (recommended): keep the `.mcp.json` entry without headers, then run `/mcp` in Claude Code, select `a7s-analytics`, and authorize. In Cowork, add it under **Customize → Connectors** and set Authentication to **"Sign in when needed"**.
+- Workspace API key: create a key under **Settings → API Keys** in A7s.ai and pass it as a Bearer header using the `A7S_API_KEY` environment variable:
+
+```json
+"a7s-analytics": {
+  "type": "http",
+  "url": "https://a7s.ai/mcp",
+  "headers": { "Authorization": "Bearer ${A7S_API_KEY}" }
+}
+```
+
+**Where to get credentials & plans:**
+1. Documentation and OAuth / API key setup: [a7s.ai/docs/mcp](https://a7s.ai/docs/mcp)
+2. Plans and query limits: [a7s.ai/docs/plans-and-limits](https://a7s.ai/docs/plans-and-limits)
+   - **Free ($0):** 5 sites, 100K human pageviews/month (AI crawlers and custom events are not metered), 30-day raw retention, 100 MCP/API queries/month (native payment connectors excluded)
+   - **Indie ($9/mo or $90/yr):** 15 sites, 500K human pageviews/month, 365-day retention, 1,000 MCP/API queries/month, native payment revenue attribution (Stripe, Creem, Waffo, Dodo Payments), and full 16-month GSC backfill
+   - **Pro ($19+/mo):** 2M+ human pageviews/month, unlimited raw retention, 10,000–500,000 MCP/API queries/month, and permanent Cloudflare edge archiving
+
+**Scopes & tools to use:** The baseline read-only scope (`stats:read`, with no write operations or per-call spend) covers representative read-only tools including `list_sites`, `get_workspace_overview`, `get_top_stats`, `get_session_stats`, `get_breakdown`, `get_timeseries`, `get_ai_readers`, `get_realtime`, `get_revenue`, `get_funnel_report`, `get_search_console_summary`, `get_search_queries`, `get_search_pages`, `get_seo_opportunities`, `get_cloudflare_summary`, `get_cloudflare_ai_crawlers`, and `get_cloudflare_edge_paths`. Workspace API keys start read-only with `stats:read` (`site:write` — e.g., `create_annotation`, `create_funnel`, `run_aeo_audit` — and metered `intelligence:spend` are off by default and can be enabled independently on demand). On the OAuth consent screen, `intelligence:spend` starts off, while `site:write` can start preselected when the workspace role permits it and the client requests it — for strictly read-only access, clear write access on the OAuth consent screen or use a read-only `stats:read` API key. DMP's analytics and audit workflows call only `stats:read` tools.
+
+**Executor:** no `connector_executor.py` action selects `a7s-analytics`. The skills call its MCP tools directly, so the resolver does not return an `a7s-analytics` manifest.
+
+**Example usage:**
+```
+You: Compare human traffic, AI referral visits, and attributed net revenue over the last 30 days
+→ Uses get_top_stats, get_ai_readers, and get_revenue (stats:read)
+
+You: Which AI crawlers hit our docs paths at the Cloudflare edge this week, and which queries have SEO opportunities in GSC?
+→ Uses get_cloudflare_ai_crawlers, get_cloudflare_edge_paths, and get_seo_opportunities (stats:read)
+```
+
+---
+
 ### Advertising Platforms
 
 #### Google Ads
