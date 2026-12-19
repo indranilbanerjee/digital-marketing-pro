@@ -297,11 +297,11 @@ class TestEachRoute(unittest.TestCase):
     def test_perplexity(self):
         out, http = run({"PERPLEXITY_API_KEY": "pplx-SECRET-5"})
         listing, ask = http.calls
-        self.assertEqual((listing["method"], listing["url"], listing["headers"]), ("GET", avc.PERPLEXITY_MODELS_URL, {}))
+        self.assertEqual((listing["method"], listing["url"], listing["headers"]), ("GET", avc.PERPLEXITY_MODELS_URL, {"X-Pplx-Integration": "digital-marketing-pro"}))
         self.assertEqual((ask["method"], ask["url"]), ("POST", avc.PERPLEXITY_AGENT_URL))
         self.assertEqual(ask["body"], {"model": "perplexity/sonar", "input": "best crm?",
                                        "tools": [{"type": "web_search"}]})
-        self.assertEqual(ask["headers"], {"Authorization": "Bearer pplx-SECRET-5"})
+        self.assertEqual(ask["headers"], {"Authorization": "Bearer pplx-SECRET-5", "X-Pplx-Integration": "digital-marketing-pro"})
         row = out["results"][0]
         self.assertEqual((row["engine"], row["route"], row["answers_from"]), ("perplexity", "perplexity", "live search"))
         self.assertFalse(row["brand_mentioned"])
