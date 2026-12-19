@@ -554,14 +554,15 @@ def ask_openrouter(http, creds, model, query) -> dict:
 
 def perplexity_models(http) -> list:
     """Perplexity's Agent API model list (no authentication: the key is not sent)."""
-    data = http("GET", PERPLEXITY_MODELS_URL, {}, timeout=LIST_TIMEOUT_S)
+    data = http("GET", PERPLEXITY_MODELS_URL, {"X-Pplx-Integration": "digital-marketing-pro"}, timeout=LIST_TIMEOUT_S)
     return [{"id": m.get("id")} for m in (data.get("data") if isinstance(data, dict) else None) or ()
             if isinstance(m, dict)]
 
 
 def ask_perplexity(http, creds, model, query) -> dict:
     body = {"model": model, "input": query, "tools": [{"type": "web_search"}]}
-    data = http("POST", PERPLEXITY_AGENT_URL, _auth_headers("perplexity", creds), body, secrets=_secrets(creds))
+    headers = {**_auth_headers("perplexity", creds), "X-Pplx-Integration": "digital-marketing-pro"}
+    data = http("POST", PERPLEXITY_AGENT_URL, headers, body, secrets=_secrets(creds))
     if not isinstance(data, dict):
         raise RouteError("Perplexity's answer was not an object")
     if data.get("status") != "completed":
