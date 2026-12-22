@@ -96,7 +96,7 @@ After production signing, verify before publishing:
 | Before 2 Aug 2026 | Cert in hand, key-management in place, production-signing tested end-to-end against [contentcredentials.org/verify](https://contentcredentials.org/verify) |
 | After 2 Aug 2026 | EU AI Act Article 50 enforcement active. Penalties up to €15M / 3% global turnover. |
 
-Article 50 has applied since **2 August 2026**; generative systems already on the market before that date have until **2 December 2026** for the 50(2) machine-readable marking, and content made before 2 August 2026 needs no retroactive label (Commission FAQ on Article 50, updated 2026-07-24). If you don't yet have a production cert, start now: Truepic's onboarding (account → API key → certificate) is the fastest path, and the dev-cert flow keeps your pipeline testable while you wait.
+Article 50 has applied since **2 August 2026**; generative systems already on the market before that date had until **2 December 2026** for the 50(2) machine-readable marking, which now applies to all of them, and content made before 2 August 2026 needs no retroactive label (Commission FAQ on Article 50, updated 2026-07-24). If you don't yet have a production cert, start now: Truepic's onboarding (account → API key → certificate) is the fastest path, and the dev-cert flow keeps your pipeline testable while you wait.
 
 ## Related plugin references
 

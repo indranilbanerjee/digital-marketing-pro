@@ -98,7 +98,7 @@
         "gsc-ai-performance"
       ],
       "doc_files": 5,
-      "bytes": 49794
+      "bytes": 49837
     },
     {
       "name": "agency-dashboard",
@@ -337,7 +337,7 @@
         "check"
       ],
       "doc_files": 1,
-      "bytes": 11448
+      "bytes": 11491
     },
     {
       "name": "campaign-audit",
@@ -713,7 +713,7 @@
         "verify-claims"
       ],
       "doc_files": 18,
-      "bytes": 158939
+      "bytes": 158982
     },
     {
       "name": "content-repurpose",
@@ -797,7 +797,7 @@
         "validate-profile"
       ],
       "doc_files": 57,
-      "bytes": 921276
+      "bytes": 921535
     },
     {
       "name": "continuous-improvement-loop",
@@ -2032,7 +2032,7 @@
       "gates": [],
       "cross_refs": [],
       "doc_files": 1,
-      "bytes": 8250
+      "bytes": 8451
     },
     {
       "name": "prompt-test",
@@ -2385,7 +2385,7 @@
         "tech-seo-audit"
       ],
       "doc_files": 2,
-      "bytes": 19983
+      "bytes": 20294
     },
     {
       "name": "seo-drift",
@@ -2640,7 +2640,7 @@
         "seo-audit"
       ],
       "doc_files": 1,
-      "bytes": 9753
+      "bytes": 10064
     },
     {
       "name": "technical-seo",

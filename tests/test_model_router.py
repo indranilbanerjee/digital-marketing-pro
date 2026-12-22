@@ -913,7 +913,7 @@ class TestOfflineRecord(unittest.TestCase):
             finally:
                 for k, v in old.items():
                     os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
-        self.assertIn("gpt-5.6-sol", str(ctx.exception))
+        self.assertIn("gpt-6.2-sol", str(ctx.exception))
 
 
 class TestPageCap(unittest.TestCase):

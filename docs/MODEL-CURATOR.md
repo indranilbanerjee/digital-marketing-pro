@@ -98,26 +98,26 @@ Sonnet 4.5 retired on 2026-11-30: a job with no model named kept working without
 
 ## Aliases (the public API for "give me the latest X")
 
-| Alias | Resolves to (registry, 2026-12-01) |
+| Alias | Resolves to (registry, 2026-12-22) |
 |---|---|
 | `latest-text-anthropic` | `claude-opus-5-5` (Claude Opus 5.5) |
 | `latest-balanced-anthropic` | `claude-sonnet-5-5` (Claude Sonnet 5.5) |
 | `latest-fast-anthropic` | `claude-haiku-5-5` (Claude Haiku 5.5) |
-| `latest-text-openai` | `gpt-6-astra` (GPT-6 Astra) |
-| `latest-balanced-openai` | `gpt-6.1-sol` (GPT-6.1 Sol) |
+| `latest-text-openai` | `gpt-6.2-astra` (GPT-6.2 Astra) |
+| `latest-balanced-openai` | `gpt-6.2-sol` (GPT-6.2 Sol) |
 | `latest-fast-openai` | `gpt-6-luna` (GPT-6 Luna) |
 | `latest-image-openai` | `gpt-image-2.6-sunburst` (GPT Image 2.6 Sunburst) |
-| `latest-text-google` | `gemini-4-argon` (Gemini 4 Argon) |
+| `latest-text-google` | `gemini-4-carbon` (Gemini 4 Carbon) |
 | `latest-balanced-google` | `gemini-3.8-flash` (Gemini 3.8 Flash) |
 | `latest-fast-google` | `gemini-3.5-flash-lite` (Gemini 3.5 Flash-Lite) |
 | `latest-vision-google` | `gemini-3.8-flash` (Gemini 3.8 Flash) |
-| `latest-multimodal-google` | `gemini-omni-1.1-flash` (Gemini Omni Flash 1.1) |
+| `latest-multimodal-google` | `gemini-omni-1.2-flash` (Gemini Omni Flash 1.2) |
 | `latest-image-google` | `gemini-3-pro-image` (Nano Banana Pro (Gemini 3 Pro Image)) |
 | `latest-image-balanced-google` | `gemini-nano-banana-2.1` (Nano Banana 2.1) |
 | `latest-image-edit-google` | `gemini-3-pro-image` (Nano Banana Pro (Gemini 3 Pro Image)) |
 | `latest-image-photoreal-google` | `gemini-3-pro-image` (Nano Banana Pro (Gemini 3 Pro Image)) |
 | `latest-video-google` | `veo-3.1-generate-001` (Veo 3.1) |
-| `latest-video-gemini-api` | `gemini-omni-1.1-flash` (Gemini Omni Flash 1.1) |
+| `latest-video-gemini-api` | `gemini-omni-1.2-flash` (Gemini Omni Flash 1.2) |
 | `latest-video-wavespeed` | `kwaivgi/kling-v3.0-pro/image-to-video` (Kling v3.0 Pro (image-to-video)) |
 | `latest-image-character-higgsfield` | `higgsfield-soul-v2` (Higgsfield Soul v2) |
 | `latest-text-evolink` | `gpt-5.2` (GPT-5.2) |
@@ -225,14 +225,14 @@ Then either point the relevant alias at the new id, or leave the alias alone and
 
 Change `status` to `"deprecated"` and add `replacement_id`. The resolver will auto-fall-forward for any script that resolves through an alias OR through `--model` validation.
 
-When the replacement depends on where the request goes, add `replacement_by_backend` beside `replacement_id`. `veo-3.1-generate-preview` shut down on the Gemini API, where Google names `gemini-omni-1.1-flash`; on Vertex AI the GA model is `veo-3.1-generate-001`, which the Gemini API does not serve:
+When the replacement depends on where the request goes, add `replacement_by_backend` beside `replacement_id`. `veo-3.1-generate-preview` shut down on the Gemini API, where Google names `gemini-omni-1.2-flash`; on Vertex AI the GA model is `veo-3.1-generate-001`, which the Gemini API does not serve:
 
 ```json
 {
   "id": "veo-3.1-generate-preview",
   "status": "retired",
   "replacement_id": "veo-3.1-generate-001",
-  "replacement_by_backend": {"gemini-api": "gemini-omni-1.1-flash", "vertex": "veo-3.1-generate-001"}
+  "replacement_by_backend": {"gemini-api": "gemini-omni-1.2-flash", "vertex": "veo-3.1-generate-001"}
 }
 ```
 

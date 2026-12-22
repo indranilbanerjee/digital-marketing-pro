@@ -1,15 +1,15 @@
 {
   "$comment": "Canonical model registry for the Neelverse Marketing Suite (DMP / ContentForge / SocialForge). Update this file then run scripts/sync_model_registry.sh to distribute: each sibling copy is this file minus the DMP-only families listed in scripts/registry_mirror.py. The resolver consults this registry to map human-readable aliases to concrete model IDs and to warn when a deprecated model is being used. See refresh_models.py to poll provider APIs for drift.",
   "schema_version": "1.0",
-  "last_updated": "2026-12-01",
-  "last_updated_by": "Anthropic models overview and model deprecations read 2026-12-01: Claude Fable 5.2 and Mythos 5.2 added (launched 2026-11-09), Fable 5.1 no longer current. Earlier the same day: vendor pages read 2026-12-01 (Anthropic model deprecations, OpenAI deprecations and models, Vertex AI model versions): Sonnet 4.5 retired, Opus 4.5 deprecated (retires 2027-01-22), Haiku 4.5 re-checked, Veo 3.1 retirement moved to 2027-05-04 or later, gpt-image-1.5 and gpt-image-1-mini retired, gpt-image-2 deprecated, the gpt-image-2.6 pair added (DMP 3.43.0)",
-  "next_review_due": "2027-01-15",
+  "last_updated": "2026-12-22",
+  "last_updated_by": "Vendor pages read 2026-12-22 (Anthropic, OpenAI and Gemini API deprecations and models, Vertex AI model versions): gpt-5 family and o3 retired; Claude Opus 5.6 and Sonnet 5.6, GPT-6.2 Sol and Astra, GPT-6.3 Astra, Gemini 4 Carbon, Gemini Omni Flash 1.2 and Nano Banana 3 added; Gemini 4 Argon, Omni Flash 1.1, Gemini 2.5 Pro and Flash now rerouted by Google; Opus 4.1 and Imagen 4 dropped, over 120 days after they retired.",
+  "next_review_due": "2027-01-26",
   "stewardship_policy": "Re-validate at least quarterly OR whenever a script call returns a 404 / deprecation warning. Frontier model landscape shifts every ~6 weeks; treat any entry older than 3 months as suspect. Verify the next time `refresh_models.py` reports drift, or before any new feature ship.",
   "param_compatibility_notes": {
     "anthropic_sampling_parameters": "From API version 2026-10-21 (the current SDK and CLI majors) temperature, top_p and top_k are removed from Messages and Message Batches requests for EVERY model: a request that sends any of them returns HTTP 400, even at the default value. On the older version 2023-06-01, Claude 4.7 and later (Opus 4.7, 4.8, 5, 5.5, Sonnet 5, 5.5, Fable 5, 5.1, Haiku 5.5) and Claude Mythos Preview already return 400 for a non-default value. Omit all three on every Anthropic call. Sources: https://platform.claude.com/docs/en/about-claude/model-deprecations (API parameter deprecations) and https://platform.claude.com/docs/en/api/migration-2026-10-21. Read 2026-10-27.",
     "gemini_sampling_params": "Gemini API deprecated temperature, top_p and top_k on 2026-07-21 (changelog). Omit them. Source: https://ai.google.dev/gemini-api/docs/changelog",
     "openai_video": "OpenAI has NO video generation model as of 2026-10-04: the Sora 2 models and the Videos API shut down 2026-09-24 with no replacement listed. Source: https://developers.openai.com/api/docs/deprecations",
-    "veo_backend": "Veo 3.1 is served by Vertex AI only (veo-3.1-generate-001 and veo-3.1-fast-generate-001, GA since 2025-11-17, retirement 'November 17, 2026 or later'). The Gemini API shut every Veo 3.1 PREVIEW id on 2026-10-22 and lists no Veo model; its video model is gemini-omni-1.1-flash, called with client.interactions.create (google-genai >= 2.28.0). A GEMINI_API_KEY alone cannot make a Veo clip. Veo 3.1 takes 4, 6 or 8 second clips only. Sources: Vertex model-versions and Veo 3.1 pages, Gemini API deprecations and Omni pages, read 2026-10-27."
+    "veo_backend": "Veo 3.1 is served by Vertex AI only (veo-3.1-generate-001 and veo-3.1-fast-generate-001, GA since 2025-11-17, retirement 'May 4, 2027 or later'). The Gemini API shut every Veo 3.1 PREVIEW id on 2026-10-22 and lists no Veo model; its video model is gemini-omni-1.2-flash, called with client.interactions.create (google-genai >= 2.28.0). A GEMINI_API_KEY alone cannot make a Veo clip. Veo 3.1 takes 4, 6 or 8 second clips only. Sources: Vertex model-versions and Veo 3.1 pages, Gemini API deprecations and Omni pages, read 2026-12-22."
   },
   "tiers": {
     "frontier": "Best-in-class capability, highest cost. Use for complex reasoning, multi-step planning, agentic flows.",
@@ -112,18 +112,6 @@
       "replacement_id": "claude-opus-5-5"
     },
     {
-      "id": "claude-opus-4-1-20250805",
-      "vendor": "anthropic",
-      "family": "claude",
-      "display_name": "Claude Opus 4.1",
-      "status": "retired",
-      "released": "2025-08",
-      "deprecation_date": "2026-06-05",
-      "shutdown_date": "2026-08-05",
-      "replacement_id": "claude-opus-4-8",
-      "notes": "Retired 2026-08-05. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations"
-    },
-    {
       "id": "claude-sonnet-4-6",
       "vendor": "anthropic",
       "family": "claude",
@@ -162,8 +150,8 @@
         "writing",
         "analysis"
       ],
-      "notes": "Retired 2026-11-30 (deprecated 2026-09-30; the retirement covers the dateless alias claude-sonnet-4-5). Replacement claude-sonnet-5-5. Source: https://platform.claude.com/docs/en/about-claude/model-deprecations, read 2026-12-01.",
-      "replacement_id": "claude-sonnet-5-5",
+      "notes": "Retired 2026-11-30 (deprecated 2026-09-30; the retirement covers the dateless alias claude-sonnet-4-5). Replacement claude-sonnet-5-6 (page read 2026-12-22; claude-sonnet-5-5 before). Source: https://platform.claude.com/docs/en/about-claude/model-deprecations, read 2026-12-01.",
+      "replacement_id": "claude-sonnet-5-6",
       "deprecation_date": "2026-09-30",
       "shutdown_date": "2026-11-30"
     },
@@ -186,9 +174,9 @@
         "low-latency UX",
         "cheap batch work"
       ],
-      "notes": "Legacy but Active. Its 'not sooner than 2026-10-15' window is open and no deprecation notice had been issued on 2026-12-01 (retirement_checked); at least 60 days' notice is promised before retirement. Prefer claude-haiku-5-5.",
+      "notes": "Legacy but Active. Its 'not sooner than 2026-10-15' window is open and no deprecation notice had been issued on 2026-12-22 (retirement_checked); at least 60 days' notice is promised before retirement. Prefer claude-haiku-5-5.",
       "replacement_id": "claude-haiku-5-5",
-      "retirement_checked": "2026-12-01"
+      "retirement_checked": "2026-12-22"
     },
     {
       "id": "gpt-5.5",
@@ -296,67 +284,67 @@
       "vendor": "openai",
       "family": "gpt",
       "display_name": "GPT-5",
-      "status": "deprecated",
+      "status": "retired",
       "released": "2025-08",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-sol",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-sol. Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6.2-sol",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6.2-sol. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "gpt-5-mini",
       "vendor": "openai",
       "family": "gpt",
       "display_name": "GPT-5 mini",
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-terra",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-terra. Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6.1-terra",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6.1-terra. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "gpt-5-nano",
       "vendor": "openai",
       "family": "gpt",
       "display_name": "GPT-5 nano",
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-luna",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-luna. Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6-luna",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6-luna. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "gpt-5-pro",
       "vendor": "openai",
       "family": "gpt",
       "display_name": "GPT-5 Pro",
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-sol",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-sol (reasoning.mode: pro). Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6.2-sol",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6.2-sol (reasoning.mode: pro). Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "o3-2025-04-16",
       "vendor": "openai",
       "family": "openai-o",
       "display_name": "OpenAI o3",
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-sol",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-sol. Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6.2-sol",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6.2-sol. Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "o3-pro-2025-06-10",
       "vendor": "openai",
       "family": "openai-o",
       "display_name": "OpenAI o3-pro",
-      "status": "deprecated",
+      "status": "retired",
       "deprecation_date": "2026-06-11",
       "shutdown_date": "2026-12-11",
-      "replacement_id": "gpt-5.6-sol",
-      "notes": "Shutdown 2026-12-11. Replacement gpt-5.6-sol (reasoning.mode: pro). Source: https://developers.openai.com/api/docs/deprecations"
+      "replacement_id": "gpt-6.2-sol",
+      "notes": "Shut down 2026-12-11. Replacement gpt-6.2-sol (reasoning.mode: pro). Source: https://developers.openai.com/api/docs/deprecations (read 2026-12-22)."
     },
     {
       "id": "gpt-4o-2024-05-13",
@@ -489,7 +477,7 @@
         "native multimodal: video understanding, audio + image + text in one call"
       ],
       "notes": "Preview. Shutdown 2026-10-22 (Gemini API deprecations). The 2026-10-04 note 'shut down 2026-09-30' is not on the page.",
-      "replacement_id": "gemini-omni-1.1-flash",
+      "replacement_id": "gemini-omni-1.2-flash",
       "shutdown_date": "2026-10-22"
     },
     {
@@ -527,7 +515,7 @@
       "status": "deprecated",
       "released": "2026-05-28",
       "notes": "Deprecated 2026-10-06, no shutdown date announced (Gemini API changelog). Unique capability retained: video-to-image.",
-      "replacement_id": "gemini-nano-banana-2.1",
+      "replacement_id": "gemini-nano-banana-3",
       "deprecation_date": "2026-10-06"
     },
     {
@@ -545,20 +533,22 @@
       "vendor": "google",
       "family": "gemini",
       "display_name": "Gemini 2.5 Pro",
-      "status": "supported",
+      "status": "deprecated",
       "released": "2025-06-17",
-      "replacement_id": "gemini-3.1-pro-preview",
-      "notes": "Not deprecated. Since 2026-09-18 access is limited to projects that used the 2.5 models before; served 'until further notice', no shutdown date announced (Gemini API deprecations, read 2026-10-27). The 2026-10-16 shutdown recorded on 2026-10-04 is not on the page. For new work use gemini-3.5-flash-lite or gemini-3.8-flash."
+      "replacement_id": "gemini-3.8-flash",
+      "notes": "Gemini API: since 2026-12-01 requests go to gemini-3.8-flash at its rates. Vertex AI: retired 2026-10-20. Both pages read 2026-12-22.",
+      "deprecation_date": "2026-12-01"
     },
     {
       "id": "gemini-2.5-flash",
       "vendor": "google",
       "family": "gemini",
       "display_name": "Gemini 2.5 Flash",
-      "status": "supported",
+      "status": "deprecated",
       "released": "2025-06-17",
-      "replacement_id": "gemini-3.6-flash",
-      "notes": "Not deprecated. Since 2026-09-18 access is limited to projects that used the 2.5 models before; served 'until further notice', no shutdown date announced (Gemini API deprecations, read 2026-10-27). The 2026-10-16 shutdown recorded on 2026-10-04 is not on the page. For new work use gemini-3.5-flash-lite or gemini-3.8-flash."
+      "replacement_id": "gemini-3.5-flash-lite",
+      "notes": "Gemini API: since 2026-12-01 requests go to gemini-3.5-flash-lite at its rates. Vertex AI: retired 2026-10-20. Both pages read 2026-12-22.",
+      "deprecation_date": "2026-12-01"
     },
     {
       "id": "gemini-2.5-flash-lite",
@@ -568,18 +558,7 @@
       "status": "supported",
       "released": "2025-07-22",
       "replacement_id": "gemini-3.5-flash-lite",
-      "notes": "Not deprecated. Since 2026-09-18 access is limited to projects that used the 2.5 models before; served 'until further notice', no shutdown date announced (Gemini API deprecations, read 2026-10-27). The 2026-10-16 shutdown recorded on 2026-10-04 is not on the page. For new work use gemini-3.5-flash-lite or gemini-3.8-flash."
-    },
-    {
-      "id": "imagen-4",
-      "vendor": "google",
-      "family": "imagen",
-      "display_name": "Imagen 4",
-      "status": "retired",
-      "deprecation_date": "2026-06-15",
-      "replacement_id": "gemini-nano-banana-2.1",
-      "notes": "All Imagen 4.0 models shut down 2026-08-17. Source: https://ai.google.dev/gemini-api/docs/deprecations",
-      "shutdown_date": "2026-08-17"
+      "notes": "Gemini API: no shutdown date announced. Vertex AI: retired 2026-10-20. Both pages read 2026-12-22. For new work use gemini-3.5-flash-lite or gemini-3.8-flash."
     },
     {
       "id": "veo-3.1-generate-preview",
@@ -599,7 +578,7 @@
       "notes": "Shut down 2026-10-22 on the Gemini API (Gemini API deprecations, read 2026-10-27). The replacement depends on the backend: gemini-omni-1.1-flash on the Gemini API, veo-3.1-generate-001 on Vertex AI (which the Gemini API does not serve). replacement_id keeps the Vertex id for readers of one id.",
       "replacement_id": "veo-3.1-generate-001",
       "replacement_by_backend": {
-        "gemini-api": "gemini-omni-1.1-flash",
+        "gemini-api": "gemini-omni-1.2-flash",
         "vertex": "veo-3.1-generate-001"
       },
       "shutdown_date": "2026-10-22"
@@ -618,10 +597,10 @@
         "text-to-video",
         "image-to-video up to 8s"
       ],
-      "notes": "GA on Vertex AI. Retirement 'May 4, 2027 or later' (Vertex model versions page, read 2026-12-01; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash (released 2026-11-05) as the replacement. Vertex AI ONLY: not served by the Gemini API. 4, 6 or 8 second clips; 9:16 and 16:9; 720p/1080p; 24 fps; up to 4 videos per prompt; text, image, first/last frame and reference-image input; extension.",
+      "notes": "GA on Vertex AI. Retirement 'May 4, 2027 or later' (Vertex model versions page, read 2026-12-22; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash (released 2026-11-05) as the replacement. Vertex AI ONLY: not served by the Gemini API. 4, 6 or 8 second clips; 9:16 and 16:9; 720p/1080p; 24 fps; up to 4 videos per prompt; text, image, first/last frame and reference-image input; extension.",
       "released": "2025-11-17",
       "tentative_retirement": "2027-05-04",
-      "retirement_checked": "2026-12-01",
+      "retirement_checked": "2026-12-22",
       "docs_url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions"
     },
     {
@@ -713,7 +692,7 @@
       "released": "2026-03",
       "deprecation_date": "2026-10-01",
       "shutdown_date": "2027-04-01",
-      "replacement_id": "gpt-6-sol",
+      "replacement_id": "gpt-6.2-sol",
       "best_for": [
         "general production workloads",
         "cost-sensitive reasoning"
@@ -1051,6 +1030,29 @@
       "tentative_retirement": "2027-09-22"
     },
     {
+      "id": "claude-opus-5-6",
+      "vendor": "anthropic",
+      "family": "claude",
+      "display_name": "Claude Opus 5.6",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-12",
+      "context_window": 1000000,
+      "best_for": [
+        "complex agentic coding",
+        "enterprise work",
+        "agentic workflows"
+      ],
+      "api_endpoint": "https://api.anthropic.com/v1/messages",
+      "docs_url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "notes": "Launched 2026-12-21. 1M context, 128K output, thinking always on, default effort medium. Stricter than Opus 5.5: needs 30-day data retention unless the organization is eligible for zero retention, and refuses budget_tokens, an assistant prefill and a forced tool_choice (migration guide, read 2026-12-22). latest-text-anthropic stays on claude-opus-5-5 until this model is 14 days old, the router's own rule.",
+      "tentative_retirement": "2027-12-21"
+    },
+    {
       "id": "claude-sonnet-5-5",
       "vendor": "anthropic",
       "family": "claude",
@@ -1072,6 +1074,29 @@
       "docs_url": "https://platform.claude.com/docs/en/docs/about-claude/models/overview",
       "notes": "Launched 2026-09-28. Replacement for claude-sonnet-4-5-20250929. Retirement not sooner than 2027-09-28.",
       "tentative_retirement": "2027-09-28"
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "vendor": "anthropic",
+      "family": "claude",
+      "display_name": "Claude Sonnet 5.6",
+      "tier": "balanced",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-12",
+      "context_window": 1000000,
+      "best_for": [
+        "speed + intelligence balance",
+        "high-volume content",
+        "fast agents"
+      ],
+      "api_endpoint": "https://api.anthropic.com/v1/messages",
+      "docs_url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "notes": "Launched 2026-12-21. 1M context, 128K output, thinking always on, default effort medium. Same request rules as Opus 5.6 (read 2026-12-22). latest-balanced-anthropic stays on claude-sonnet-5-5 until this model is 14 days old, the router's own rule.",
+      "tentative_retirement": "2027-12-21"
     },
     {
       "id": "claude-fable-5-2",
@@ -1129,7 +1154,7 @@
         "text",
         "vision"
       ],
-      "status": "current",
+      "status": "supported",
       "released": "2026-09",
       "context_window": 1050000,
       "best_for": [
@@ -1138,8 +1163,52 @@
         "agentic workflows"
       ],
       "api_endpoint": "https://api.openai.com/v1/chat/completions",
-      "notes": "Top text model on the OpenAI models page (2026-10-04); reasoning built in.",
+      "notes": "Older Astra model; no deprecation notice on 2026-12-22.",
       "docs_url": "https://developers.openai.com/api/docs/models"
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "vendor": "openai",
+      "family": "gpt",
+      "display_name": "GPT-6.2 Astra",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-11",
+      "context_window": 1050000,
+      "best_for": [
+        "frontier reasoning",
+        "coding",
+        "agentic workflows"
+      ],
+      "api_endpoint": "https://api.openai.com/v1/chat/completions",
+      "notes": "Released 2026-11-17 (OpenAI changelog, read 2026-12-22). No deprecation notice.",
+      "docs_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "vendor": "openai",
+      "family": "gpt",
+      "display_name": "GPT-6.3 Astra",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-12",
+      "context_window": 1050000,
+      "best_for": [
+        "frontier reasoning",
+        "coding",
+        "agentic workflows"
+      ],
+      "api_endpoint": "https://api.openai.com/v1/chat/completions",
+      "notes": "Released 2026-12-11; the flagship on the OpenAI models page (read 2026-12-22). 1.05M context, 128K output. latest-text-openai stays on gpt-6.2-astra until this model is 14 days old, the router's own rule.",
+      "docs_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
     },
     {
       "id": "gpt-6.1-sol",
@@ -1151,7 +1220,7 @@
         "text",
         "vision"
       ],
-      "status": "current",
+      "status": "supported",
       "released": "2026-09",
       "context_window": 1050000,
       "best_for": [
@@ -1159,8 +1228,29 @@
         "production workloads"
       ],
       "api_endpoint": "https://api.openai.com/v1/chat/completions",
-      "notes": "Featured balanced model on the OpenAI models page (read 2026-10-27): 1.05M context, knowledge cutoff 2026-04-30. gpt-6-sol, which the deprecations page names as the replacement for gpt-5.1 and gpt-5.3-codex, is the older Sol model; it has its own model page (read 2026-10-27) and its own entry here.",
+      "notes": "Older Sol model; no deprecation notice on 2026-12-22. gpt-6.2-sol is the featured one.",
       "docs_url": "https://developers.openai.com/api/docs/models"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "vendor": "openai",
+      "family": "gpt",
+      "display_name": "GPT-6.2 Sol",
+      "tier": "balanced",
+      "modality": [
+        "text",
+        "vision"
+      ],
+      "status": "current",
+      "released": "2026-11",
+      "context_window": 1050000,
+      "best_for": [
+        "balanced quality/cost",
+        "production workloads"
+      ],
+      "api_endpoint": "https://api.openai.com/v1/chat/completions",
+      "notes": "Released 2026-11-17; the balanced model the OpenAI models page features (read 2026-12-22). 1.05M context, 128K output. Refuses reasoning effort 'none'; tool calling needs the Responses API. Named the replacement for the gpt-5, o3, gpt-5.1 and gpt-5.3-codex families.",
+      "docs_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
     },
     {
       "id": "gpt-6-sol",
@@ -1178,7 +1268,7 @@
         "complex coding",
         "agentic workflows"
       ],
-      "replacement_id": "gpt-6.1-sol",
+      "replacement_id": "gpt-6.2-sol",
       "api_endpoint": "https://api.openai.com/v1/chat/completions",
       "docs_url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
       "notes": "Own model page (read 2026-10-27): 'See GPT-6.1 Sol for the newer Sol model'; not on the models overview. 1.05M context, 128K max output, knowledge cutoff 2026-04-20. Not deprecated on the deprecations page (read 2026-10-27), which names it as the replacement for gpt-5.1 and gpt-5.3-codex. Function calling on Chat Completions needs reasoning_effort none; the Responses API has the full tool set. Release month not stated, so left out. For new work use gpt-6.1-sol."
@@ -1314,7 +1404,7 @@
         "video",
         "video-gen"
       ],
-      "status": "current",
+      "status": "deprecated",
       "released": "2026-08",
       "best_for": [
         "production workloads",
@@ -1322,8 +1412,34 @@
         "image understanding",
         "AI Mode backbone"
       ],
-      "notes": "GA 2026-08-27; Stable; no shutdown date. The Gemini API's video model (generation, editing, first/last-frame interpolation, extension, native audio, SynthID). Called with client.interactions.create(model=..., input=[...]) and base64 output_video, NOT generate_videos; the Omni model enum arrived in google-genai 2.28.0 (2026-10-02). Not wired as latest-video-google.",
-      "docs_url": "https://ai.google.dev/gemini-api/docs/models"
+      "notes": "Since 2026-12-10 requests go to gemini-omni-1.2-flash at its rates (Gemini API deprecations page, read 2026-12-22).",
+      "docs_url": "https://ai.google.dev/gemini-api/docs/models",
+      "deprecation_date": "2026-12-10",
+      "replacement_id": "gemini-omni-1.2-flash"
+    },
+    {
+      "id": "gemini-omni-1.2-flash",
+      "vendor": "google",
+      "family": "gemini",
+      "display_name": "Gemini Omni Flash 1.2",
+      "tier": "frontier-video",
+      "modality": [
+        "text",
+        "vision",
+        "audio",
+        "video",
+        "video-gen"
+      ],
+      "status": "current",
+      "released": "2026-11",
+      "best_for": [
+        "production workloads",
+        "vision-text",
+        "image understanding",
+        "AI Mode backbone"
+      ],
+      "notes": "GA 2026-11-05; no shutdown date (read 2026-12-22). The Gemini API's video model: 3 to 15 seconds, 16:9 or 9:16, 360p to 4K (1080p and 4K upscaled), up to 6 reference images. Called with client.interactions.create(model=..., input=[...]) and base64 output_video, NOT generate_videos. Not wired as latest-video-google.",
+      "docs_url": "https://aistudio.google.com/docs/models/gemini-omni-1.2-flash"
     },
     {
       "id": "claude-haiku-5-5",
@@ -1479,7 +1595,7 @@
         "vision",
         "audio"
       ],
-      "status": "current",
+      "status": "deprecated",
       "released": "2026-10-13",
       "context_window": 1048576,
       "best_for": [
@@ -1489,7 +1605,31 @@
         "long decodes up to 1M tokens"
       ],
       "docs_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
-      "notes": "GA 2026-10-13 (Gemini API changelog). Inputs text, image, video, audio, PDF; output text only (no image or audio generation, no Live API). Max output 65,536 (up to 1,048,576 with long decode). Thinking levels low/medium/high. No shutdown date announced. Whether it accepts temperature/top_p/top_k is UNVERIFIED: omit them."
+      "notes": "Gemini API: deprecated 2026-12-15; requests from existing projects go to gemini-4-carbon at its rates, and new projects cannot call it. Vertex AI still lists it as GA, retirement 2027-10-13 or later. Both pages read 2026-12-22.",
+      "deprecation_date": "2026-12-15",
+      "replacement_id": "gemini-4-carbon"
+    },
+    {
+      "id": "gemini-4-carbon",
+      "vendor": "google",
+      "family": "gemini",
+      "display_name": "Gemini 4 Carbon",
+      "tier": "frontier",
+      "modality": [
+        "text",
+        "vision",
+        "audio"
+      ],
+      "status": "current",
+      "released": "2026-11",
+      "best_for": [
+        "complex coding",
+        "agentic work",
+        "math and science",
+        "long decodes up to 1M tokens"
+      ],
+      "docs_url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "notes": "Released 2026-11-10; no shutdown date (Gemini API deprecations page, read 2026-12-22). Takes over requests sent to gemini-4-argon since 2026-12-15. Omit temperature, top_p and top_k."
     },
     {
       "id": "gemini-3.6-flash",
@@ -1508,7 +1648,7 @@
         "general agentic and everyday tasks"
       ],
       "docs_url": "https://ai.google.dev/gemini-api/docs/models",
-      "notes": "Previous-generation Flash, Stable; released 2026-07-21. No shutdown date announced. gemini-3.5-flash requests are routed here."
+      "notes": "Previous-generation Flash, Stable; released 2026-07-21. No shutdown date announced. gemini-3.5-flash requests are routed here. Vertex AI retires it on 2027-01-28 and names gemini-4-hydrogen (read 2026-12-22)."
     },
     {
       "id": "gemini-3.7-flash",
@@ -1526,7 +1666,7 @@
       "deprecation_date": "2026-10-08",
       "replacement_id": "gemini-3.8-flash",
       "docs_url": "https://ai.google.dev/gemini-api/docs/deprecations",
-      "notes": "Deprecated 2026-10-08. The endpoint is not shutting down: requests are routed to gemini-3.8-flash; no longer selectable in AI Studio."
+      "notes": "Deprecated 2026-10-08. The endpoint is not shutting down: requests are routed to gemini-3.8-flash; no longer selectable in AI Studio. Vertex AI retires it on 2027-01-28 and names gemini-4-hydrogen (read 2026-12-22)."
     },
     {
       "id": "gemini-3.5-flash-lite",
@@ -1569,6 +1709,27 @@
       ],
       "docs_url": "https://ai.google.dev/gemini-api/docs/models",
       "notes": "GA 2026-10-06. Update to Nano Banana 2 (gemini-3.1-flash-image), deprecated the same day with no shutdown date announced. No shutdown date for 2.1."
+    },
+    {
+      "id": "gemini-nano-banana-3",
+      "vendor": "google",
+      "family": "gemini",
+      "display_name": "Nano Banana 3",
+      "tier": "balanced-image",
+      "modality": [
+        "image-gen",
+        "image-edit"
+      ],
+      "status": "current",
+      "released": "2026-12",
+      "best_for": [
+        "up-to-8K output",
+        "native transparency",
+        "text rendering",
+        "up to 14 reference images"
+      ],
+      "docs_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+      "notes": "GA 2026-12-08 on the paid tier only (no free tier); 1K to 8K. Google names it the replacement for gemini-3.1-flash-image and Imagen 4 (read 2026-12-22). latest-image-balanced-google stays on gemini-nano-banana-2.1, which has no shutdown date: this one has not been run through the plugins' image scripts yet."
     },
     {
       "id": "gemini-3.1-flash-lite-image",
@@ -1625,8 +1786,8 @@
         "video extension"
       ],
       "docs_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate",
-      "notes": "Vertex AI only; GA; retirement 'May 4, 2027 or later' (Vertex model versions, read 2026-12-01; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash as the replacement. 4, 6 or 8 seconds; 9:16 and 16:9; 720p and 1080p; 24 fps.",
-      "retirement_checked": "2026-12-01"
+      "notes": "Vertex AI only; GA; retirement 'May 4, 2027 or later' (Vertex model versions, read 2026-12-22; it was 'November 17, 2026 or later' on 2026-10-27). That page names gemini-omni-1.2-flash as the replacement. 4, 6 or 8 seconds; 9:16 and 16:9; 720p and 1080p; 24 fps.",
+      "retirement_checked": "2026-12-22"
     },
     {
       "id": "veo-3.1-lite-generate-001",
@@ -1876,21 +2037,21 @@
     "latest-text-anthropic": "claude-opus-5-5",
     "latest-balanced-anthropic": "claude-sonnet-5-5",
     "latest-fast-anthropic": "claude-haiku-5-5",
-    "latest-text-openai": "gpt-6-astra",
-    "latest-balanced-openai": "gpt-6.1-sol",
+    "latest-text-openai": "gpt-6.2-astra",
+    "latest-balanced-openai": "gpt-6.2-sol",
     "latest-fast-openai": "gpt-6-luna",
     "latest-image-openai": "gpt-image-2.6-sunburst",
-    "latest-text-google": "gemini-4-argon",
+    "latest-text-google": "gemini-4-carbon",
     "latest-balanced-google": "gemini-3.8-flash",
     "latest-fast-google": "gemini-3.5-flash-lite",
     "latest-vision-google": "gemini-3.8-flash",
-    "latest-multimodal-google": "gemini-omni-1.1-flash",
+    "latest-multimodal-google": "gemini-omni-1.2-flash",
     "latest-image-google": "gemini-3-pro-image",
     "latest-image-balanced-google": "gemini-nano-banana-2.1",
     "latest-image-edit-google": "gemini-3-pro-image",
     "latest-image-photoreal-google": "gemini-3-pro-image",
     "latest-video-google": "veo-3.1-generate-001",
-    "latest-video-gemini-api": "gemini-omni-1.1-flash",
+    "latest-video-gemini-api": "gemini-omni-1.2-flash",
     "latest-video-wavespeed": "kwaivgi/kling-v3.0-pro/image-to-video",
     "latest-image-character-higgsfield": "higgsfield-soul-v2",
     "latest-text-evolink": "gpt-5.2",

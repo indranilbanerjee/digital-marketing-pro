@@ -6,6 +6,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ---
 
+## [Unreleased]
+
+### Model list, Google update dates and EU AI Act wording re-read on 2026-12-22
+
+- `scripts/model_registry.json` follows the vendors' pages as read on 2026-12-22. GPT-5 and o3 are retired (shut down 2026-12-11); Google sends requests for Gemini 4 Argon, Gemini Omni Flash 1.1, Gemini 2.5 Pro and Gemini 2.5 Flash to newer models. Added: Claude Opus 5.6 and Sonnet 5.6, GPT-6.2 Sol and Astra, GPT-6.3 Astra, Gemini 4 Carbon, Gemini Omni Flash 1.2 and Nano Banana 3. Claude Opus 4.1 and Imagen 4 are dropped, over 120 days after they retired.
+- `latest-text-openai`, `latest-balanced-openai`, `latest-text-google`, `latest-multimodal-google` and `latest-video-gemini-api` move to current models. Models less than 14 days old, and Nano Banana 3, are listed but no alias points at them yet.
+- `scripts/model_hints.json`: OpenAI's deprecations record is re-read, with the replacements the page names now. The weekly dated check had failed since 2026-12-07 over this record and the registry.
+- Google core updates: the skills said the December 2026 core update started on 24 November. That was the pre-announcement; it was released on 2 December and finished on 18 December. The December spam update (8-9 December) and the pre-announced January 2027 core update are added. Reported by @MichaelVIU in [issue 29](https://github.com/indranilbanerjee/digital-marketing-pro/issues/29).
+- EU AI Act Article 50(2): the grace period for older generative systems ended on 2 December 2026, and the text no longer says it is running.
+- `scripts/paid_products.json`: Google's AI Brief is a closed beta in eight languages, not only announced. The three TikTok rows are re-read at trade press and still say reported.
+
 ## [3.47.0] - 2026-12-02
 
 Upgrading: nothing migrates. SEO runs now save in `~/.claude-marketing/brands/{brand}/seo/`; runs earlier versions saved in the plugin data folder are still read, read only. The goldfish review raises fewer flags on figures a plan works out from the brief, and may raise a new one on a table row whose only mark is tied to another cell's number (see [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md)).

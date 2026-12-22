@@ -31,7 +31,7 @@ Exit codes (CLI):
        the backend (the entry has replacement_by_backend) and no listed --backend was given
 
 A replacement can depend on the service a request goes to: veo-3.1-generate-preview's is
-gemini-omni-1.1-flash on the Gemini API and veo-3.1-generate-001 on Vertex AI. An entry with
+gemini-omni-1.2-flash on the Gemini API and veo-3.1-generate-001 on Vertex AI. An entry with
 replacement_by_backend is never forwarded to one backend's id without --backend (backend= in Python).
 """
 
