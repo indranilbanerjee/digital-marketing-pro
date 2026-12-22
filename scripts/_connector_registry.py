@@ -496,6 +496,31 @@ CONNECTOR_REGISTRY = {
                     "performance-check", "cohort-analysis", "funnel-audit",
                 ],
             },
+            "a7s-analytics": {
+                "transport": "http",
+                "url": "https://a7s.ai/mcp",
+                "setup_note": ("OAuth 2.1 with PKCE on first connect: add to .mcp.json (or run "
+                               "'claude mcp add --transport http a7s-analytics https://a7s.ai/mcp'), "
+                               "then run /mcp in Claude Code, select a7s-analytics and sign in. "
+                               "In Cowork: Customize > Connectors, add a7s-analytics and set Authentication "
+                               "to 'Sign in when needed'. Or create a workspace API key under "
+                               "Settings > API Keys and pass it as an 'Authorization: Bearer a7s_...' header. "
+                               "Baseline read-only stats:read scope covers traffic, AI crawlers and referrals, "
+                               "funnels, payment-attributed revenue, GSC SEO signals and Cloudflare edge logs. "
+                               "API keys start read-only with stats:read (site:write and intelligence:spend "
+                               "are off by default and enabled on demand); on the OAuth consent screen, "
+                               "intelligence:spend starts off while site:write can start preselected when the "
+                               "workspace role permits it and the client requests it, so uncheck write access "
+                               "on the consent screen or use a read-only stats:read API key for strictly "
+                               "read-only access. DMP's analytics and audit workflows only call stats:read tools."),
+                "source": "https://a7s.ai/docs/mcp",
+                "description": "A7s Analytics (A7s.ai) — web analytics, AI crawler and referral traffic, funnels, attributed revenue, GSC SEO and Cloudflare edge logs",
+                "env_vars": [],
+                "skills_unlocked": [
+                    "performance-check", "funnel-audit", "attribution-report",
+                    "seo-audit", "agent-readiness-audit",
+                ],
+            },
             "google-analytics": {
                 "transport": "npx",
                 "package": None,
