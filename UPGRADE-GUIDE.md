@@ -1,5 +1,12 @@
 # Digital Marketing Pro Upgrade Guide
 
+## Upgrading 3.47.0 → 3.48.0
+
+**Nothing migrates. The license changes.**
+
+- Digital Marketing Pro moves from MIT to AGPL-3.0. Commercial use is still allowed. If you share a changed version, or let other people use one over a network, you must offer them its source under the same license. Versions up to 3.47.0 stay available under MIT.
+- The model list is current as of 2026-12-22. No command changes.
+
 ## Upgrading 3.46.0 → 3.47.0
 
 **Nothing migrates.** What you may notice:

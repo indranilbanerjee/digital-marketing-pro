@@ -6,7 +6,7 @@ Run `/digital-marketing-pro:engagement` against each brand. Same 12-Part Strateg
 
 Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Act Article 50 ready, Cowork team-persistent**. Built for marketing agencies, in-house teams running 50–200 brands, and consultancies. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-3.47.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.48.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/digital-marketing-pro?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/digital-marketing-pro/stargazers)
 [![Tests](https://img.shields.io/badge/tests-1303%2F1303%20passing-brightgreen.svg)](tests/)
@@ -15,7 +15,7 @@ Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Ac
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v3.47.0 (December 2, 2026):** campaign plans are no longer blocked for budget figures they work out from the brief, content briefs measure their own title and meta description, and SEO runs save in the brand's folder. A new output-quality eval found each of these. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v3.48.0 (December 22, 2026):** the license is now AGPL-3.0, and the dated facts are current again: the AI model list, Google's December updates, the EU AI Act marking deadline that has now passed, and Google and TikTok ad products. [What's new](#whats-new) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install — one command (Claude Code 2.1.292 or newer)
@@ -314,7 +314,7 @@ Output: HTTP calls for the 8 executable connectors (Slack, HubSpot, Klaviyo, Sen
 
 ---
 
-## Supported surfaces (v3.47.0)
+## Supported surfaces (v3.48.0)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -426,6 +426,10 @@ If you run into a platform-specific install snag, file a [GitHub issue](https://
 
 ## What's new
 
+### v3.48.0: AGPL-3.0, and dated facts re-read at the source (December 22, 2026)
+
+The license moves from MIT to AGPL-3.0: commercial use is still allowed, and anyone who shares a changed version, or lets other people use one over a network, must offer them its source under the same license. Versions up to 3.47.0 stay available under MIT. The model list is re-read at the vendors' pages on 2026-12-22: GPT-5 and o3 are retired, four Google models that Google now reroutes name their successors, and the new Claude, GPT and Gemini models are listed. Google's December 2026 core update is dated by its release (2 to 18 December), not by its pre-announcement on 24 November, as a reader pointed out; the December spam update and the pre-announced January core update are added. The EU AI Act's grace period for marking the output of older generative systems ended on 2 December, and the text says so. Google's AI Brief is recorded as a closed beta. [Changelog](CHANGELOG.md)
+
 ### v3.47.0: deliverables checked the way a client reads them (December 2, 2026)
 
 A new output-quality eval (`evals/output/`) sends four client requests (an SEO audit, a content brief, an AI visibility report and a campaign plan) for a fictional brand and scores what the plugin writes, with every check listed and tested. Its first runs found real problems, now fixed. The review a plan passes before it reaches a client no longer blocks a sound budget for figures the plan works out from the brief: a real ₹6,00,000 plan raised 80 flags and now raises none, while invented figures are still caught. Content briefs measure the title tag and meta description with `tech-seo-auditor.py --title/--description` and shorten them until they fit, and no longer name image models or plugin commands in a brief meant for people. SEO runs save in the brand's folder, because Claude Code protects its own; runs saved earlier are still read. [Changelog](CHANGELOG.md)
@@ -437,12 +441,6 @@ Checking whether ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Mode, AI O
 ### v3.45.0: what Claude already marks, custom keys under metadata, agents as deep as the job (December 2, 2026)
 
 Clients ask whether text made with Claude is already marked. The EU Code of Practice guide now answers from Anthropic's own pages: Claude's text carries an invisible statistical watermark on the API, the apps, Claude Code, Cowork and the major clouds, but it is not a C2PA manifest, no public tool can check it, and it does not replace the brand's own disclosure. The EU AI Act's 2 December 2026 row (the Article 50(2) marking deadline for systems already on the market, and the ban on AI that generates non-consensual sexual deepfakes) is marked in force. Six skills moved `engagement-part` and `view-preference` under `metadata`, since claude.ai's skill upload and the Skills API refuse unknown top-level keys. Agents set no thinking effort of their own, so they run at the level of the skill that called them; `memory-manager` is fixed at low. Six skills (translate-content, hreflang-check, paid-advertising, budget-tracker, content-repurpose, eval-suite) were reworded after a routing run found Claude answering those requests in chat; a re-run moved, for example, translation from 0 of 5 runs to 4 of 5. [Changelog](CHANGELOG.md)
-
-### v3.44.0: today's models in the AI-visibility check, a gate that blocks when it cannot run, effort on every skill (December 1, 2026)
-
-On the Claude 5 models a reply can open with a thinking block, so the AI-visibility check logged error rows or cut-off answers; it now reads every text block of a reply, and a new opt-in `--web-search` asks Claude with its web search on. On Claude Code 2.1.295 or newer the live-write gate blocks the step when the gate itself cannot run (no Python, a crash, a timeout) instead of letting it through; Codex, which does not support the gate's "ask" answer, loads no DMP hook, and `SECURITY.md` has a table of the hosts that run the gate. Every skill now sets `effort`: low for lookups, high for audits, max for the three deepest jobs. The SEO audits name Google's September spam update and the November and December 2026 core updates, with a review-by date a test enforces, and the model registry adds Claude Fable 5.2 and Mythos 5.2. [Changelog](CHANGELOG.md)
-
-Older releases are in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -748,7 +746,7 @@ Yes. Each brand has its own `~/.claude-marketing/brands/<brand-slug>/` directory
 Skip to `/digital-marketing-pro:campaign-plan`. Every individual surface (campaign / SEO / content / competitor / email / report) is independently runnable. The full engagement is the canonical path, not the only path.
 
 **Q: Will this work on Codex / Cursor / Copilot CLI / Antigravity?**
-Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3470) above for per-platform install commands.
+Yes — verified-real native manifests ship for all 9 surfaces (CC, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw, Grok). See [Supported surfaces](#supported-surfaces-v3480) above for per-platform install commands.
 
 **Q: I run my team on Anthropic Cowork. Does brand state persist between sessions?**
 Yes — but you need to run `/digital-marketing-pro:cowork-setup` once per team first (v3.12.0). Cowork's per-session filesystem is ephemeral, and `${CLAUDE_PLUGIN_DATA}` is too ([open issue #51398](https://github.com/anthropics/claude-code/issues/51398)). The setup wizard routes brand profiles + plans + reports through a Google Drive MCP so everything survives across sessions and is shared across the team. Multi-team isolation via per-team folder names.
