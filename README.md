@@ -7,9 +7,9 @@ Run `/digital-marketing-pro:engagement` against each brand. Same 12-Part Strateg
 Open-source AI marketing plugin — **164 skills, 24 specialist agents, EU AI Act Article 50 ready, Cowork team-persistent**. Built for marketing agencies, in-house teams running 50–200 brands, and consultancies. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
 [![Version](https://img.shields.io/badge/version-3.47.0-blue.svg)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/digital-marketing-pro?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/digital-marketing-pro/stargazers)
-[![Tests](https://img.shields.io/badge/tests-1300%2F1300%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1303%2F1303%20passing-brightgreen.svg)](tests/)
 [![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#works-on-40-agent-harnesses-via-the-agent-skills-open-standard)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](skills/context-engine/compliance-rules.md)
 
@@ -70,7 +70,7 @@ Install, then ask in plain words. Each of these kinds of request reached the rig
 
 ### What it costs
 
-- **The plugin is free** (MIT-licensed).
+- **The plugin is free** (AGPL-3.0).
 - **Model usage (tokens).** On a subscription (Claude Pro, Max, Team or Enterprise in Claude Code or Cowork; a ChatGPT plan in Codex; a Cursor or Copilot plan; the same goes for other hosts' plans) the tokens count against your plan's usage limits instead of being billed per token; check your plan for any optional extra-usage billing. Only pay-as-you-go API-key users pay per token. Context (the skill listing, a skill's instructions, the documents it reads) uses context window and usage allowance for everyone, and money only for API users. A full engagement is a heavy user; `/usage` in Claude Code shows per-model consumption.
 - **Services you connect with your own keys** (ad, email and CRM platforms, SEO and data APIs such as Ahrefs or DataForSEO) are billed by those providers whatever plan you are on, and the money an action moves (an ad budget, a send) is spent on their side. Live writes wait for your typed `yes` first.
 
@@ -217,8 +217,8 @@ Other marketing plugins exist, including Anthropic's own marketing plugin and co
 | AEO / GEO | **A 6-platform audit, including Google AI Mode** |
 | Where it runs | **9 native hosts**: Claude Code, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes, OpenClaw, Grok |
 | Live-write safety | **Single-use approval record for writes it sends itself; MCP writes: typed yes + host prompt** |
-| Tests | **1300 stdlib unittest** tests |
-| License | **MIT: no telemetry, no seats** |
+| Tests | **1303 stdlib unittest** tests |
+| License | **AGPL-3.0: no telemetry, no seats** |
 
 ---
 
@@ -256,7 +256,7 @@ Run `/digital-marketing-pro:engagement` and the plugin produces a full brand-str
 - **Part 11** — AI creative briefs (with current image- and video-model guidance and C2PA + deepfake-disclosure clauses)
 - **Part 12** — Continuous improvement loop
 
-Cost: the plugin is MIT-licensed and free. A full 12-part engagement writes about 50–60 documents, so it uses a lot of model tokens: on a subscription that counts against your plan's usage limits, and only pay-as-you-go API-key users are billed per token ([What it costs](#what-it-costs)).
+Cost: the plugin is free (AGPL-3.0). A full 12-part engagement writes about 50–60 documents, so it uses a lot of model tokens: on a subscription that counts against your plan's usage limits, and only pay-as-you-go API-key users are billed per token ([What it costs](#what-it-costs)).
 
 ---
 
@@ -739,7 +739,7 @@ Those are frameworks. DM Pro is a **packaged, opinionated methodology** with exp
 | Recommended for | Terminal workflows + scripting | Visual desktop workflows | Quick content | One-off questions |
 
 **Q: How much does a full engagement cost?**
-The plugin is free (MIT-licensed). A complete 12-part engagement writes ~50–60 documents, so it uses a lot of model tokens: on a subscription that counts against your plan's usage limits, and only pay-as-you-go API-key users are billed per token ([What it costs](#what-it-costs)). Track per-brand consumption via Claude Code v2.1.149+ `/usage` (now integrated into `/digital-marketing-pro:agency-dashboard`).
+The plugin is free (AGPL-3.0). A complete 12-part engagement writes ~50–60 documents, so it uses a lot of model tokens: on a subscription that counts against your plan's usage limits, and only pay-as-you-go API-key users are billed per token ([What it costs](#what-it-costs)). Track per-brand consumption via Claude Code v2.1.149+ `/usage` (now integrated into `/digital-marketing-pro:agency-dashboard`).
 
 **Q: Can I run multiple brands in parallel?**
 Yes. Each brand has its own `~/.claude-marketing/brands/<brand-slug>/` directory and Python script state. Switch with `/digital-marketing-pro:switch-brand`.
@@ -757,7 +757,7 @@ Yes — but you need to run `/digital-marketing-pro:cowork-setup` once per team 
 No — the plugin uses a shared model curator (`scripts/resolve_model.py`) that resolves aliases (`latest-balanced-anthropic`, `latest-text-google`, etc.) at call time. When a model is deprecated, the curator auto-falls-forward to the replacement. `/digital-marketing-pro:doctor` reports registry age and severity (`ok` <60d / `warn` 60-119d / `urgent` ≥120d); when stale it prints the exact `python scripts/refresh_models.py` invocation to poll the provider APIs for drift. Plus `settings.json.example` ships a `fallbackModel` chain so Claude Code transparently swaps models on overload.
 
 **Q: Is this an Anthropic product?**
-No — independent open-source plugin built by [Indranil Banerjee](https://indranil.in). MIT-licensed. Runs on Claude Code + Cowork.
+No — independent open-source plugin built by [Indranil Banerjee](https://indranil.in). Licensed under the AGPL-3.0. Runs on Claude Code + Cowork.
 
 **Q: I found a compliance rule that looks out of date.**
 [File an issue](https://github.com/indranilbanerjee/digital-marketing-pro/issues) with the citation. Privacy and AI law change quarterly — DM Pro is actively maintained against the May 2026 reality but enforcement actions and amendments keep coming.
@@ -821,7 +821,7 @@ Use the direct repo form: `grok plugin install indranilbanerjee/digital-marketin
 ### General (any platform)
 
 **"Tests in `tests/` fail when I `git clone` locally"**
-Run `python tests/run_all.py` from the repo root. All 1300 tests are stdlib-only — no `pip install` needed. If they fail, the most likely cause is a Python version mismatch (DMP supports Python 3.10+; `scripts/setup.py` recommends 3.11 or newer, and the floor moves to 3.11 once Claude's Cowork environment does) or a clone that omitted some `skills/` subdirectories. Try `git clone --depth=1` again.
+Run `python tests/run_all.py` from the repo root. All 1303 tests are stdlib-only — no `pip install` needed. If they fail, the most likely cause is a Python version mismatch (DMP supports Python 3.10+; `scripts/setup.py` recommends 3.11 or newer, and the floor moves to 3.11 once Claude's Cowork environment does) or a clone that omitted some `skills/` subdirectories. Try `git clone --depth=1` again.
 
 **"`/digital-marketing-pro:doctor` shows my action as stub_unconfigured"**
 That action needs an MCP connector configured. Run `python scripts/connector-status.py --action setup-guide --name <connector-name>` for the exact setup snippet. Add it to your `.mcp.json` under `mcpServers`, restart your agent, and the action becomes `manifest_ready`. See [Connector-aware action resolver](#connector-aware-action-resolver) for the full readiness model.
@@ -922,7 +922,7 @@ PRs welcome — especially on compliance rules (privacy and AI law change fast),
 
 ## Sponsor this project
 
-This plugin is MIT-licensed, free to use commercially, and collects no telemetry. What
+This plugin is free under the AGPL-3.0, commercial use included, and collects no telemetry. What
 sponsorship pays for is the unglamorous half of keeping it accurate: platform-API updates
 when a vendor ships a breaking version, model-registry refreshes when a model is retired,
 compliance passes when regulatory guidance moves, and issue triage.
@@ -936,7 +936,7 @@ Sponsors from $25/mo are listed in [SPONSORS.md](SPONSORS.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Free to use commercially.
+AGPL-3.0 — see [LICENSE](LICENSE). You can use it commercially. If you share a changed version, or let other people use one over a network, you must offer them its source under the same license. Versions up to 3.47.0 were released under MIT and stay available under it. Contributions received under MIT keep their notice in [NOTICE.md](NOTICE.md).
 
 ---
 

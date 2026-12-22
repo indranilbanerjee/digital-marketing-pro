@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### The license is now AGPL-3.0
+
+- The plugin moves from MIT to the GNU Affero General Public License, version 3 (`AGPL-3.0-only` in the manifests). Commercial use is still allowed. Anyone who shares a changed version, or lets other people use one over a network, must offer them its source under the same license. Versions up to 3.47.0 stay available under MIT. Code that other people contributed under MIT keeps its notice in the new `NOTICE.md`.
+
 ### Model list, Google update dates and EU AI Act wording re-read on 2026-12-22
 
 - `scripts/model_registry.json` follows the vendors' pages as read on 2026-12-22. GPT-5 and o3 are retired (shut down 2026-12-11); Google sends requests for Gemini 4 Argon, Gemini Omni Flash 1.1, Gemini 2.5 Pro and Gemini 2.5 Flash to newer models. Added: Claude Opus 5.6 and Sonnet 5.6, GPT-6.2 Sol and Astra, GPT-6.3 Astra, Gemini 4 Carbon, Gemini Omni Flash 1.2 and Nano Banana 3. Claude Opus 4.1 and Imagen 4 are dropped, over 120 days after they retired.

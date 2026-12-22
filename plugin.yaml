@@ -22,7 +22,7 @@ description: >-
   24 specialist agents, 12-Part Strategy Flow, Cowork team-persistent, EU AI
   Act Article 50 ready. Now native on Hermes Agent.
 author: Indranil Banerjee
-license: MIT
+license: AGPL-3.0-only
 homepage: https://github.com/indranilbanerjee/digital-marketing-pro
 
 # We don't register any Hermes-side Python tools (we're a skills-only plugin).

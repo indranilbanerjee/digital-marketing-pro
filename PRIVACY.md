@@ -56,4 +56,4 @@ Campaign autopilot (`skills/context-engine/self-healing-ops-guide.md`) proposes 
 
 **Questions.** Open an issue at https://github.com/indranilbanerjee/digital-marketing-pro/issues or use a private security advisory for anything sensitive.
 
-The code is MIT-licensed; see [LICENSE](LICENSE) for the terms of use.
+The code is licensed under the AGPL-3.0; see [LICENSE](LICENSE) for the terms of use.

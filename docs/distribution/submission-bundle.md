@@ -27,7 +27,7 @@ Prepared 2026-08-16. Items marked **[owner action]** need the account holder.
   contract keeps the promises honest, and a run auditor re-derives the content
   engine's gates before "ready" may be declared.
 - **Homepage / repo:** https://github.com/indranilbanerjee/digital-marketing-pro
-- **License:** MIT
+- **License:** AGPL-3.0 (SPDX: AGPL-3.0-only)
 - **Policy note for reviewers:** vendor-neutral by hard rule — no hardcoded
   model ids, prices, or vendors anywhere (test-guarded); capability kinds are
   resolved at run time; compliance guidance spans GDPR/CAN-SPAM/CCPA/FTC and

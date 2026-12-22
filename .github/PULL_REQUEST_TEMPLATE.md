@@ -45,4 +45,4 @@
 
 ---
 
-By submitting this PR you confirm you have the right to contribute the content under the project's MIT license, and that any AI-generated portions were substantively reviewed by you before submission.
+By submitting this PR you confirm you have the right to contribute the content under the project's license (AGPL-3.0), and that any AI-generated portions were substantively reviewed by you before submission.
