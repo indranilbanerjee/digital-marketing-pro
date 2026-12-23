@@ -1464,7 +1464,7 @@ Without OAuth or the header, tool calls fail with an authentication error.
 
 **Where to get credentials:**
 1. Create an account and an API key at [dashboard.cloro.dev/api-keys](https://dashboard.cloro.dev/api-keys)
-2. The free plan includes 500 credits a month. Each scrape call costs credits: ChatGPT 7, Google AI Mode 6, Bing AI Mode 6, Gemini 6, Meta AI 6, Google Search 5, Google Search with AI Overview 7, Bing Search 5, Bing Search with AI Overview 7
+2. The free plan has up to 3,000 free credits a month. Each scrape call costs credits: ChatGPT 7, Google AI Mode 6, Bing AI Mode 6, Gemini 6, Meta AI 6, Google Search 5, Google Search with AI Overview 7, Bing Search 5, Bing Search with AI Overview 7
 
 **Tools to use:** `scrape_chatgpt`, `scrape_google_ai_mode`, `scrape_bing_aimode`, `scrape_gemini`, `scrape_meta_ai`, `scrape_google` and `scrape_bing` (set `include.aioverview` for the AI Overview) and `list_countries`. The server lists other tools as well; DMP does not use them.
 
