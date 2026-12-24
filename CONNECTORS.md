@@ -12,6 +12,7 @@ Plugins are **tool-agnostic** — they describe workflows in terms of categories
 |----------|-------------|-----------------|---------------|
 | Chat | `~~chat` | Slack | Microsoft Teams |
 | Design | `~~design` | Canva, Figma | Adobe Creative Cloud |
+| Image and video generation | — | fal.ai, [Magic Hour](https://magichour.ai/mcp), Replicate (flagged, see below) | — |
 | CRM | `~~CRM` | HubSpot (remote MCP, GA) | Salesforce, Pipedrive, Zoho |
 | Advertising | `~~advertising` | Meta Ads AI Connectors (read/write), Google Ads MCP (read-only), Amazon Ads MCP (partners) | Unified ads MCPs (below) |
 | Product analytics | `~~product analytics` | Amplitude | Mixpanel, Google Analytics |

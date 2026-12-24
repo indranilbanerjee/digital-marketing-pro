@@ -304,6 +304,18 @@
       "_auth": "Authorization: Bearer $FAL_KEY header (free fal.ai account required)",
       "_purpose": "Image/video/audio generation — covers Stability SD3.5/SDXL/FLUX, Gemini Imagen, Recraft, and 100+ models."
     },
+    "magic-hour": {
+      "type": "http",
+      "url": "https://mcp.magichour.ai/",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "OAuth on first connect, or API key in header (Authorization: Bearer KEY). Magic Hour account required",
+      "_purpose": "Image, video and audio generation and editing: image to video, text to video, lip sync, talking photos, face swap, video translation, image editing, voice and music. For a shorter tool list, add ?profile=core to the URL",
+      "_access": "read-write",
+      "_write_policy": "Generation spends Magic Hour credits. Call the free estimate_image / estimate_video / estimate_audio tool first, show the credits and the files that will be uploaded, and create only after the user says yes.",
+      "_transport": "Streamable HTTP",
+      "_source": "https://docs.magichour.ai/integration/model-context-protocol",
+      "_checked": "2026-12-24"
+    },
     "replicate": {
       "type": "http",
       "url": "https://mcp.replicate.com/sse",
