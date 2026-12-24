@@ -1481,6 +1481,44 @@ You: Does Google show an AI Overview for "crm for agencies" in Germany, and does
 
 ---
 
+#### SpecStream (hosted MCP)
+
+**What it enables:** Backlink data from SpecStream's own web index: the referring domains or linking pages of a domain or URL, its anchor texts and outbound hosts, and the domain authority (0 to 100), estimated global rank and referring domain count of up to 100 domains in one call. Powers the `backlink-gap` data pull, and the link sections of `seo-audit`, `competitor-analysis` and `digital-pr`.
+
+**Connection:** HTTP MCP server at `https://api.specstream.ai/mcp?tools=links` (Streamable HTTP). `?tools=links` makes the server list only its four link graph tools. Copy the `specstream` entry from `.mcp.json.connectors-reference` into `.mcp.json`, then choose one way to authenticate:
+
+- OAuth: keep the entry as it is, then run `/mcp` in Claude Code, select `specstream` and sign in.
+- API key: add a `headers` block, with the key in the `SPECSTREAM_API_KEY` environment variable:
+
+```json
+"specstream": {
+  "type": "http",
+  "url": "https://api.specstream.ai/mcp?tools=links",
+  "headers": { "Authorization": "Bearer ${SPECSTREAM_API_KEY}" }
+}
+```
+
+**Where to get credentials:**
+1. Create an account at [specstream.ai](https://specstream.ai), then an API key under Agents & API in the workspace
+2. New accounts get $2 of credit with no card. Each call is billed: authority $0.0005 for 1 to 10 domains ($0.002 for 11 to 100), backlinks $0.004 (up to 100 rows), anchor texts $0.003, site profile $0.01. A target the index has no answer for is not charged
+
+**Tools to use:** `get_backlinks` (`mode: domains` or `pages`, `direction: inbound` or `outbound`, `limit` up to 100, `offset` up to 10,000), `check_domain_authority` (`domains`, up to 100), `get_anchor_texts` and `get_site_intelligence`.
+
+**For `backlink-gap`:** call `get_backlinks` with `mode: domains` and `limit: 100` for the brand and each competitor, and write each answer as a CSV with a `referring_domain` and an `authority` column; `backlink_gap.py` reads both. Pick one provider per audit, since SpecStream authority and Ahrefs DR are different scales.
+
+**Executor:** no `connector_executor.py` action selects SpecStream. The skills call its MCP tools directly, so the resolver does not return a SpecStream manifest.
+
+**Example usage:**
+```
+You: Who links to competitor-a.com and competitor-b.com but not to us?
+→ Uses get_backlinks for the three domains, then backlink_gap.py ($0.012)
+
+You: Rank these 40 outreach prospects by authority
+→ Uses check_domain_authority once for all 40 ($0.002)
+```
+
+---
+
 ### Marketing Automation -- New Platforms (v2.1.0)
 
 v2.1.0 adds two enterprise marketing automation platforms, complementing the existing ActiveCampaign integration.

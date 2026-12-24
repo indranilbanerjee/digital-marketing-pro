@@ -60,6 +60,16 @@
       "_source": "https://cloro.dev/docs/integrations/mcp",
       "_checked": "2026-11-05"
     },
+    "specstream": {
+      "type": "http",
+      "url": "https://api.specstream.ai/mcp?tools=links",
+      "_operator": "vendor: run by the platform's own company",
+      "_auth": "API key in header (Authorization: Bearer KEY), or OAuth on first connect. New accounts get $2 of credit",
+      "_purpose": "Backlinks from SpecStream's own web index: referring domains or linking pages for a domain or URL, anchor texts, outbound hosts, and domain authority (0 to 100), rank and referring domain counts for up to 100 domains a call. ?tools=links lists only check_domain_authority, get_backlinks, get_anchor_texts and get_site_intelligence. Each call is billed (authority $0.0005 for 1 to 10 domains, $0.002 for 11 to 100; backlinks $0.004; anchors $0.003; site profile $0.01)",
+      "_transport": "Streamable HTTP",
+      "_source": "https://specstream.ai/backlinks-api",
+      "_checked": "2026-12-03"
+    },
     "_section_ai_visibility": "AI-visibility platforms and AI-answer data APIs (checked 2026-12-02). Answers gathered through any of these are scored by scripts/ai-visibility-checker.py --mode score --answers FILE, with the same code as live runs. Keys go in a header or through OAuth, never in the URL.",
     "profound": {
       "type": "http",
