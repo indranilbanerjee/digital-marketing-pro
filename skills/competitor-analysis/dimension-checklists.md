@@ -76,9 +76,11 @@ Include rows for: content volume, SEO strength, social following, ad presence, p
 When monthly domain traffic estimates are supplied, add a separate traffic block to the overview:
 
 - Use the same source, domain scope, metric, and two complete calendar months for every compared domain. Record the source, months, scope, and available confidence labels. Do not mix site-level and page-level estimates.
-- If the intended ending month is missing for any domain, use the latest common complete month after the baseline and label the actual interval. If no comparable interval exists, mark the affected comparison unavailable; do not substitute zero for missing data.
-- Absolute change = ending visits minus baseline visits. Percentage growth = absolute change / baseline visits × 100; mark percentage growth N/A for a missing or zero baseline. Mark absolute change N/A when either endpoint is missing.
+- If the intended ending month is missing for any domain, use the latest common complete month after the baseline and no later than the intended ending month; label the actual interval. If no comparable interval exists, mark the affected comparison unavailable; do not substitute zero for missing data.
+- Absolute change = ending metric value minus baseline metric value. Percentage growth = absolute change / baseline metric value × 100; mark percentage growth N/A for a missing or zero baseline. Mark absolute change N/A when either endpoint is missing.
 - Compare scale, absolute change, and percentage growth independently. Do not infer a single overall traffic winner; report ties and unavailable comparisons explicitly.
+
+Use the visit labels below only for visit estimates. For other metrics (such as unique visitors), replace both the ending-value and absolute-change labels with the actual metric and units.
 
 | Domain traffic metric | Your Brand | Competitor A | Competitor B | Leader (by metric) |
 |-----------------------|------------|--------------|--------------|--------------------|
