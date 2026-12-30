@@ -16,7 +16,8 @@ Read this when you are working each dimension of the teardown, laying out the re
 ### 1. Content strategy
 - Content types produced (blog, video, podcast, newsletter, reports, tools)
 - Publishing frequency and consistency
-- Top-performing content (shares, backlinks, estimated traffic)
+- Top-performing content (page-level shares, backlinks, estimated page traffic)
+- Domain traffic scale and growth (when comparable monthly estimates are supplied; report in the overview, not as page-level traffic)
 - Content themes and topic clusters
 - Content gaps — topics you cover that they don't, and vice versa
 - Quality assessment (depth, originality, E-E-A-T signals)
@@ -72,10 +73,27 @@ Assess:
 
 Include rows for: content volume, SEO strength, social following, ad presence, pricing tier, AI visibility.
 
+When monthly domain traffic estimates are supplied, add a separate traffic block to the overview:
+
+- Use the same source, domain scope, metric, and two complete calendar months for every compared domain. Record the source, months, scope, and available confidence labels. Do not mix site-level and page-level estimates.
+- If the intended ending month is missing for any domain, use the latest common complete month after the baseline and label the actual interval. If no comparable interval exists, mark the affected comparison unavailable; do not substitute zero for missing data.
+- Absolute change = ending visits minus baseline visits. Percentage growth = absolute change / baseline visits × 100; mark percentage growth N/A for a missing or zero baseline. Mark absolute change N/A when either endpoint is missing.
+- Compare scale, absolute change, and percentage growth independently. Do not infer a single overall traffic winner; report ties and unavailable comparisons explicitly.
+
+| Domain traffic metric | Your Brand | Competitor A | Competitor B | Leader (by metric) |
+|-----------------------|------------|--------------|--------------|--------------------|
+| Ending monthly visits | | | | |
+| Absolute change (visits) | | | | |
+| Percentage growth | | | | |
+
+For example, using illustrative comparable estimates, a site growing from 100,000 to 120,000 visits adds 20,000 visits (+20%), while a site growing from 20,000 to 30,000 adds 10,000 visits (+50%). The first leads on scale and added visits; the second leads on percentage growth.
+
 ### Content Strategy Comparison
 
 | Metric | Your Brand | Comp A | Comp B | Winner |
 |--------|-----------|--------|--------|--------|
+
+Keep top-content observations page-level (URL, topic, shares, backlinks, or estimated page traffic). Do not repeat domain-level traffic estimates in this table.
 
 ### SEO Landscape
 
